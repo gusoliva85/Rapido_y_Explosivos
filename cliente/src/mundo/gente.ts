@@ -7,12 +7,13 @@ import { ACERO, type Carteles, CH, NEGRO } from './calzada';
 import { materialMundo, type Uniformes } from './materiales';
 import { temaEn } from './recorrido';
 import { Enjambre, type Ocupacion } from './utileria';
+import type { Siembra } from './nueve/nueve';
 
 const PI: Mat = [0.5, 0.15, 0], AC: Mat = [0.4, 0.75, 0], LO: Mat = [0.85, 0, 0, 0.6], H: Mat = [0.85, 0, 0, 0.4];
 const ROPA: RGB[] = [[0.75, 0.05, 0.04], [0.9, 0.9, 0.88], [0.35, 0.62, 0.9], [0.95, 0.66, 0.03], [0.04, 0.12, 0.38], [0.03, 0.03, 0.035], [0.05, 0.32, 0.14], [0.5, 0.06, 0.2], [0.42, 0.43, 0.45], [0.9, 0.3, 0.05], [0.55, 0.75, 0.95], [0.3, 0.12, 0.45]];
 interface Figura { nombre: string; lod: number; o: number; v: number; i: number }
 
-export async function construirGente(ctx: Contexto, pista: Pista, oc: Ocupacion, U: Uniformes, grupo: THREE.Object3D, solido: Sectores, avisos: Carteles): Promise<{ luces: number[]; grupos: Enjambre[] }> {
+export async function construirGente(ctx: Contexto, pista: Pista, oc: Ocupacion, U: Uniformes, grupo: THREE.Object3D, solido: Sectores, avisos: Carteles, siembra?: Siembra): Promise<{ luces: number[]; grupos: Enjambre[] }> {
   const [L, bin] = await Promise.all([fetch('/modelos/gente.json').then((r) => r.json()) as Promise<Figura[]>, fetch('/modelos/gente.bin').then((r) => r.arrayBuffer())]);
   const bajo = ctx.calidad.nivel === 'bajo', r = azar(1810), P = pista.principal, sL = pista.sLargada, luces: number[] = [];
   const nombres = [...new Set(L.map((f) => f.nombre))], E = new Map(nombres.map((n) => [n, { cerca: new Enjambre(0, 18, 2), lejos: new Enjambre(bajo ? 0 : 18, bajo ? 70 : 170, 2) }]));
@@ -38,6 +39,7 @@ export async function construirGente(ctx: Contexto, pista: Pista, oc: Ocupacion,
   }
   // ---- móvil de TV con antena ----
   { let ok = false; for (const l of [1, -1]) for (let s = sL - 40; s < sL + 60 && !ok; s += 6) { const F = marco(s), { S, A, hw, ru } = F, p = A(l * (hw + 9), 0); if (!oc.rect(p[0], p[2], 4, 9, ru, 1)) continue; ok = true; const V: RGB = [0.35, 0.03, 0.42], x = l * (hw + 9); S.caja(...A(x, 0.55, -0.8), 2.4, 2.7, 6, ru, [0.82, 0.82, 0.8], PI, true); S.caja(...A(x, 0.55, -0.8), 2.44, 0.7, 6.02, ru, V, PI); S.caja(...A(x, 0.55, 3.3), 2.2, 2, 2.1, ru, V, PI, true); S.caja(...A(x, 1.6, 4.36), 2, 0.8, 0.06, ru, [0.03, 0.04, 0.05], [0.08, 0.5, 0]); for (const f of [-2.8, 3.1]) for (const u of [-1, 1]) S.tubo(A(x + u * 0.85, 0.48, f), A(x + u * 1.2, 0.48, f), 0.48, 0.48, 10, NEGRO, PI, true); avisos.poner(A(x - l * 1.25, 1.6, 1.8 * l), A(x - l * 1.25, 1.6, -3.4 * l), 1.3, CH.canal, 0.5); S.tubo(A(x, 3.2, -2), A(x, 7.4, -2), 0.09, 0.06, 6, ACERO, AC); S.tubo(A(x, 7.2, -2), A(x - l * 0.5, 7.7, -2), 0.12, 1.1, 14, [0.85, 0.85, 0.84], PI); S.tubo(A(x - l * 0.5, 7.7, -2), A(x, 7.2, -2), 1.1, 0.12, 14, [0.6, 0.6, 0.6], PI); oc.ocupar(p[0], p[2], 4); } }
+  for (const [n, x, y, z, ru, c] of siembra?.gente ?? []) poner(n, [x, y, z], ru, c);
   // ---- peatones sueltos, lejos de la calzada ----
   for (let s = 1300, n = 0; s < P.largo && n < (bajo ? 8 : 22); s += 190 + r() * 160) { const t = temaEn(s); if (/reserva|puente|largada|puerto|torre|obra/.test(t)) continue; const l = r() < 0.5 ? -1 : 1, F = marco(s), o = l * (F.hw + 10 + r() * 7), p = F.A(o, 0); if (!oc.libre(Math.round(p[0]), Math.round(p[2]), 1, 3)) continue; const ru = r() * 6.28; poner('charla_m', p, ru); if (r() < 0.55) poner(r() < 0.5 ? 'celu_f' : 'charla_m', [p[0] + Math.sin(ru) * 1.1, p[1], p[2] + Math.cos(ru) * 1.1], ru + Math.PI); n++; }
 

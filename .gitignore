@@ -3,3 +3,6 @@ dist
 .vite
 .ejecucion
 datos/osm/*.crudo.json
+
+# referencia privada de Gustavo: datos sacados de los archivos de otro juego, no se publican
+docs/FISICAS_Y_MANEJO.md

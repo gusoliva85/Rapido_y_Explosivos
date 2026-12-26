@@ -21,17 +21,20 @@ import { propios as A10 } from './hamburguesa';
 import type { Rompibles } from '../rompibles';
 import { propios as CO } from '../costanera/propios';
 
+/** lo que cada lugar deja encargado y se pone después, con los modelos comunes */
+export interface Siembra { /** x, z, especie (0 tipa, 1 jacarandá, 2 plátano, 3 palmera, 4 sauce, 5 ceibo), escala, y, tinte */ arboles: [number, number, number, number, number, [number, number, number]?][]; /** modelo, x, y, z, rumbo, ropa */ gente: [string, number, number, number, number, [number, number, number]?][]; /** matorral: x, y, z, escala, color */ matas: [number, number, number, number, [number, number, number]][]; /** estacionados: x, z, rumbo */ autos: [number, number, number][] }
 export interface Obra {
+  siembra: Siembra;
   def: DefCircuito; solido: Sectores; pista: Pista; avisos: Carteles; oc: Ocupacion; mapa: Mapa; bajo: boolean;
   /** faroles y focos: x, z, radio */ luces: number[];
   grupo: THREE.Object3D; U: Uniformes; mat: THREE.Material;
-  /** lo que una SÚPER derrumba va en su propia malla, no en `solido`: al caer desaparece de ahí y la animación pone la suya */ cae: Record<'obelisco' | 'torre' | 'rosada' | 'colon' | 'illia', Sectores>;
+  /** lo que una SÚPER derrumba va en su propia malla, no en `solido`: al caer desaparece de ahí y la animación pone la suya */ cae: Record<'obelisco' | 'torre' | 'rosada' | 'colon' | 'illia' | 'planetario' | 'viaducto', Sectores>;
   /** carteles con texto propio de la zona */ letreros: Letreros;
   /** mesas y puestos que se llevan por delante */ rompe: Rompibles;
   /** lo que la carrera le cuenta al lugar y al revés */ enlace: Enlace;
 }
 /** `ultima`: arrancó la última vuelta (o el último cuarto, si es de una sola) · `sonar`: pide un ruido en un punto del mapa */
-export interface Enlace { ultima: boolean; sonar(nombre: string, x: number, y: number, z: number, fuerza: number): void }
+export interface Enlace { ultima: boolean; /** rutas que ya abrió una SÚPER */ caido?: Set<string>; /** la SÚPER que está en el aire y todavía no golpeó */ cayendo?: string | null; sonar(nombre: string, x: number, y: number, z: number, fuerza: number): void }
 export type Animacion = (dt: number, cam: THREE.Camera) => void;
 /** huellas del mapa (campo k) que ya tienen modelo propio: el resto sigue saliendo como edificio común */
 export const HECHOS = new Set<string>([...A1, ...A2, ...A3, ...A4, ...A5, ...A6, ...A7, ...A8, ...A9, ...A10, ...CO]);

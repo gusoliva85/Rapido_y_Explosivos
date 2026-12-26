@@ -13,7 +13,7 @@ const FICHAS: Record<Accion, Ficha> = {
   sobrepaso: { nombre: '¡SUBISTE!', color: '#ff9bd2', d: 'M12 22V4M4 12l8-8 8 8' },
 };
 /** segundos: respiro antes de soltar la pelotita (un contravolante no corta el derrape en dos) y vuelo. Sumados, lo que se atrasa la barra: menos de 0,6 */
-const RESPIRO = 0.14, VUELO = 0.46, ESTELA = 26, COLA = 0.62 /* parte del vuelo que ocupa la estela */, PUNTOS = 1000 /* una barra */, ALTO = 3.7, QUEDA = 0.9, LUZ = '#63cdff';
+const RESPIRO = 0.14, VUELO = 0.46, ESTELA = 26, COLA = 0.62 /* parte del vuelo que ocupa la estela */, PUNTOS = 1000 /* una barra */, ALTO = 3.7, QUEDA = 2 /* segundos que el cartel sigue a la vista después de terminar */, LUZ = '#63cdff';
 interface Cartel { k: Accion; f: Ficha; n: HTMLElement; caja: HTMLElement; nom: Element; pts: Element; estado: 'no' | 'vivo' | 'sale'; /** total ya soltado o cobrado */ enviado: number; /** total al aparecer */ base: number; quieto: number; lugar: number; ve: number; texto: string; llena: boolean; solto: boolean; an: Animation | null }
 interface Pelota { monto: number; x: number; y: number; t: number; /** se gastó en el aire: se apaga */ apaga: number }
 
@@ -68,16 +68,18 @@ export class Acciones {
   }
   private brillar() { if (this.nuevo < 0.35) this.nuevoDesde = this.nivel; this.nuevo = 1; this.nuevoColor = LUZ; }
   private aparece(c: Cartel) {
-    let l = c.lugar; if (c.estado === 'no') { l = 0; while (this.c.some((o) => o !== c && o.estado !== 'no' && o.lugar === l)) l++; } c.lugar = l; c.estado = 'vivo'; c.base = c.enviado; c.quieto = c.ve = 0; c.solto = false; c.texto = ''; if (c.k === 'sobrepaso') c.nom.textContent = `¡SUBISTE AL ${this.puesto}°!`; c.n.hidden = false;
-    c.n.style.transform = `translate(${(this.col / this.esc).toFixed(2)}em,${(this.piso / this.esc - l * ALTO).toFixed(2)}em)`; c.an?.cancel(); c.an = this.quieto.matches ? null : c.caja.animate([{ opacity: 0, transform: 'scale(1.9) rotate(5deg)' }, { opacity: 1, transform: 'scale(.92) rotate(-2deg)', offset: 0.55 }, { opacity: 1, transform: 'none' }], { duration: 210, easing: 'ease-out' });
+    let l = c.lugar; if (c.estado === 'no') { l = 0; while (this.c.some((o) => o !== c && o.estado !== 'no' && o.lugar === l)) l++; } c.lugar = l; c.estado = 'vivo'; c.base = c.enviado; c.quieto = c.ve = 0; c.solto = false; c.texto = ''; c.n.style.transition = 'none'; if (c.k === 'sobrepaso') c.nom.textContent = `¡SUBISTE AL ${this.puesto}°!`; c.n.hidden = false;
+    c.n.style.transform = this.sitio(l); c.an?.cancel(); c.an = this.quieto.matches ? null : c.caja.animate([{ opacity: 0, transform: 'scale(1.9) rotate(5deg)' }, { opacity: 1, transform: 'scale(.92) rotate(-2deg)', offset: 0.55 }, { opacity: 1, transform: 'none' }], { duration: 210, easing: 'ease-out' });
   }
+  /** se fue el de un renglón: los de arriba bajan a ocuparlo */
+  private bajan(l: number) { for (const o of this.c) if (o.estado !== 'no' && o.lugar > l) { o.lugar--; o.n.style.transition = 'transform .22s ease-out'; o.n.style.transform = this.sitio(o.lugar); } }
+  private sitio(l: number) { return `translate(${(this.col / this.esc).toFixed(2)}em,${(this.piso / this.esc - l * ALTO).toFixed(2)}em)`; }
   private soltar(c: Cartel, monto: number) { c.solto = true; if (this.quieto.matches) { this.brillar(); this.alLlegar?.(this.nivel); return; } this.pelotas.push({ monto, x: this.col + 3 * this.esc, y: this.piso - (c.lugar * ALTO - 1.6) * this.esc, t: 0, apaga: 0 }); }
   private termina(c: Cartel) {
-    c.estado = 'sale'; c.an?.cancel(); const suave = this.quieto.matches, listo = () => { if (c.estado === 'sale') { c.estado = 'no'; c.n.hidden = true; c.an = null; } };
-    // sumó: el cartel se encoge y se hace pelotita. Lo que se ganó de golpe queda un instante más para leerlo. No sumó: se desvanece
-    c.an = !c.solto || suave ? c.caja.animate([{ opacity: 1 }, { opacity: 0 }], { duration: suave && c.solto ? 900 : 260, easing: suave ? 'steps(1,end)' : 'ease-in', fill: 'forwards' })
-      : c.f.sigue ? c.caja.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'scale(.12)' }], { duration: 200, easing: 'cubic-bezier(.5,0,.9,.5)', fill: 'forwards' })
-      : c.caja.animate([{ opacity: 1, transform: 'scale(1.12)' }, { opacity: 1, transform: 'none', offset: 0.2 }, { opacity: 1, transform: 'none', offset: 0.7 }, { opacity: 0, transform: 'scale(.9)' }], { duration: QUEDA * 1000, fill: 'forwards' });
+    c.estado = 'sale'; c.an?.cancel(); const suave = this.quieto.matches, listo = () => { if (c.estado === 'sale') { c.estado = 'no'; c.n.hidden = true; c.an = null; this.bajan(c.lugar); } };
+    // sumó: la pelotita sale enseguida, pero el cartel queda quieto con el total para poder leerlo. Lo que pase mientras tanto sale arriba. No sumó: se desvanece
+    c.an = !c.solto || suave ? c.caja.animate([{ opacity: 1 }, { opacity: 0 }], { duration: suave && c.solto ? QUEDA * 1000 : 260, easing: suave ? 'steps(1,end)' : 'ease-in', fill: 'forwards' })
+      : c.caja.animate([{ opacity: 1, transform: 'scale(1.12)' }, { opacity: 1, transform: 'none', offset: 0.1 }, { opacity: 1, transform: 'none', offset: 0.88 }, { opacity: 0, transform: 'scale(.9)' }], { duration: QUEDA * 1000, fill: 'forwards' });
     c.an.onfinish = listo;
   }
   /** curva de la pelotita: se abre hacia afuera y se clava en la punta de la barra */

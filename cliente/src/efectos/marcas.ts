@@ -36,7 +36,7 @@ export class Marcas {
   huella(id: number, x: number, y: number, z: number, dx: number, dz: number, ancho: number, fuerza: number) {
     let u = this.ult.get(id); if (!u) this.ult.set(id, (u = new Float32Array(9))); // izq3 der3 fuerza activo
     if (fuerza <= 0.02) { u[7] = 0; return; }
-    const l = Math.hypot(dx, dz) || 1, nx = (-dz / l) * ancho * 0.5, nz = (dx / l) * ancho * 0.5, Y = y + 0.025, a = Math.min(0.72, fuerza * 0.75);
+    const l = Math.hypot(dx, dz) || 1, nx = (-dz / l) * ancho * 0.5, nz = (dx / l) * ancho * 0.5, Y = y + 0.025, a = Math.min(0.4, fuerza * 0.42) /* goma gastada, no pintura negra */;
     if (u[7]) {
       const cx = (u[0] + u[3]) / 2, cz = (u[2] + u[5]) / 2, d2 = (cx - x) ** 2 + (cz - z) ** 2; if (d2 < 0.09) return;
       if (d2 < 30) { const i = this.is, p = i * 12, c = i * 16; this.pos.set(u.subarray(0, 6), p); this.pos[p + 6] = x + nx; this.pos[p + 7] = Y; this.pos[p + 8] = z + nz; this.pos[p + 9] = x - nx; this.pos[p + 10] = Y; this.pos[p + 11] = z - nz; for (let k = 0; k < 4; k++) { this.col[c + k * 4] = 0.012; this.col[c + k * 4 + 1] = 0.011; this.col[c + k * 4 + 2] = 0.011; this.col[c + k * 4 + 3] = k < 2 ? u[6] : a; } this.is = (i + 1) % this.seg; this.usados = Math.min(this.seg, this.usados + 1); if (this.sucio < 0) this.sucio = i; }

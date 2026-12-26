@@ -103,6 +103,8 @@ Contrato de las trampas comunes (nivel 1):
 - Probar: `herramientas/prueba-pilotos.mjs`, fotos con `herramientas/mirar-podio.mjs`, personajes sueltos en `/pruebas/pilotos.html?q=nico,Tano&g=copa&cam=cara`.
 
 ## Costanera (tercera pista)
+- SÚPER que dejan un camino con lo que se cayó: heredar de `Rampa` (`efectos/detonadores/rampa.ts`): `calleRota`, `tablero`, `apoyos`, `pieza` (modelos del mundo) y `sellar()` al final del constructor en lugar de `pose(0)`.
+- Lo que se cae va en `o.cae.<nombre>` (`mundo.ts`, tabla `CAE`); `enlace.caido` dice qué rutas ya se abrieron para frenar animaciones (los trenes).
 - Recorrido y trampas: `datos/pistas/costanera.mjs` → `herramientas/armar-circuito.mjs costanera`; mapa: `herramientas/mundo_mapa.mjs costanera_lagos` (volver a correrlo si cambia el recorrido).
 - Lámina del barrio: `herramientas/lamina-barrio.mjs` hornea `barrio.webp` (y la de 1024 para gráficos bajos); `costanera/lamina.ts` da las zonas. Alfa 0 recorta y un alfa intermedio marca lo que se prende de noche.
 - Muro bajo de hormigón: borde `murito` en los suelos de la zona. Viaducto: donde la ruta `illia` va alta no lleva vereda ni faldón, el piso es el de la autopista.
@@ -137,3 +139,8 @@ Contrato de las trampas comunes (nivel 1):
 - Cuando se mueve la calle principal, revisar el último punto de cada ruta que vuelve ahí: si no coinciden, los autos se traban y `prueba-rutas` no lo detecta (`prueba-carrera` sí: se dispara el tiempo).
 - Rutas bajo tierra: por debajo de y = -0,9 el mundo no dibuja calzada ni barreras; las pone el lugar (`mundo/nueve/subte.ts`).
 - Fotos: `node herramientas/mirar-super.mjs <circuito> <prefijo> <id> t1.5 r120 'x,y,z>tx,ty,tz@fov' [--desglose]`.
+
+## Datos de circuito que ajustan el juego
+- `vista: [mín, máx]` en una SÚPER: metros que pueden faltar hasta el desvío cuando golpea. Se elige para que el derrumbe quede de frente; `prueba-carrera` cuenta cuántas quedaron de cara a la persona y falla si alguna no.
+- `holgura` en el circuito: cuántos metros menos adelante se acomodan los rivales. Solo hace falta en una vuelta muy larga de una sola pasada.
+- `prueba-paredes` falla también si algo quedó metido en la calzada. Hay que correrla con cada SÚPER después de sumar objetos: las rutas nuevas pasan por donde antes no había calle.

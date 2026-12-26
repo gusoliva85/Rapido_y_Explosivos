@@ -57,10 +57,12 @@ export class Atmosfera {
   hornearSombra(estaticos: THREE.Object3D[], lim: [number, number, number, number], n: number) {
     if (this.clima.fSol < 0.3 || !n) return; const { render: r } = this.ctx, rt = new THREE.WebGLRenderTarget(n, n, { depthBuffer: true, minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter, generateMipmaps: false }); rt.depthTexture = new THREE.DepthTexture(n, n, THREE.UnsignedIntType);
     const cx = (lim[0] + lim[2]) / 2, cz = (lim[1] + lim[3]) / 2, cam = new THREE.OrthographicCamera(); cam.position.set(cx, 0, cz).addScaledVector(this.dirSol, 1500); cam.lookAt(cx, 0, cz); cam.updateMatrixWorld();
-    const v = new THREE.Vector3(), m = cam.matrixWorldInverse.copy(cam.matrixWorld).invert(); let a = 1e9, b = -1e9, c = 1e9, d = -1e9; for (const x of [lim[0], lim[2]]) for (const z of [lim[1], lim[3]]) for (const y of [0, 60]) { v.set(x, y, z).applyMatrix4(m); a = Math.min(a, v.x); b = Math.max(b, v.x); c = Math.min(c, v.y); d = Math.max(d, v.y); }
-    cam.left = a; cam.right = b; cam.bottom = c; cam.top = d; cam.near = 100; cam.far = 3000; cam.updateProjectionMatrix();
+    const v = new THREE.Vector3(), m = cam.matrixWorldInverse.copy(cam.matrixWorld).invert(); let a = 1e9, b = -1e9, c = 1e9, d = -1e9, cerca = 100, lejos = 3000; for (const x of [lim[0], lim[2]]) for (const z of [lim[1], lim[3]]) for (const y of [0, 60]) { v.set(x, y, z).applyMatrix4(m); a = Math.min(a, v.x); b = Math.max(b, v.x); c = Math.min(c, v.y); d = Math.max(d, v.y); cerca = Math.min(cerca, -v.z - 60); lejos = Math.max(lejos, -v.z + 60); /* en un mapa grande las puntas quedaban fuera de alcance y salían enteras a la sombra */ }
+    cam.left = a; cam.right = b; cam.bottom = c; cam.top = d; cam.near = cerca; cam.far = lejos; cam.updateProjectionMatrix();
     const E = new THREE.Scene(), padres = estaticos.map((o) => o.parent), mat = new THREE.MeshBasicMaterial({ side: THREE.DoubleSide, colorWrite: false }); for (const o of estaticos) E.add(o); E.overrideMaterial = mat; const prev = r.getRenderTarget(); r.setRenderTarget(rt); r.clear(); r.render(E, cam); r.setRenderTarget(prev); estaticos.forEach((o, i) => padres[i]?.add(o)); mat.dispose();
     this.U.tSombraL.value = rt.depthTexture; this.U.uSombraL.value = 1; (this.U.mSombraL.value as THREE.Matrix4).set(0.5, 0, 0, 0.5, 0, 0.5, 0, 0.5, 0, 0, 0.5, 0.5, 0, 0, 0, 1).multiply(cam.projectionMatrix).multiply(m); this.rtS = rt;
+    // el margen contra el piso que se sombrea solo va en metros: crece con lo que mide cada punto de la sombra, y el shader ya descuenta 0.0011
+    const punto = Math.max(b - a, d - c) / n, alto = Math.max(0.2, this.dirSol.y), margen = Math.max(3.2, (punto * Math.sqrt(1 - alto * alto)) / alto); (this.U.mSombraL.value as THREE.Matrix4).elements[14] -= margen / (lejos - cerca) - 0.0011;
   }
   private rtS?: THREE.WebGLRenderTarget;
   actualizar(camara: THREE.Camera) {

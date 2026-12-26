@@ -129,10 +129,12 @@ Estados: `[ ]` pendiente · `[~]` en curso · `[x]` hecho y verificado. Al cierr
 - [x] Costanera (une Aeroparque, Villa 31, puerto y Palermo): recorrido, atajos, trampas y cuatro SÚPER diseñados sobre el mapa real. Detalle en `docs/pistas/costanera.md`
 - [x] Gustavo aprobó el recorrido completo de la Costanera y las cuatro súper
 - [x] Costanera, parte 1: Retiro abandonado, Villa 31 y puerto; súper de la Autopista Illia
-- [ ] **PARADA: Gustavo prueba la parte 1 de la Costanera**
-- [ ] Costanera, al tener las cuatro súper: que los rivales también las tiren (hoy la única está a 2 km de la largada y nadie junta energía a tiempo) y revisar la dificultad media (puesto medio 5,7; se busca hasta 5,5)
-- [ ] Costanera, parte 2: Costanera, Aeroparque e Hipódromo; súper del avión
-- [ ] Costanera, parte 3: lagos, Planetario, Jardín Japonés, Las Heras y Biblioteca; súper de los lagos y del Planetario
+- [x] Gustavo probó la vuelta: fuera de la villa no se reconocía nada (reglas 80 a 91)
+- [x] Costanera con las cuatro súper: los rivales también las tiran (en 3 de cada 4 carreras), siempre a la vista; dificultad media en puesto 3; más desniveles, clubes y marinas sobre el río, ribera pegada al camino (reglas 80 a 91). Un juez aparte aprobó la parte visual
+- [x] Costanera, parte 2: Costanera, Aeroparque e Hipódromo; súper del avión
+- [x] Costanera, parte 3: lagos con el tren elevado, Planetario, Jardín Japonés, Las Heras y Biblioteca; súper del tren y del Planetario
+- [ ] **PARADA: Gustavo prueba la vuelta completa de la Costanera con las cuatro SÚPER**
+- [ ] Manejo nuevo según `docs/FISICAS_Y_MANEJO.md`, con el anterior guardado en `respaldo/manejo-v1` y elegible en Opciones
 - [ ] Mercado Central: naves, puestos, cargamento
 - [ ] Parque de la Ciudad: Torre Espacial, juegos
 - [ ] Caballito: Parque Centenario y su lago

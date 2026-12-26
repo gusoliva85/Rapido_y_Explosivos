@@ -9,7 +9,10 @@ import { Carguero } from './carguero';
 import { Cuelga, GruaBordo, Losa, Silo, Tanque, Velero } from './tramos';
 import { Andamio, Campanario, Palmera, Vagon } from './tramos9';
 import { AutopistaCae } from './autopista';
+import { AvionCae } from './avion';
+import { LagosRompe } from './lagos';
+import { PlanetarioAbre } from './planetario';
 import { ObeliscoCae, RosadaCae, TorreInglesaCae } from './icono';
 
-const CLASES: Record<DefDetonador['tipo'], new (d: DefDetonador, t: Taller) => Base> = { camion_cisterna: Cisterna, camion_troncos: Troncos, colectivo_cruza: ColectivoCruza, arbol: Arbol, puente: Puente, pasarela: Pasarela, colectivo: Colectivo, grua_carga: Grua, fachada: Fachada, estacion_servicio: Estacion, helicoptero: Helicoptero, contenedores: Contenedores, abre_atajo: Porton, torre_cae: Torre, carguero: Carguero, losa: Losa, tanque: Tanque, velero: Velero, cuelga: Cuelga, grua_bordo: GruaBordo, silo: Silo, marquesina: Marquesina, pantalla: Pantalla, kiosco: Kiosco, vagon: Vagon, andamio: Andamio, palmera: Palmera, campanario: Campanario, obelisco_cae: ObeliscoCae, torre_inglesa: TorreInglesaCae, rosada_cae: RosadaCae, autopista_cae: AutopistaCae };
+const CLASES: Record<DefDetonador['tipo'], new (d: DefDetonador, t: Taller) => Base> = { camion_cisterna: Cisterna, camion_troncos: Troncos, colectivo_cruza: ColectivoCruza, arbol: Arbol, puente: Puente, pasarela: Pasarela, colectivo: Colectivo, grua_carga: Grua, fachada: Fachada, estacion_servicio: Estacion, helicoptero: Helicoptero, contenedores: Contenedores, abre_atajo: Porton, torre_cae: Torre, carguero: Carguero, losa: Losa, tanque: Tanque, velero: Velero, cuelga: Cuelga, grua_bordo: GruaBordo, silo: Silo, marquesina: Marquesina, pantalla: Pantalla, kiosco: Kiosco, vagon: Vagon, andamio: Andamio, palmera: Palmera, campanario: Campanario, obelisco_cae: ObeliscoCae, torre_inglesa: TorreInglesaCae, rosada_cae: RosadaCae, autopista_cae: AutopistaCae, planetario_abre: PlanetarioAbre, lagos_rompe: LagosRompe, avion_cae: AvionCae };
 export const armar = (d: DefDetonador, T: Taller) => new CLASES[d.tipo](d, d.ruta ? { ...T, pista: T.pista.carril(d.ruta) } : T).cerrar(); // las de un tramo alterno trabajan sobre esa ruta

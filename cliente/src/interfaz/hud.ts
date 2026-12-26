@@ -163,7 +163,7 @@ export class Hud {
     for (const p of this.paradas) if (((p.s - a) % L + L) % L < av) { this.lugar(p.nombre, p.detalle); return; }
   }
   /** Texto suelto arriba al medio, unos segundos, sin caja: no tapa la ruta. Si justo hay un puesto de control, espera su turno. pasarPor() lo llama solo. */
-  lugar(nombre: string, detalle = '') { this.turno(this.n.lugar, 2900, () => { this.n.lugarT.textContent = nombre; this.n.lugarS.textContent = detalle; }); }
+  lugar(nombre: string, detalle = '') { this.turno(this.n.lugar, 3800, () => { this.n.lugarT.textContent = nombre; this.n.lugarS.textContent = detalle; }); }
   /** Pasaste uno de los seis puntos de control (en la pista no se ven): cuánto le llevás al segundo, o cuánto te lleva el que tenés adelante. */
   checkpoint(k: Checkpoint) {
     const seg = k.dif < 60 ? `${k.dif.toFixed(1).replace('.', ',')} s` : reloj(k.dif, 0);
@@ -173,8 +173,8 @@ export class Hud {
   /** de a un texto por vez; `ya`: pasa adelante del que esté esperando */
   private turno(n: HTMLElement, ms: number, llenar: () => void, ya = false) {
     if (this.r.hidden) return; const sale = () => {
-      llenar(); this.r.classList.add('con-arriba'); const an = (this.arriba = n.animate([{ opacity: 0, transform: 'translateY(-1.6em) scale(.94)', easing: SALE }, { opacity: 1, transform: 'none', offset: 0.1 }, { opacity: 1, transform: 'none', offset: 0.88 }, { opacity: 0, transform: 'translateY(-.5em)' }], { duration: ms }));
-      an.onfinish = an.oncancel = () => { if (this.arriba !== an) return; this.arriba = null; const q = this.espera.shift(); if (q) q(); else this.r.classList.remove('con-arriba'); };
+      llenar(); this.r.classList.add('con-arriba'); this.r.classList.toggle('con-lugar', n === this.n.lugar); const an = (this.arriba = n.animate([{ opacity: 0, transform: 'translateY(-1.6em) scale(.94)', easing: SALE }, { opacity: 1, transform: 'none', offset: 0.1 }, { opacity: 1, transform: 'none', offset: 0.88 }, { opacity: 0, transform: 'translateY(-.5em)' }], { duration: ms }));
+      an.onfinish = an.oncancel = () => { if (this.arriba !== an) return; this.arriba = null; const q = this.espera.shift(); if (q) q(); else this.r.classList.remove('con-arriba', 'con-lugar'); };
     };
     if (!this.arriba) sale(); else { if (ya) this.espera.unshift(sale); else this.espera.push(sale); this.espera.length = Math.min(2, this.espera.length); }
   }

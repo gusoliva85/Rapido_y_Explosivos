@@ -116,3 +116,17 @@ Lo que ya le gusta y no se toca: el video de la caída ("está perfecto, muy par
 77. **Contraste fuerte**: una parte vistosa y otra bien under (puerto, 31, trenes abandonados).
 78. **Explosiones con lo que hay en cada lugar**: autos, camiones, colectivos, árboles, contenedores, partes de tren, cosas de aeropuerto y de parque.
 79. **SÚPER pedidas**: un avión que aterriza, explota y cae de punta en la pista; los lagos de Palermo con la calle rota y saltos por arriba del agua; el Planetario que queda medio abierto y se cruza por la parte alta de la cúpula subiendo por los escombros.
+
+## Agregado en la primera prueba de la Costanera
+80. **Todo lugar tiene identidad.** Se reconoce por sus cosas características, puestas **en cantidad y por todos lados**, no por una sola ni por un cartel. Con poco alcanza si es lo propio de ese lugar. "Todo esto que te nombro característico tiene que estar, si no, no se entiende." Vale para todas las pistas.
+81. **Nada vacío ni bajo**: sin huecos pelados, sin edificios salteados y sin cuadras a medio llenar. Texturas aceptables, no hace falta HD.
+82. **Villa**: edificios con un piso más, muchos cables entre edificio y edificio y ropa colgada bien visible (muy importante).
+83. **Rosedal y lagos**: rosedales a la vista, puentes blancos, edificios clave y el lago de la curva donde todos van a correr, con gente corriendo.
+84. **Jardín Japonés por adentro**: se entra por una entrada rota, hay puentecitos rojos y el puente en zigzag de tablones al costado.
+85. **Planetario muy llamativo y siempre prendido**, de día y de noche. Derecho se ve de lejos; la Floralis, si está en el camino.
+86. **Aeroparque como el de verdad**: edificio entero y vidriado, mangas a los aviones, torre de control, grúas y vehículos de rampa, aviones y las líneas pintadas de un aeropuerto real.
+87. **Rotondas con su estatua o monumento** en el medio, como en las avenidas de Palermo y Recoleta.
+88. **Hipódromo**: pista de tierra, maderitas a los costados y tribunas con gente.
+89. **El tren elevado de Palermo tiene que estar** y se usa en una explosión: descarrila en la SÚPER de los lagos.
+90. **Nombre del lugar más abajo y más grande.** El cartel de derrape o de puntos se queda 1 a 2 segundos más después de terminar; si hacés algo nuevo aparece arriba y baja cuando el otro se va.
+91. **Derrape**: marca de goma menos oscura, más chispas y un poco más de humo.

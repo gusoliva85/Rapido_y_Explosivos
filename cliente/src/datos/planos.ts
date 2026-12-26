@@ -14,4 +14,10 @@ export const PLANOS: Record<string, PlanoSuper> = {
   rosada: { desde: 0.12, hasta: 3.35, fovDe: 50, fov: 64, de: [938, 3.6, 548], a: [914, 5, 545], miraDe: [988, 10, 558], miraA: [986, 9, 558] },
   // desde la calle de la 31, retrocediendo: saltan los pilares y las dos calzadas se vienen abajo de a pedazos hasta quedar de rampa (golpea a los 3,3 s)
   autopista: { desde: 0.12, hasta: 3.1, fovDe: 58, fov: 68, de: [2061, 2.2, 1914], a: [2082, 4, 1941], miraDe: [2030, 10, 1892], miraA: [2034, 5, 1896] },
+  // delante del morro y a un costado: el avión entra en picada con las turbinas prendidas y se agranda hasta tapar el cielo (toca a los 3,7 s)
+  avion: { desde: 0.12, hasta: 3.45, fovDe: 17, fov: 50, de: [-1606, 3, -1206], a: [-1618, 4.5, -1188], miraDe: [-1290, 96, -1430], miraA: [-1530, 32, -1280] },
+  // desde Libertador: las cargas cortan el viaducto y el tren, que venía lanzado, se cae del hueco coche atrás de coche (golpea a los 3,6 s)
+  lagos: { desde: 0.12, hasta: 3.35, fovDe: 24, fov: 38, de: [-1690, 3, 330], a: [-1668, 5.5, 352], miraDe: [-1786, 9, 256], miraA: [-1752, 8, 250] },
+  // desde la avenida: los vidrios saltan en ronda y la cúpula se abre en dos con el cielo de adentro prendido (golpea a los 3,5 s)
+  planetario: { desde: 0.12, hasta: 3.25, fovDe: 46, fov: 62, de: [-950, 3, 236], a: [-978, 6, 252], miraDe: [-892, 12, 184], miraA: [-892, 10, 184] },
 };

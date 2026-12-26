@@ -63,7 +63,7 @@ export function metrosAlDesvio(pista: Pista, d: Detonable, e: EstadoAuto) {
   const v0 = Math.max(22, Math.hypot(e.vx, e.vz)), v = Math.min(75, v0 + (d.trasCurva ? Math.max(4, (58 - v0) * 0.3) : 4)); /* cae a la salida de una curva: el que viene lento la va a pasar acelerando */ return pista.delta(e.sPrincipal, pista.ruta(d.def.abreRuta!).desde) - v * (d.golpeEn ?? d.cambiaRutaEn ?? d.duracion * 0.6);
 }
 export function superALaVista(pista: Pista, d: Detonable, e: EstadoAuto, min = 30, max = 130) {
-  if (e.destruido > 0 || e.ruta !== 'principal') return false; const q = metrosAlDesvio(pista, d, e); if (q < min || q > max) return false;
+  if (e.destruido > 0 || e.ruta !== 'principal') return false; const q = metrosAlDesvio(pista, d, e); [min, max] = d.def.vista ?? [min, max]; if (q < min || q > max) return false;
   const a = pista.delta(e.sPrincipal, pista.ruta(d.def.abreRuta!).desde); return !pista.cortes.some((c) => { const x = pista.delta(e.sPrincipal, c.desde); return x > -5 && x < a; });
 }
 /** para los pilotos de la máquina, con todas las personas en carrera */

@@ -42,17 +42,17 @@ export async function crearEspectaculo(ctx: Contexto, def: DefCircuito, pista: P
   await vestirArboles(mats); const det = def.detonadores.map((d) => { const b = armar(d, T); b.reiniciar(); return b; });
   let dtU = 1 / 60; const a = fx.az, d = ctx.calidad.densidad, cerca = (x: number, z: number, r: number) => (fx.cam.x - x) ** 2 + (fx.cam.z - z) ** 2 < r * r, azar = (porSeg: number) => a.n() < porSeg * dtU * (0.4 + 0.6 * d);
   /** piso de tierra de la Reserva (mismo tramo que pinta el mundo) y su sendero; el resto es asfalto */
-  const tierra = (x: number, z: number) => pista.rutas.some((r) => r.id === 'sendero') && (x > 680 || (x > 500 && z < 746));
+  const tierra = (x: number, z: number) => (def.id === 'costanera_lagos' ? x < -1932 && z > -450 && z < 200 : pista.rutas.some((r) => r.id === 'sendero') && (x > 680 || (x > 500 && z < 746)));
   const esp: Espectaculo = {
     detonables: det, fx,
     explosion: (x, y, z, e = 1) => fx.explosion(x, y, z, e),
     chispas(x, y, z, nx, ny, nz, f = 0.5) { if (!cerca(x, z, 120)) return; const n = Math.ceil(12 * f * (0.4 + 0.6 * d)); for (let i = 0; i < n; i++) { const v = a.r(4, 15) * (0.5 + f); fx.chis.emitir(x, y, z, (nx + a.s() * 0.6) * v, (ny + a.r(0, 0.7)) * v * 0.6, (nz + a.s() * 0.6) * v, a.r(0.2, 0.7), 13, 7, 2.6, 0.018 * a.r(0.7, 1.5)); } },
     humoDerrape(x, y, z, vx, vz, f) {
-      if (f > 0.35 && cerca(x, z, 60) && !tierra(x, z) && azar(38 * f)) { // chispitas rasantes: salen para atrás pegadas al piso y se apagan enseguida
-        const q = Math.hypot(vx, vz) || 1, n = d > 0.5 ? 2 : 1; for (let i = 0; i < n; i++) { const k = a.r(0.03, 0.17), w = a.s() * 1.3; fx.chis.emitir(x + a.s() * 0.1, y + 0.05, z + a.s() * 0.1, vx * k - (vz / q) * w, a.r(0.3, 1.3), vz * k + (vx / q) * w, a.r(0.06, 0.13), 8, 3.6, 0.9, 0.007 * a.r(0.7, 1.4)); }
+      if (f > 0.35 && cerca(x, z, 60) && !tierra(x, z) && azar(62 * f)) { // chispitas rasantes: salen para atrás pegadas al piso y se apagan enseguida
+        const q = Math.hypot(vx, vz) || 1, n = d > 0.5 ? 3 : 1; for (let i = 0; i < n; i++) { const k = a.r(0.03, 0.17), w = a.s() * 1.3; fx.chis.emitir(x + a.s() * 0.1, y + 0.05, z + a.s() * 0.1, vx * k - (vz / q) * w, a.r(0.5, 2.1), vz * k + (vx / q) * w, a.r(0.09, 0.24), 10, 4.6, 1.2, 0.009 * a.r(0.7, 1.5)); }
       } // estela baja y corta: nace detrás de la rueda, casi no acompaña al auto y se va en menos de 1 s
-      if (f < 0.05 || !cerca(x, z, 90) || !azar((cerca(x, z, 35) ? 36 : 15) * f)) return; const t = tierra(x, z), v = Math.hypot(vx, vz) || 1, g = a.r(0.6, 0.68), l = a.r(0.2, 0.2 + v * 0.03), e = -a.r(2.5, 5) / v;
-      fx.vol.emitir(POLVO, x - (vx / v) * l + a.s() * 0.12, y + 0.08, z - (vz / v) * l + a.s() * 0.12, vx * e + a.s() * 0.5, a.r(0.1, 0.4), vz * e + a.s() * 0.5, a.r(0.4, 0.85), 0.5, a.r(1.5, 2.5), a.r(20, 30), 60, t ? 0.5 : g * 0.84, t ? 0.37 : g, t ? 0.27 : g * 1.3, (t ? 0.12 : 0.1) * (ctx.calidad.post ? 1 : 0.7) * f, 0, 1.2, 0.1);
+      if (f < 0.05 || !cerca(x, z, 90) || !azar((cerca(x, z, 35) ? 48 : 18) * f)) return; const t = tierra(x, z), v = Math.hypot(vx, vz) || 1, g = a.r(0.6, 0.68), l = a.r(0.2, 0.2 + v * 0.03), e = -a.r(2.5, 5) / v;
+      fx.vol.emitir(POLVO, x - (vx / v) * l + a.s() * 0.12, y + 0.08, z - (vz / v) * l + a.s() * 0.12, vx * e + a.s() * 0.5, a.r(0.1, 0.4), vz * e + a.s() * 0.5, a.r(0.4, 0.85), 0.5, a.r(1.5, 2.5), a.r(20, 30), 60, t ? 0.5 : g * 0.84, t ? 0.37 : g, t ? 0.27 : g * 1.3, (t ? 0.17 : 0.16) * (ctx.calidad.post ? 1 : 0.7) * f, 0, 1.2, 0.1);
     },
     estela: (id, x, y, z, dx, dz, w, f) => fx.marcas.huella(id, x, y, z, dx, dz, w, f),
     polvo(x, y, z, vx, vz, f) { if (!cerca(x, z, 90) || !azar(10 * f)) return; fx.vol.emitir(POLVO, x, y + 0.12, z, vx * 0.05 + a.s() * 0.6, a.r(0.1, 0.4), vz * 0.05 + a.s() * 0.6, a.r(0.5, 0.9), 0.5, a.r(1.4, 2.1), 10, 50, 0.5, 0.4, 0.3, 0.24 * f, 0, 2, 0.1); },

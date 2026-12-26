@@ -35,7 +35,7 @@ export const frenteYPF = (x: number, z: number) => madero() && ((x > -45 && x < 
 export const frenteLuna = (x: number, z: number) => madero() && x > -690 && x < -560 && z > -900 && z < -690;
 export const vistaCarguero = (x: number, z: number) => madero() && x > -240 && x < -60 && z > 610 && z < 960;
 
-export interface Recorrido { temas: { s: number; t: Tema }[]; tierra: [number, number]; madera: [number, number]; losa: [number, number]; baldosa: [number, number][]; suelos: [number, number, 4 | 8 | 9 | 10 | 11 | 12 | 13 | 14, string][] }
+export interface Recorrido { temas: { s: number; t: Tema }[]; tierra: [number, number]; madera: [number, number]; losa: [number, number]; baldosa: [number, number][]; suelos: [number, number, 4 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15, string][] }
 let actual: Recorrido | null = null, dueña: Pista | null = null;
 export function leer(pista: Pista): Recorrido {
   if (actual && dueña === pista) return actual; const S = (x: number, z: number) => pista.sDe(x, z);
@@ -43,10 +43,13 @@ export function leer(pista: Pista): Recorrido {
 }
 export function temaEn(s: number): Tema { const T = actual!.temas; for (let i = T.length - 1; i >= 0; i--) if (s >= T[i].s) return T[i].t; return T[T.length - 1].t; }
 /** borde propio del lugar en la principal, o nada */
+let mir: { p: Pista; L: [number, number][] } | null = null;
+/** ¿va abierto hacia el agua? (solo del lado derecho) */
+export function miradorEn(pista: Pista, s: number) { if (mir?.p !== pista) mir = { p: pista, L: (Z.miradores ?? []).map(([a, b]) => [pista.sDe(...a), pista.sDe(...b)]) }; return mir.L.some(([a, b]) => s > a && s < b); }
 export function bordeEn(s: number) { for (const [a, b, , q] of actual!.suelos) if (s >= a && s < b) return q; return ''; }
 /** 0 asfalto, 4 tierra, 5 madera, 6 losa clara, 8 baldosa de peatonal, 9 polvo de ladrillo, 10 andén con rieles, 11 mármol */
-export function piso(pista: Pista, r: Ruta, i: number): 0 | 4 | 5 | 6 | 8 | 9 | 10 | 11 | 12 | 13 | 14 {
-  if (r.id === 'sendero') return 4; if (r.id === 'subte') { const k = i % r.n, x = r.x[k], z = r.z[k]; return x < -246 && z > -392 && (z > -272 || z < -291) ? 9 : 0; } /* cruza Plaza Lavalle por los senderos */ if (r.id === 'vereda') return 8; const R = leer(pista), s = (i % r.n) * (r.largo / (r.cerrada ? r.n : r.n - 1)); if (r !== pista.principal) return 0;
+export function piso(pista: Pista, r: Ruta, i: number): 0 | 4 | 5 | 6 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 {
+  if (r.id === 'sendero') return 4; if (r.id === 'subte') { const k = i % r.n, x = r.x[k], z = r.z[k]; return x < -246 && z > -392 && (z > -272 || z < -291) ? 9 : 0; } /* cruza Plaza Lavalle por los senderos */ if (r.id === 'vereda') return 8; const R = leer(pista), s = (i % r.n) * (r.largo / (r.cerrada ? r.n : r.n - 1)); if (r.id === 'avion' && s < 1000) return 15; /* plataforma y pista de aterrizaje: el piso ya está */ if (r !== pista.principal) return 0;
   for (const [a, b, t] of R.suelos) if (s >= a && s < b) return t;
   const en = (a: [number, number]) => s >= a[0] && s < a[1]; return en(R.tierra) ? 4 : en(R.madera) ? 5 : en(R.losa) ? 6 : R.baldosa.some(en) ? 8 : 0;
 }

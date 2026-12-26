@@ -13,7 +13,8 @@ export interface Zona {
   /** diques y río: sólo donde hay agua se dibuja y se refleja */ agua: boolean;
   /** centro del horizonte de edificios sueltos y desde qué x no se levanta nada (río) */ horizonte: [number, number, number];
   /** tramos de calle con baldosa de peatonal: de punto a punto */ baldosa: [P2, P2][];
-  /** piso y borde propios de un lugar, de punto a punto: 8 baldosa, 9 polvo de ladrillo, 10 andén con rieles, 11 damero de mármol, 12 granito, 13 plataforma de andén, 14 baldosa crema del hall de Retiro · borde: seto, anden, marmol, balaustrada */ suelos: [P2, P2, 4 | 8 | 9 | 10 | 11 | 12 | 13 | 14, string][];
+  /** tramos con el lado derecho abierto hacia el agua: en vez de reja, un cordón bajo */ miradores?: [P2, P2][];
+  /** piso y borde propios de un lugar, de punto a punto: 8 baldosa, 9 polvo de ladrillo, 10 andén con rieles, 11 damero de mármol, 12 granito, 13 plataforma de andén, 14 baldosa crema del hall de Retiro, 15 lo pinta el lugar (costanera/pisos.ts) · borde: seto, anden, marmol, balaustrada */ suelos: [P2, P2, 4 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15, string][];
   /** tramos (s) de vereda con jacarandás */ jacarandas: P2[];
   /** carteles grandes que cambian: índice del cartel y [texto, fondo, letra, bajada] */ publicidad: Record<number, [string, string, string, string]>;
   /** carteles chicos propios (desde el 16); si no hay, van los de la Costanera */ chicos?: [string, string, string, string][];
@@ -55,10 +56,11 @@ const CHC: [string, string, string, string][] = [
 const COSTANERA: Zona = {
   id: 'costanera', plano: [-2560, -1640, 2760, 2420], ocupa: [-2420, -1560, 5020, 3860], sombra: [-2460, -1560, 2660, 2360], agua: true, horizonte: [0, 700, 5200], suelo: 4300, detalle: 1.6, mar: [-4300, -4300, 4300, 4300], cubos: [[-820, -2.4, 200], [1100, -2.4, 520], [200, -2.4, -560], [-2020, -2.4, -90]],
   baldosa: [], jacarandas: [[230, 420], [14950, 15100], [16250, 16400]],
-  suelos: [[[1500, 2070], [2288, 2160], 4, ''], [[2283, 2088], [2293, 1632], 0 as number as 8 /* asfalto, con las medianeras del barrio */, 'murito']],
+  miradores: [[[1090, 648], [830, 487]], [[230, 72], [125, -3]], [[50, -260], [-130, -428]], [[-240, -522], [-430, -728]], [[-500, -808], [-580, -880]], [[-1640, 190], [-1545, 157]], [[-1500, 145], [-1425, 160]], [[-1290, 225], [-1190, 257]]],
+  suelos: [[[1500, 2070], [2288, 2160], 4, ''], [[2283, 2088], [2293, 1632], 0 as number as 8 /* asfalto, con las medianeras del barrio */, 'murito'], /* Aeroparque: hall, plataforma y pista, hangares */ [[-820, -1058], [-1318, -1358], 15, 'cristal'], [[-1318, -1358], [-1345, -610], 15, 'plastico'], /* Hipódromo: arena y palos blancos */ [[-1965, -337], [-1932, 200], 15, 'blanca'], /* Rosedal: rejita verde de los lagos */ [[-1770, 325], [-618, 652], 0 as number as 8, 'verja'], /* Jardín Japonés: granza, tablas y baranda roja */ [[-618, 652], [-735, 889], 15, 'roja']],
   publicidad: { ...VIALES, 10: ['FELIZ 15, MILAGROS', '#f3efe2', '#c01f1f', 'te ama la manzana 12'], 11: ['WALTER, PAGÁ', '#f3efe2', '#1a3fa0', 'firmado: todo el barrio'], 13: ['ESTA NOCHE EXPLOTA', '#10103a', '#ff8a1c', 'final en vivo desde los lagos'], 14: ['BIENVENIDO, TITO', '#f6d21a', '#14306e', 'la canchita te espera'] },
   chicos: CHC,
-  inicios: [[900, 1708, 'largada'], [1290, 1935, 'avenida'], [1465, 2058, 'estacion'], [2300, 1712, 'puerto'], [2405, 1465, 'puerto'], [1230, 745, 'avenida'], [560, 360, 'carritos'], [-60, -370, 'carritos'], [-590, -890, 'estacion'], [-1410, -555, 'avenida'], [-1760, -215, 'estacion'], [-1935, 360, 'parque'], [-1070, 370, 'parque'], [-650, 570, 'estacion'], [-710, 1022, 'avenida'], [-675, 1625, 'parque'], [-320, 1724, 'centro'], [255, 1905, 'parque'], [630, 1560, 'largada']],
+  inicios: [[985, 1753, 'largada'], [1290, 1935, 'avenida'], [1465, 2058, 'estacion'], [2300, 1712, 'puerto'], [2405, 1465, 'puerto'], [1230, 745, 'avenida'], [560, 360, 'carritos'], [-60, -370, 'carritos'], [-590, -890, 'estacion'], [-1410, -555, 'avenida'], [-1760, -215, 'estacion'], [-1935, 360, 'parque'], [-1860, 397, 'estacion'], [-1040, 415, 'parque'], [-948, 320, 'estacion'], [-705, 100, 'parque'], [-650, 570, 'estacion'], [-710, 1022, 'avenida'], [-675, 1625, 'parque'], [-320, 1724, 'centro'], [255, 1905, 'parque'], [590, 1572, 'estacion']],
 };
 const ZONAS: Partial<Record<IdZona, Zona>> = { puerto_madero: MADERO, nueve_julio: NUEVE, costanera: COSTANERA };
 /** zona que se está armando */
