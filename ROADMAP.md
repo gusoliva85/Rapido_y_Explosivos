@@ -134,7 +134,9 @@ Estados: `[ ]` pendiente · `[~]` en curso · `[x]` hecho y verificado. Al cierr
 - [x] Costanera, parte 2: Costanera, Aeroparque e Hipódromo; súper del avión
 - [x] Costanera, parte 3: lagos con el tren elevado, Planetario, Jardín Japonés, Las Heras y Biblioteca; súper del tren y del Planetario
 - [ ] **PARADA: Gustavo prueba la vuelta completa de la Costanera con las cuatro SÚPER**
-- [ ] Manejo nuevo según `docs/FISICAS_Y_MANEJO.md`, con el anterior guardado en `respaldo/manejo-v1` y elegible en Opciones
+- [x] Manejo nuevo según `docs/FISICAS_Y_MANEJO.md`, con el anterior guardado en `respaldo/manejo-v1` y elegible en Opciones
+- [ ] **PARADA: Gustavo prueba el manejo nuevo** y lo compara con el clásico
+- [ ] Daño a la vista: piezas que se sueltan, chapa hundida, rayones y suciedad (secciones 17 y 18 del documento)
 - [ ] Mercado Central: naves, puestos, cargamento
 - [ ] Parque de la Ciudad: Torre Espacial, juegos
 - [ ] Caballito: Parque Centenario y su lago

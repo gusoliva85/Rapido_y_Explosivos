@@ -69,7 +69,7 @@ export const COSTANERA: DefCircuito = {
     {"id":"lagos_obra","tipo":"andamio","nivel":1,"nombre":"Escenario del Rosedal","x":-1112.5,"z":676.5,"rumbo":2.682,"objetivo":[-1101.3,682],"ruta":"lagos"},
     {"id":"plan_pantalla","tipo":"pantalla","nivel":1,"nombre":"Pantalla de Figueroa","x":-426,"z":795,"rumbo":0.803,"objetivo":[-416.7,785.4],"ruta":"planetario"},
     {"id":"plan_obra","tipo":"andamio","nivel":1,"nombre":"Obra de Palermo Chico","x":-204.9,"z":968.6,"rumbo":0.83,"objetivo":[-214,978.6],"ruta":"planetario"},
-    {"id":"autopista","tipo":"autopista_cae","nivel":2,"nombre":"AUTOPISTA ILLIA","x":2041,"z":1890,"rumbo":0.6,"objetivo":[2068,1930],"vista":[25,150],"abreRuta":"illia","corta":[[2060,1918],[1796,690]]},
+    {"id":"autopista","tipo":"autopista_cae","nivel":2,"nombre":"AUTOPISTA ILLIA","x":2041,"z":1890,"rumbo":0.6,"objetivo":[2068,1930],"vista":[48,165],"abreRuta":"illia","corta":[[2060,1918],[1796,690]]},
     {"id":"avion","tipo":"avion_cae","nivel":2,"nombre":"AVIÓN DE AEROPARQUE","x":-1560,"z":-1262,"rumbo":-1.02,"objetivo":[-1368,-1335],"abreRuta":"avion","corta":[[-1345,-1350],[-1700,-228]]},
     {"id":"lagos","tipo":"lagos_rompe","nivel":2,"nombre":"TREN DE LOS LAGOS","x":-1712,"z":262,"rumbo":0.7,"objetivo":[-1745,290],"vista":[260,560],"abreRuta":"lagos","corta":[[-1790,365],[-985,414]]},
     {"id":"planetario","tipo":"planetario_abre","nivel":2,"nombre":"PLANETARIO","x":-892,"z":184,"rumbo":0.4,"objetivo":[-958,215],"vista":[330,640],"abreRuta":"planetario","corta":[[-944,300],[-230,1721]]},

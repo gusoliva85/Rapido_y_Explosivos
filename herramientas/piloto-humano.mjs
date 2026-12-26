@@ -4,12 +4,13 @@ import { fork } from 'node:child_process'; import { mkdtempSync, rmSync, writeFi
 const SRC = process.env.RYE_SRC ?? /* otra versión del juego, para comparar */ fileURLToPath(new URL('../cliente/src/', import.meta.url)), MODULOS = fileURLToPath(new URL('../node_modules', import.meta.url));
 async function empaquetar() {
   const { rolldown } = await import('rolldown'), dir = mkdtempSync(join(tmpdir(), 'rye-prueba-')), salida = join(dir, 'juego.mjs'), entrada = join(dir, 'entrada.ts'), de = (que, donde) => `export ${que} from ${JSON.stringify(SRC + donde)};`;
-  writeFileSync(entrada, [de('{ armar }', 'efectos/detonadores/armar'), de('{ Pista }', 'nucleo/pista'), de('{ ladoLibre }', 'interfaz/lugares'), de('{ CIRCUITOS }', 'datos/circuitos'), de('{ PLANOS }', 'datos/planos'), de('{ AUTOS }', 'autos/catalogo'), de('{ PilotoIA }', 'autos/ia'), de('* as F', 'autos/fisica'), de('{ fisicaArcade }', 'carrera/fisica-arcade'), de('{ LogicaCarrera, autosRivales }', 'carrera/logica'), de('{ Red }', 'red/red'), de('{ Enlace }', 'red/enlace'), "export * as THREE from 'three';"].join('\n'));
+  writeFileSync(entrada, [de('{ armar }', 'efectos/detonadores/armar'), de('{ Pista }', 'nucleo/pista'), de('{ ladoLibre }', 'interfaz/lugares'), de('{ CIRCUITOS }', 'datos/circuitos'), de('{ PLANOS }', 'datos/planos'), de('{ AUTOS }', 'autos/catalogo'), de('{ PilotoIA, prepararLineas }', 'autos/ia'), de('* as F', 'autos/fisica'), de('{ fisicaArcade }', 'carrera/fisica-arcade'), de('{ LogicaCarrera, autosRivales }', 'carrera/logica'), de('{ Red }', 'red/red'), de('{ Enlace }', 'red/enlace'), "export * as THREE from 'three';"].join('\n'));
   const b = await rolldown({ input: entrada, platform: 'node', logLevel: 'silent', resolve: { modules: [MODULOS] } }); await b.write({ file: salida, format: 'esm', codeSplitting: false }); process.on('exit', () => rmSync(dir, { recursive: true, force: true })); return salida;
 }
 const JUEGO = process.env.RYE_JUEGO ?? (await empaquetar());
-const { armar, ladoLibre, Pista, CIRCUITOS, THREE, AUTOS, PilotoIA, fisicaArcade, LogicaCarrera, autosRivales, PLANOS, F, Red, Enlace } = await import(pathToFileURL(JUEGO).href);
-export { F, PilotoIA, Red, Enlace, Pista, AUTOS, LogicaCarrera, fisicaArcade, PLANOS };
+const { armar, ladoLibre, Pista, CIRCUITOS, THREE, AUTOS, PilotoIA, fisicaArcade, LogicaCarrera, autosRivales, PLANOS, F, Red, Enlace, prepararLineas } = await import(pathToFileURL(JUEGO).href);
+if (process.env.MANEJO) F.ponerManejo?.(process.env.MANEJO); // MANEJO=clasico: el manejo v1
+export { prepararLineas, F, PilotoIA, Red, Enlace, Pista, AUTOS, LogicaCarrera, fisicaArcade, PLANOS };
 /** reparte tareas entre procesos hijos que corren `archivo` (cada hijo recibe una tarea y devuelve un resultado); quedan en el orden pedido */
 export async function repartir(archivo, tareas) {
   const res = [], q = tareas.map((t, i) => [t, i]); await Promise.all(Array.from({ length: Math.min(+(process.env.PROC ?? 8), availableParallelism(), q.length) }, () => new Promise((ok, mal) => { const h = fork(fileURLToPath(archivo), [], { env: { ...process.env, RYE_JUEGO: JUEGO } }); let i = -1; const sigue = () => { const x = q.shift(); if (!x) return h.send(null); i = x[1]; h.send(x[0]); };

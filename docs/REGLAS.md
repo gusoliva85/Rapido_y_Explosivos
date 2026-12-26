@@ -130,3 +130,9 @@ Lo que ya le gusta y no se toca: el video de la caída ("está perfecto, muy par
 89. **El tren elevado de Palermo tiene que estar** y se usa en una explosión: descarrila en la SÚPER de los lagos.
 90. **Nombre del lugar más abajo y más grande.** El cartel de derrape o de puntos se queda 1 a 2 segundos más después de terminar; si hacés algo nuevo aparece arriba y baja cuando el otro se va.
 91. **Derrape**: marca de goma menos oscura, más chispas y un poco más de humo.
+
+## Manejo nuevo (26/12): `docs/FISICAS_Y_MANEJO.md`
+92. **Manejo más realista, según ese documento**: motor, aire, frenos, dirección, gomas, suspensión, choques, muerte y, lo más importante, el **derrape**. «Lo más ajustado a lo que tenemos», sin perder las reglas de juego. Qué se tomó y qué no: [MANEJO.md](MANEJO.md).
+93. **Siempre se puede volver atrás**: el manejo anterior queda guardado en `respaldo/manejo-v1` y se elige en Opciones → Manejo → Física de los autos → «Clásica». No borrar ninguno de los dos hasta que Gustavo decida.
+94. **Criterio de muerte** (reemplaza a la 10 y a la parte de «sin explotar» de la 26, solo en el manejo nuevo): te destruís según el golpe que recibís. De punta y fuerte, sí; de costado o raspando, casi nunca; si venías derrapando, se perdona más. Vale contra paredes y contra restos quietos. Los rivales también se rompen, pero aguantan más; y durante el video de una SÚPER el piloto automático no te puede estrellar.
+95. **Cada auto se maneja distinto**: los livianos ganan por trazada, los de cola larga viven de costado, los pesados empujan, aguantan y se hamacan.

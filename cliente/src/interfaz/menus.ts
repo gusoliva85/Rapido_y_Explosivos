@@ -2,6 +2,7 @@
 import type { ConfigCarrera, DefAuto, Horario, Modo, NivelCalidad, Rango, ResultadoCarrera } from '../nucleo/tipos';
 import type { ConfigSala, EstadoSala, Tablero } from '../red/red';
 import { AUTOS, RANGOS, kmhVisible } from '../autos/catalogo';
+import { fichaDe, type Ficha } from '../autos/dinamica';
 import { CIRCUITOS } from '../datos/circuitos';
 import { ESTALLIDO, filete, logo, plano } from './adornos';
 import { guardado } from './guardado';
@@ -67,6 +68,8 @@ const CREDITOS: [string, [string, string][]][] = [
   ['Motor', [['three.js', 'autores de three.js · MIT'], ['postprocessing', 'Raoul van Rüschen · Zlib']]],
 ];
 interface Opcion<T> { et: string; v: T[]; n: (v: T) => string; val: () => T; pon: (v: T) => void; no?: () => string | false }
+/** cómo se maneja cada clase de auto, en el garage */
+const CARACTER: Record<Ficha['clase'], string> = { liviano: 'Liviano: gana por trazada', cola: 'De cola: hecho para derrapar', pesado: 'Pesado: empuja y aguanta' };
 
 export class Menus {
   private r: HTMLElement; private caja: HTMLElement; private g: GanchosMenus; private actual: Pantalla | 'pausa' | 'resultados' | 'carga' | null = null;
@@ -183,7 +186,7 @@ export class Menus {
     this.acciones.color = (n) => { const c = Number(n.dataset.c); guardado.cambiarProgreso({ auto: a.id, color: c }); this.g.alElegirAuto?.(a.id, c); this.g.online?.elegirAuto?.(a.id, c); this.pintar(); };
     return `<div id="vitrina"></div><div class="m-panel m-autos">${this.cab('Garage')}<div class="m-desliza">${(Object.keys(RANGOS) as Rango[]).map((r) => `<h3>${RANGOS[r]}</h3>${AUTOS.filter((x) => x.rango === r).map((x) => `<button data-foco data-ac="auto" data-id="${x.id}" class="${x === a ? 'si' : ''}" ${x === a ? 'data-primero aria-current="true"' : ''}>${esc(x.nombre)}</button>`).join('')}`).join('')}</div></div>
       <div class="m-prueba"><b>Modo prueba</b> Todos los autos liberados</div>
-      <section class="m-ficha"><div class="m-quien"><h2>${esc(a.nombre)}</h2><p>${esc(a.descripcion)}</p><div class="m-colores" role="group" aria-label="Color">${a.colores.map((c) => `<button data-foco data-ac="color" data-c="${c}" class="${c === col ? 'si' : ''}" aria-pressed="${c === col}" aria-label="Color ${hex(c)}"><i style="background:${hex(c)}"></i></button>`).join('')}</div></div>
+      <section class="m-ficha"><div class="m-quien"><h2>${esc(a.nombre)}</h2><p>${esc(a.descripcion)}</p>${guardado.opciones.manejo === 'nuevo' ? `<p><b>${CARACTER[fichaDe(a).clase]}</b></p>` : ''}<div class="m-colores" role="group" aria-label="Color">${a.colores.map((c) => `<button data-foco data-ac="color" data-c="${c}" class="${c === col ? 'si' : ''}" aria-pressed="${c === col}" aria-label="Color ${hex(c)}"><i style="background:${hex(c)}"></i></button>`).join('')}</div></div>
       <dl>${est.map(([n, v, t]) => `<div><dt>${n}</dt><dd><u style="--v:${Math.min(1, Math.max(0.06, v)).toFixed(3)}"></u></dd><small>${t}</small></div>`).join('')}</dl></section>`;
   }
   private pilotoPantalla() {
@@ -233,7 +236,7 @@ export class Menus {
     const si = (v: boolean) => (v ? 'Sí' : 'No'); let seguro = false; this.acciones.completa = () => { alternarPantallaCompleta(); }; this.acciones.borrar = (n) => { if (!seguro) { seguro = true; n.querySelector('b')!.textContent = '¿Seguro? Tocá otra vez'; } else { guardado.borrarProgreso(); this.pintar(); } }; this.acciones.instalar = () => { pwa.instalar(); };
     return `${this.cab('Opciones')}<div class="m-cols m-desliza"><section><h2>Imagen</h2>${f(this.enPausa ? 'Calidad (próxima carrera)' : 'Calidad', 'calidad', ['auto', 'bajo', 'medio', 'alto', 'ultra'], (v: 'auto' | NivelCalidad) => ({ auto: 'Automática', bajo: 'Baja', medio: 'Media', alto: 'Alta', ultra: 'Ultra' })[v])}<button class="m-op" data-foco data-ac="completa"><span>Pantalla completa</span><b>Cambiar</b></button>${pwa.instalable ? '<button class="m-op" data-foco data-ac="instalar"><span>Instalar el juego</span><b>Instalar</b></button>' : ''}
       <h2>Sonido</h2>${b('General', 'volGeneral')}${b('Música', 'volMusica')}${b('Efectos', 'volEfectos')}${f('Tema', 'musica', ['adrenalina', 'suspenso', 'pulso', 'epica', 'ninguna'], (v) => ({ adrenalina: 'Adrenalina', suspenso: 'Suspenso', pulso: 'Pulso', epica: 'Épica', ninguna: 'Sin música' })[v as string]!)}</section>
-      <section><h2>Manejo</h2>${b('Sensibilidad', 'sensibilidad')}${f('Vibración', 'vibracion', [true, false], si)}<h2>Pantalla táctil</h2>${f('Dirección', 'direccionTactil', ['deslizador', 'volante'], (v) => (v === 'volante' ? 'Volante' : 'Deslizador'))}${f('Lado de la dirección', 'ladoDireccion', ['izquierda', 'derecha'], (v) => (v === 'izquierda' ? 'Izquierda' : 'Derecha'))}${f('Acelerar solo', 'aceleradorAuto', [true, false], si)}${this.enPausa ? '' : '<button class="m-op" data-foco data-ac="borrar"><span>Progreso</span><b>Borrar todo</b></button>'}</section>
+      <section><h2>Manejo</h2>${f(this.enPausa ? 'Física (próxima carrera)' : 'Física de los autos', 'manejo', ['nuevo', 'clasico'], (v) => (v === 'nuevo' ? 'Nueva' : 'Clásica'))}${b('Sensibilidad', 'sensibilidad')}${f('Vibración', 'vibracion', [true, false], si)}<h2>Pantalla táctil</h2>${f('Dirección', 'direccionTactil', ['deslizador', 'volante'], (v) => (v === 'volante' ? 'Volante' : 'Deslizador'))}${f('Lado de la dirección', 'ladoDireccion', ['izquierda', 'derecha'], (v) => (v === 'izquierda' ? 'Izquierda' : 'Derecha'))}${f('Acelerar solo', 'aceleradorAuto', [true, false], si)}${this.enPausa ? '' : '<button class="m-op" data-foco data-ac="borrar"><span>Progreso</span><b>Borrar todo</b></button>'}</section>
       <section class="m-teclas"><h2>Teclado y joystick</h2><dl>${[['W A S D o flechas', 'Palanca y gatillos', 'Manejar'], ['Espacio', 'A', 'Derrapar'], ['E o Shift', 'X', 'Detonar'], ['Q', 'Y', 'Súper'], ['C', 'B', 'Mirar atrás'], ['Esc o P', 'Start', 'Pausa']].map(([t, m, q]) => `<div><dt>${q}</dt><dd>${t}</dd><dd>${m}</dd></div>`).join('')}</dl></section></div>`;
   }
   private creditos() { return `${this.cab('Créditos')}<div class="m-creditos m-desliza" data-foco tabindex="0">${CREDITOS.map(([t, l]) => `<section><h2>${t}</h2>${l.map(([a, b]) => `<p><b>${a}</b><br>${b}</p>`).join('')}</section>`).join('')}<p class="m-nota">Los datos del mapa están disponibles bajo la Open Database License: openstreetmap.org/copyright. Los nombres de autos, equipos y comercios son inventados.</p>${filete()}</div>`; }

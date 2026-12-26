@@ -3,6 +3,9 @@
 //   cabeceo > 0 = trompa abajo; rolido > 0 = se recuesta sobre la derecha. Van directo a rotation.x / rotation.z (orden 'YXZ').
 import type { DefAuto, Entrada, EstadoAuto, Obstaculo } from '../nucleo/tipos.ts';
 import type { Pista, Proyeccion, Ruta } from '../nucleo/pista.ts';
+import { aire, fichaDe, frenoVeloz, gravedad, manejoNuevo, rodar, volanteNuevo, volcar, type Pedido } from './dinamica.ts';
+
+export { ponerManejo } from './dinamica.ts';
 
 export interface EventoAuto {
   tipo: 'derrape' | 'salto' | 'golpe' | 'raspon' | 'rebufo' | 'destruido' | 'aterrizaje';
@@ -17,12 +20,14 @@ export interface EstadoFisico extends EstadoAuto {
   /** 0..1 cuánto se fue abriendo la cola con el volante a fondo */ cola: number; /** ángulo (rad, + = trompa a la derecha de la marcha) que busca el derrape */ deriva: number;
   /** segundos que le quedan sin control por la onda de una trampa: patina, y contra un muro revienta */ tDescontrol: number; /** segundos que le quedan de ayuda para despegarse de la pared que viene rozando */ tPared: number; /** segundos que le quedan de "viene maniobrando": frenó, soltó el gas o derrapó hace poco */ tManiobra: number; /** segundos que lleva apoyado en la pared (se olvida solo) */ apoyado: number; /** m/s que traía al tocar la pared por primera vez */ vPared: number; /** de qué lado tiene esa pared: +1 derecha */ ladoPared: number; /** cuánto apunta ya para afuera de esa pared (rad): al llegar a unos 20° se termina la ayuda */ separa: number; /** segundos desde que rozó una pared en que, si suelta el volante, el auto se acomoda solo a la calle: sin esto cruza y pega enfrente */ tCalma: number;
   /** 0 asfalto .. 1 tierra */ tierra: number; /** con qué auto se lo está simulando: la IA mide contra él su ritmo */ auto?: DefAuto;
+  // manejo nuevo (dinamica.ts)
+  /** m/s² hacia adelante, suavizada: corre el peso entre los ejes */ accLong: number; /** s que le quedan de trompa firme al salir de un derrape con gas */ tClava: number; /** s que sostiene el vuelco */ tVuelco: number; /** s hasta que el trompo se vuelve tonel, y con cuánto */ tTonel: number; rolLuego: number; /** s que hace que lo maneja la máquina (un rival, o vos durante el video de una SÚPER): aguanta más las paredes */ tMaquina: number;
 }
 export const LARGO_AUTO = 4.5, ANCHO_AUTO = 1.92;
 export const T_DESTRUIDO = 2.5;
 /** velocidad de frente (m/s) que destruye. Contra una pared sólo revienta el que viene descontrolado por una trampa; manejando normal, el choque frena de golpe pero no explota */
 const OBSTACULO_MATA = 38, DESCONTROL_MATA = 10;
-const PASO_MAX = 1 / 120, G = 23, MEDIO = ANCHO_AUTO / 2, R_MIN = 7.5, ACEL_LAT = 22.8;
+/** cuánto más golpe aguanta el que maneja la máquina */ const AGUANTE_IA = 1.6, /** y contra lo que quedó tirado: frena pero a veces no tiene por dónde pasar */ AGUANTE_IA_RESTO = 2.6; const PEDIDO = {} as Pedido; const PASO_MAX = 1 / 120, G = 23, MEDIO = ANCHO_AUTO / 2, R_MIN = 7.5, ACEL_LAT = 22.8;
 const lim = (v: number, a: number, b: number) => (v < a ? a : v > b ? b : v);
 const envAng = (a: number) => { a %= Math.PI * 2; return a > Math.PI ? a - 2 * Math.PI : a < -Math.PI ? a + 2 * Math.PI : a; };
 
@@ -36,22 +41,22 @@ export function tierraEn(pista: Pista, ruta: string, s: number) {
   let m = 0; for (const [a, b] of c) m = Math.max(m, Math.min(1, Math.max(0, Math.min(s - a, b - s) / 24))); return m;
 }
 const AGARRE_TIERRA = 0.84;
-/** aceleración lateral sostenida del auto (m/s²): la usan la física y la IA */
-export const agarreLateral = (def: DefAuto, tierra = 0) => ACEL_LAT * (0.25 + 0.75 * def.agarre) * (1 - (1 - AGARRE_TIERRA) * tierra);
+/** aceleración lateral sostenida del auto (m/s²): la usan la física y la IA. Con el manejo nuevo depende de la velocidad (el aire aprieta) y de cada auto en la tierra */
+export const agarreLateral = (def: DefAuto, tierra = 0, v = 38) => ACEL_LAT * (0.25 + 0.75 * def.agarre) * (manejoNuevo() ? aire(fichaDe(def), v) * (1 - (1 - fichaDe(def).tierra) * tierra) : 1 - (1 - AGARRE_TIERRA) * tierra);
 /** desaceleración máxima frenando (m/s²) */
-export const frenada = (def: DefAuto, tierra = 0) => (22 + 7 * def.agarre) * (1 - 0.2 * tierra);
+export const frenada = (def: DefAuto, tierra = 0, v = 38) => (22 + 7 * def.agarre) * (1 - 0.2 * tierra) * (manejoNuevo() ? frenoVeloz(v) : 1);
 /** pereza al girar: 1 para un auto de 1300 kg, más de 1 para los pesados */
 const inercia = (def: DefAuto) => lim(Math.pow(def.masa / 1300, 0.36), 0.88, 1.2);
 /** empuje a fondo (m/s²) a esa velocidad: mucho abajo y al recuperar, y se apaga llegando a la máxima. Lo usan la física y la IA */
-export const motor = (def: DefAuto, v: number, tope = def.velMax) => { const x = Math.max(0, v) / tope; return x >= 1 ? 0 : def.aceleracion * (1.48 + 0.03 * (def.aceleracion - 8)) * (1 - Math.pow(x, 1.35)); };
+export const motor = (def: DefAuto, v: number, tope = def.velMax) => { const x = Math.max(0, v) / tope; return x >= 1 ? 0 : def.aceleracion * (1.48 + 0.03 * (def.aceleracion - 8)) * (1 - Math.pow(x, manejoNuevo() ? fichaDe(def).empuje : 1.35)); };
 /** hasta dónde se abre el derrape (rad) con el volante a favor a fondo */
 const anguloMaximo = (def: DefAuto, mano: boolean) => (0.375 + 0.185 * def.derrape) * (mano ? 1.18 : 1);
 /** fracción del agarre que dobla el auto cuando va cruzado: a favor cierra, suelto se abre, contra casi sigue derecho */
 const fuerzaDerrape = (angulo: number, favor: number) => lim(angulo / 0.2, 0, 1) * (0.34 + 0.9 * ((favor + 1) / 2));
 /** volante (a favor del derrape) que da la fuerza lateral pedida, en fracción del agarre: para la IA */
-export function volanteDerrape(_def: DefAuto, pide: number) { return lim(((pide - 0.34) / 0.9) * 2 - 1, -1, 1); }
+export function volanteDerrape(def: DefAuto, pide: number) { if (manejoNuevo()) return volanteNuevo(def, pide); return lim(((pide - 0.34) / 0.9) * 2 - 1, -1, 1); }
 /** velocidad de giro máxima sin derrapar (rad/s) */
-export const giroMaximo = (def: DefAuto, v: number, tierra = 0) => { const a = v / R_MIN, b = agarreLateral(def, tierra) / Math.max(1, v); return (a * b) / Math.pow(a ** 4 + b ** 4 + 1e-9, 0.25); };
+export const giroMaximo = (def: DefAuto, v: number, tierra = 0) => { const a = v / R_MIN, b = agarreLateral(def, tierra, v) / Math.max(1, v); return (a * b) / Math.pow(a ** 4 + b ** 4 + 1e-9, 0.25); };
 
 export function estadoInicial(pista: Pista, s: number, lateral = 0): EstadoAuto {
   const p = pista.punto(pista.envolver(s), lateral);
@@ -64,7 +69,7 @@ export function estadoInicial(pista: Pista, s: number, lateral = 0): EstadoAuto 
 }
 const internos = (s: number, ruta: string) => ({
   sentidoDerrape: 0, tDerrape: 0, tSuelta: 0, soltura: 0, tEvento: 0, tRebufo: 0, eRebufo: 0, susCab: 0, susRol: 0, vCab: 0, vRol: 0, cabPiso: 0,
-  tAire: 0, giroCab: 0, giroRol: 0, sSeguro: s, rutaSegura: ruta, tTrabado: 0, tVaiven: 0, xVaiven: 0, zVaiven: 0, tRaspon: 0, accLat: 0, tierra: 0, cola: 0, deriva: 0, tDescontrol: 0, tPared: 0, tManiobra: 0, apoyado: 0, vPared: 0, ladoPared: 0, separa: 0, tCalma: 0,
+  tAire: 0, giroCab: 0, giroRol: 0, sSeguro: s, rutaSegura: ruta, tTrabado: 0, tVaiven: 0, xVaiven: 0, zVaiven: 0, tRaspon: 0, accLat: 0, tierra: 0, cola: 0, deriva: 0, tDescontrol: 0, tPared: 0, tManiobra: 0, apoyado: 0, vPared: 0, ladoPared: 0, separa: 0, tCalma: 0, accLong: 0, tClava: 0, tVuelco: 0, tTonel: 0, rolLuego: 0, tMaquina: 0,
 });
 const completo = (e: EstadoAuto) => { const f = e as EstadoFisico; if (f.sSeguro === undefined) Object.assign(f, internos(e.s, e.ruta)); return f; };
 export const rapidez = (e: EstadoAuto) => Math.hypot(e.vx, e.vz);
@@ -79,9 +84,10 @@ export function simularAuto(e: EstadoAuto, entrada: Entrada, def: DefAuto, pista
 /** Revienta el auto con un impulso (m/s). No hace nada si es invulnerable. Devuelve si lo destruyó. */
 export function destruirAuto(e: EstadoAuto, eventos?: EventoAuto[], motivo = 1, ix = 0, iy = 9, iz = 0) {
   if (e.destruido > 0 || e.invulnerable > 0) return false;
-  const f = completo(e); f.destruido = T_DESTRUIDO; f.vx = f.vx * 0.6 + ix; f.vz = f.vz * 0.6 + iz; f.vy = Math.max(f.vy, 0) + iy; f.enPiso = false; f.derrapando = 0; f.sentidoDerrape = 0; f.rebufo = 0; f.tDescontrol = 0;
+  const f = completo(e); f.destruido = T_DESTRUIDO; const vx0 = f.vx, vy0 = f.vy, vz0 = f.vz, w0 = f.velRumbo; f.vx = f.vx * 0.6 + ix; f.vz = f.vz * 0.6 + iz; f.vy = Math.max(f.vy, 0) + iy; f.enPiso = false; f.derrapando = 0; f.sentidoDerrape = 0; f.rebufo = 0; f.tDescontrol = 0;
   // tumbo repetible en todos los clientes: sale de la posición, no de Math.random
   const r = Math.sin(f.x * 12.9898 + f.z * 78.233) * 43758.5453, u = r - Math.floor(r); f.giroCab = (2 + u * 4) * (u > 0.5 ? 1 : -1); f.giroRol = (3 + u * 5) * (u > 0.25 && u < 0.75 ? 1 : -1); f.velRumbo += (u - 0.5) * 5;
+  if (manejoNuevo() && motivo !== 3) { f.vx = vx0; f.vy = vy0; f.vz = vz0; f.velRumbo = w0; volcar(f, motivo, u, ix, iz, iy); if (motivo === 2) eventos?.push({ tipo: 'golpe', valor: Math.max(12, Math.hypot(ix, iz)), x: f.x, y: f.y + 0.5, z: f.z }); /* el palo se oye aparte de la explosión */ } else f.tVuelco = f.tTonel = 0;
   eventos?.push({ tipo: 'destruido', valor: motivo, x: f.x, y: f.y, z: f.z }); return true;
 }
 
@@ -121,7 +127,7 @@ export function reaparecer(e: EstadoAuto, pista: Pista) {
 
 function paso(e: EstadoFisico, ent: Entrada, def: DefAuto, pista: Pista, h: number, ev: EventoAuto[]) {
   if (e.destruido > 0) { restos(e, pista, h); return; }
-  if (e.invulnerable > 0) e.invulnerable = Math.max(0, e.invulnerable - h);
+  if (e.invulnerable > 0) e.invulnerable = Math.max(0, e.invulnerable - h); if (e.tMaquina > 0) e.tMaquina -= h;
   const gas = lim(ent.acelerar, 0, 1.15), freno = lim(ent.frenar, 0, 1), volante = lim(ent.direccion, -1, 1);
   // volante con inercia: entra de a poco, más pesado cuanto más rápido y más grande el auto; vuelve antes de lo que entra
   let sen = Math.sin(e.rumbo), cos = Math.cos(e.rumbo), v = Math.hypot(e.vx, e.vz), vf = e.vx * sen + e.vz * cos, vl = -e.vx * cos + e.vz * sen;
@@ -130,7 +136,7 @@ function paso(e: EstadoFisico, ent: Entrada, def: DefAuto, pista: Pista, h: numb
   const loco = e.tDescontrol > 0 ? Math.min(1, e.tDescontrol / 0.6) : 0; if (loco) e.tDescontrol = Math.max(0, e.tDescontrol - h);
   e.tManiobra = freno > 0.3 || gas < 0.3 || ent.derrape || e.sentidoDerrape || e.derrapando > 0.35 ? 2 : Math.max(0, e.tManiobra - h); e.apoyado = Math.max(0, e.apoyado - h * 0.4);
   const sale = e.tPared > 0 ? lim(-volante * e.ladoPared, 0, 1) * Math.min(1, e.tPared / 0.45) * lim((0.42 - e.separa) / 0.2, 0, 1) : 0; e.tPared = Math.max(0, e.tPared - h); // rozó una pared y apunta para afuera: dobla con más agarre hasta despegarse
-  const T = e.tierra, A = agarreLateral(def, T) * (1 - 0.5 * loco) * (1 + 0.8 * sale), F = frenada(def, T), dir = e.direccion; let ax = 0, az = 0, af = 0, aDer = 0;
+  const T = e.tierra, nuevo = manejoNuevo(), A = agarreLateral(def, T, v) * (1 - 0.5 * loco) * (1 + 0.8 * sale), F = frenada(def, T, v), dir = e.direccion; let ax = 0, az = 0, af = 0, aDer = 0;
 
   if (e.enPiso) {
     // --- motor y frenos
@@ -140,9 +146,13 @@ function paso(e: EstadoFisico, ent: Entrada, def: DefAuto, pista: Pista, h: numb
     else if (gas > 0.02) af = sobra < 1 ? motor(def, vf, tope) * gas * (1 + 0.35 * e.rebufo) * (vf < -0.5 ? 2 : 1) * (1 - 0.12 * T) : (1 - sobra) * 9;
     else af = -Math.sign(vf) * Math.min(Math.abs(vf) / h, 2.2 + Math.abs(vf) * 0.055);
     e.aceleracion = gas;
+    if (nuevo) {
+      const q = PEDIDO; q.gas = gas; q.freno = freno; q.volante = volante; q.mano = ent.derrape; q.loco = loco; q.sale = sale; q.af = af; q.A = A; q.F = F; q.giroMax = giroMaximo(def, Math.abs(vf), T); q.I = I; q.tierra = T;
+      const r = rodar(e, q, def, h, () => ev.push({ tipo: 'derrape', valor: e.tDerrape, x: e.x, y: e.y, z: e.z })); ax = r.ax; az = r.az; af = r.af; aDer = r.aDer;
+    } else {
     // la goma reparte: lo que se gasta frenando no dobla (y la cola queda liviana)
     const usado = lim(-af / F, 0, 1), AL = A * Math.sqrt(1 - 0.3 * usado * usado);
-    const curso = v > 4 ? Math.atan2(e.vx, e.vz) : e.rumbo, beta = envAng(curso - e.rumbo); // beta > 0: la trompa mira a la derecha de la marcha
+    const beta = v > 4 ? envAng(Math.atan2(e.vx, e.vz) - e.rumbo) : 0; // beta > 0: la trompa mira a la derecha de la marcha
     // --- derrape grande: freno de mano y volante. Con el freno de mano y la flecha contraria se pasa derecho al derrape del otro lado
     if (ent.derrape && !loco && vf > 14 && Math.abs(volante) > 0.3 && Math.abs(dir) > 0.12 && dir * volante > 0 && e.sentidoDerrape !== Math.sign(volante)) {
       if (!e.sentidoDerrape) { e.deriva = beta; e.tDerrape = 0; e.tEvento = 0; } e.sentidoDerrape = Math.sign(volante); e.tSuelta = 0; }
@@ -176,9 +186,10 @@ function paso(e: EstadoFisico, ent: Entrada, def: DefAuto, pista: Pista, h: numb
       if (Math.abs(vl) < 14 && vf > 5) { const dev = Math.abs((aDer * vl) / Math.max(5, v)) * (0.85 + 0.1 * Math.min(1, e.cola)); ax += sen * dev; az += cos * dev; }
       if (ent.derrape && vf > 1) { ax -= sen * 5; az -= cos * 5; }
     }
-    e.derrapando += (lim((Math.abs(beta) - 0.125) / 0.26, 0, 1) * lim((v - 7) / 6, 0, 1) - e.derrapando) * Math.min(1, 7 * h);
+    }
+    const cruce = v > 4 ? Math.abs(envAng(Math.atan2(e.vx, e.vz) - e.rumbo)) : 0; e.derrapando += (lim((cruce - 0.125) / 0.26, 0, 1) * lim((v - 7) / 6, 0, 1) - e.derrapando) * Math.min(1, 7 * h);
   } else {
-    e.velRumbo += (-dir * 0.4 - e.velRumbo) * Math.min(1, 1.2 * h); e.aceleracion = gas; e.derrapando = Math.max(0, e.derrapando - 3 * h); e.sentidoDerrape = 0; e.cola = 0; e.deriva = 0;
+    const cae = nuevo && v > 14 && vf > 0 ? lim(envAng(Math.atan2(e.vx, e.vz) - e.rumbo), -0.5, 0.5) * 1.1 : 0; /* en el aire se acomoda hacia donde vuela: cae derecho */ e.velRumbo += (-dir * 0.4 + cae - e.velRumbo) * Math.min(1, (nuevo ? 2 : 1.2) * h); e.accLong *= 1 - Math.min(1, 6 * h); e.aceleracion = gas; e.derrapando = Math.max(0, e.derrapando - 3 * h); e.sentidoDerrape = 0; e.cola = 0; e.deriva = 0;
   }
   if (e.tCalma > 0) { e.tCalma -= h; if (e.tCalma < 1.85 && e.enPiso && !loco && !e.sentidoDerrape && v > 12 && Math.abs(volante) < 0.2) { const m = pista.muestra(e.s, e.ruta), va = Math.sign(e.vx * m.tx + e.vz * m.tz) || 1, dif = envAng(Math.atan2(m.tx * va, m.tz * va) - Math.atan2(e.vx, e.vz)); if (Math.abs(dif) < 0.6 && dif * e.ladoPared * va < 0) { const g = lim(dif * 5, -0.75, 0.75) * h, c = Math.cos(g), z = Math.sin(g), vx = e.vx; e.vx = vx * c + e.vz * z; e.vz = e.vz * c - vx * z; e.rumbo = envAng(e.rumbo + g); } } }
   if (e.enPiso && e.ruta === 'principal' && pista.cortes.length) embudo(e, pista, h);
@@ -221,7 +232,7 @@ function paso(e: EstadoFisico, ent: Entrada, def: DefAuto, pista: Pista, h: numb
     } else if (e.y < Math.min(-3.5, p.ruta.fondo - 3)) { const m = e.invulnerable; e.invulnerable = 0; if (!destruirAuto(e, ev, 3, 0, 3, 0)) e.invulnerable = m; return; }
   }
   // --- peso visible: resorte amortiguado sobre la suspensión
-  const bl = inercia(def), metaCab = e.enPiso ? lim(-af * 0.0031, -0.05, 0.066) : 0, metaRol = e.enPiso ? lim(-aDer * 0.0034 * (1 + 0.35 * e.derrapando) * bl, -0.115, 0.115) : 0, temblor = e.tierra * Math.min(1, v / 25) * Math.sin(e.x * 2.1 + e.z * 1.7) * 0.5;
+  const bl = inercia(def) * (nuevo ? 0.55 + 0.45 * (fichaDe(def).alto / 0.34) : 1), metaCab = e.enPiso ? lim(-af * 0.0031 * (nuevo ? bl : 1), -0.05, 0.066) : 0, metaRol = e.enPiso ? lim(-aDer * 0.0034 * (1 + 0.35 * e.derrapando) * bl, -0.115, 0.115) : 0, temblor = e.tierra * Math.min(1, v / 25) * Math.sin(e.x * 2.1 + e.z * 1.7) * 0.5;
   e.vCab += ((metaCab - e.susCab) * 165 - e.vCab * 14 + temblor) * h; e.susCab += e.vCab * h; e.vRol += (((metaRol - e.susRol) * 130) / bl - e.vRol * 12.5 + temblor * 0.8) * h; e.susRol += e.vRol * h;
   e.susRol = lim(e.susRol, -0.5, 0.5);
   const mira = sen * p.m.tx + cos * p.m.tz, metaPiso = e.enPiso ? -Math.atan(p.m.pendiente) * mira : lim(-Math.atan2(e.vy, Math.max(14, v)) * 0.75, -0.4, 0.45);
@@ -271,7 +282,7 @@ function choqueObstaculos(e: EstadoFisico, pista: Pista, ev: EventoAuto[]) {
       if (p <= 0) { toca = false; break; } const k = p + 0.75 * Math.abs((e.vx * ex + e.vz * ez) / vv); /* enganchar apenas una punta cuenta como refilón */ if (k < costo) { costo = k; pen = p; const g = D < 0 ? -1 : 1; nx = ex * g; nz = ez * g; } }
     if (!toca) continue;
     const corr = Math.min(pen, 0.9); e.x += nx * corr; e.z += nz * corr; const vn = -(e.vx * nx + e.vz * nz); if (vn <= 0) continue;
-    if (vn > (e.tDescontrol > 0 ? DESCONTROL_MATA : OBSTACULO_MATA) && destruirAuto(e, ev, 2, nx * vn * 0.9, 7, nz * vn * 0.9)) return;
+    if ((manejoNuevo() ? gravedad(vn, Math.abs(nx * cx + nz * cz), e.tDescontrol > 0, e.auto) >= (e.tMaquina > 0 && e.tDescontrol <= 0 ? AGUANTE_IA_RESTO : 1) : vn > (e.tDescontrol > 0 ? DESCONTROL_MATA : OBSTACULO_MATA)) && destruirAuto(e, ev, 2, nx * vn * 0.9, 7, nz * vn * 0.9)) return;
     const tx = -nz, tz = nx; let vt = e.vx * tx + e.vz * tz; vt -= Math.sign(vt) * robado(vt, vn);
     // de lleno no queda clavado: se corre hacia el costado con más lugar
     if (Math.abs(vt) < 9) { const m = pista.muestra(e.s, e.ruta), lo = (o.x - m.x) * -m.tz + (o.z - m.z) * m.tx, g = Math.sign(-m.tz * tx + m.tx * tz) || 1; vt += (lo > 0 ? -1 : 1) * g * Math.min(6.5, 3.5 + vn * 0.3); }
@@ -293,11 +304,11 @@ function pared(e: EstadoFisico, p: Proyeccion, pista: Pista, h: number, ev: Even
     const vn = e.vx * nx + e.vz * nz;
     if (vn > 0) {
       if (vn > 9 && e.ruta === 'principal' && pista.cortes.length) { const r = desvioDe(pista, e.sPrincipal); if (r && pista.delta(r.desde, e.sPrincipal) > 30) { ev.push({ tipo: 'golpe', valor: vn, x: e.x, y: e.y, z: e.z }); e.sSeguro = e.sPrincipal; e.rutaSegura = 'principal'; reaparecer(e, pista); return p; } } // contra las vallas del corte: al camino nuevo
-      if (e.tDescontrol > 0 && vn > DESCONTROL_MATA && destruirAuto(e, ev, 2, -nx * vn * 0.9, 7, -nz * vn * 0.9)) return p;
+      const loco = e.tDescontrol > 0; if ((manejoNuevo() ? gravedad(vn, Math.abs(nx * Math.sin(e.rumbo) + nz * Math.cos(e.rumbo)), loco, e.auto, e.sentidoDerrape !== 0 || e.derrapando > 0.35) >= (e.tMaquina > 0 && !loco ? AGUANTE_IA : 1) : loco && vn > DESCONTROL_MATA) && destruirAuto(e, ev, 2, -nx * vn * 0.9, 7, -nz * vn * 0.9)) return p;
       let vt = e.vx * m.tx + e.vz * m.tz; const v0 = Math.abs(vt), cruzado = e.sentidoDerrape !== 0 || e.derrapando > 0.35; // el que venía derrapando ya estaba doblando: apoya la cola y sigue
       const pegado = e.tPared > 0.5 ? 0.9 - e.tPared : 0; /* s desde el toque anterior */ e.apoyado += pegado; if (e.tPared <= 0) e.vPared = Math.abs(vt);
       const mal = e.apoyado > APOYO.aguanta || (e.tManiobra <= 0 && Math.abs(m.curva) > APOYO.curva), apoyo = mal ? pegado : 0;
-      const roce = Math.min(Math.abs(vt), (0.5 + Math.abs(vt) * 0.14) * h + (APOYO.fijo + Math.abs(vt) * APOYO.rapido) * apoyo), punta = cruzado ? 0 : dePunta(vt, vn), queda = Math.max(0, Math.abs(vt) - Math.min(Math.abs(vt) * 0.5, robado(vt, vn) * (mal ? APOYO.golpe : 1)) - roce); vt = Math.sign(vt || 1) * (queda * (1 - punta) + Math.min(queda, SOBRA_CHOQUE) * punta); if (pegado > 0 && punta < 0.05) { const piso = Math.min(v0, e.vPared * APOYO.piso); if (Math.abs(vt) < piso) vt = Math.sign(vt || 1) * piso; } // pegado un rato largo no sigue restando sin fin
+      const roce = Math.min(Math.abs(vt), (0.5 + Math.abs(vt) * 0.14) * h + (APOYO.fijo + Math.abs(vt) * APOYO.rapido) * apoyo), punta = cruzado ? 0 : dePunta(vt, vn), queda = Math.max(0, Math.abs(vt) - Math.min(Math.abs(vt) * 0.5, robado(vt, vn) * (mal ? APOYO.golpe * (manejoNuevo() ? 1.2 : 1) : 1)) - roce); vt = Math.sign(vt || 1) * (queda * (1 - punta) + Math.min(queda, SOBRA_CHOQUE) * punta); if (pegado > 0 && punta < 0.05) { const piso = Math.min(v0, e.vPared * APOYO.piso); if (Math.abs(vt) < piso) vt = Math.sign(vt || 1) * piso; } // pegado un rato largo no sigue restando sin fin
       // con el volante para afuera la pared lo suelta: sale despedido de a poco, no queda raspando
       const fuera = lim(-e.direccion * lado * Math.sign(vt || 1), 0, 1); e.tPared = 0.9; e.tCalma = 2.2; e.ladoPared = lado * Math.sign(vt || 1); const reb = Math.max(Math.min(3.5, vn * 0.22) * (1 + 0.5 * punta), fuera * Math.min(3.6, 0.9 + Math.abs(vt) * 0.075)); const tan = Math.abs(nx * m.tx + nz * m.tz) > 0.5 ? 0 : vt; e.vx = m.tx * tan - nx * reb; e.vz = m.tz * tan - nz * reb;
       // endereza la trompa contra la pared en vez de dejarla clavada
@@ -312,14 +323,17 @@ function pared(e: EstadoFisico, p: Proyeccion, pista: Pista, h: number, ev: Even
   return p;
 }
 
+/** altura a la que queda el auto roto según cómo está dado vuelta: rueda sobre el costado y el techo, sin hundirse en la calle */
+const apoyoRoto = (e: EstadoFisico) => 0.06 + 0.92 * Math.abs(Math.sin(e.rolido)) + 1.7 * Math.abs(Math.sin(e.cabeceo)) + 1.28 * Math.max(0, -Math.cos(e.rolido) * Math.cos(e.cabeceo));
 /** Auto destruido: vuela, rebota y se arrastra hasta que toca reaparecer. */
 function restos(e: EstadoFisico, pista: Pista, h: number) {
   e.vy -= G * h; e.x += e.vx * h; e.z += e.vz * h; e.y += e.vy * h; e.rumbo = envAng(e.rumbo + e.velRumbo * h);
+  if (e.tVuelco > 0) e.tVuelco -= h; if (e.tTonel > 0 && (e.tTonel -= h) <= 0) { e.giroRol = e.rolLuego; e.velRumbo *= 0.35; } // primero trompea, después se da vuelta
   const p = pista.proyectar(e.x, e.z, e.y, e.ruta);
   if (p.exceso > -MEDIO && p.exceso < 14) { const l = Math.sign(p.lateral) || 1, nx = -p.m.tz * l, nz = p.m.tx * l, vn = e.vx * nx + e.vz * nz; if (vn > 0) { e.vx -= nx * vn * 1.4; e.vz -= nz * vn * 1.4; } }
-  const agua = p.m.vacio || e.y < p.m.y - 1.5, piso = agua ? (p.ruta.fondo < -3 ? p.ruta.fondo : -1e3) : p.m.y + 0.12;
-  if (e.y < piso) {
-    e.y = piso; if (e.vy < -2.5) { e.vy *= -0.32; e.giroCab *= 0.6; e.giroRol *= 0.7; } else { e.vy = 0; const r = Math.exp(-2.6 * h), q = Math.exp(-9 * h); e.vx *= r; e.vz *= r; e.velRumbo *= r; e.giroCab *= q; e.giroRol *= q; e.cabeceo *= q; const m = Math.round(e.rolido / Math.PI) * Math.PI; e.rolido += (m - e.rolido) * Math.min(1, 7 * h); }
+  const agua = p.m.vacio || e.y < p.m.y - 1.5, piso = agua ? (p.ruta.fondo < -3 ? p.ruta.fondo : -1e3) : p.m.y + (manejoNuevo() ? apoyoRoto(e) : 0.12);
+  if (e.y < piso && !(manejoNuevo() && e.vy > 0) /* recién sale volando: el piso no lo ataja (en el v1 casi nunca despegaba por esto) */) {
+    e.y = piso; if (e.vy < -2.5) { e.vy *= -0.32; const gira = e.tVuelco > 0; e.giroCab *= gira ? 0.9 : 0.6; e.giroRol *= gira ? 0.94 : 0.7; } else { e.vy = 0; const r = Math.exp(-2.6 * h), q = Math.exp(-9 * h); e.vx *= r; e.vz *= r; e.velRumbo *= r; e.giroCab *= q; e.giroRol *= q; if (manejoNuevo()) { const c = Math.round(e.cabeceo / Math.PI) * Math.PI; e.cabeceo += (c - e.cabeceo) * Math.min(1, 7 * h); } else e.cabeceo *= q; const m = Math.round(e.rolido / Math.PI) * Math.PI; e.rolido += (m - e.rolido) * Math.min(1, 7 * h); }
   }
   if (agua && e.y < -4 && p.ruta.fondo > -3) { e.vx *= Math.exp(-4 * h); e.vz *= Math.exp(-4 * h); e.vy = Math.max(e.vy, -2); }
   e.cabeceo += e.giroCab * h; e.rolido += e.giroRol * h; e.destruido -= h; if (e.destruido <= 0) reaparecer(e, pista);
@@ -350,13 +364,13 @@ export function colisionarAutos(lista: AutoEnPista[], dt: number) {
     }
     if (separados) continue;
     const pa = a.fijo ? 0 : 1 / a.def.masa, pb = b.fijo ? 0 : 1 / b.def.masa; if (!(pa + pb)) continue; // el que viene empujando pierde poco y el empujado sale despedido: chocar no frena
-    const ca = A.vx * nx + A.vz * nz > 0, cb = B.vx * nx + B.vz * nz < 0, ia = pa * (ca && !cb ? 0.5 : 1), ib = pb * (cb && !ca ? 0.5 : 1), t = ia + ib;
+    const nuevo = manejoNuevo(), pierde = nuevo ? 0.4 : 0.5, sale = nuevo ? 1.35 : 1; /* el embestido se vuelve liviano: sale despedido aunque sea una camioneta */ const ca = A.vx * nx + A.vz * nz > 0, cb = B.vx * nx + B.vz * nz < 0, ia = pa * (ca && !cb ? pierde : cb && !ca ? sale : 1), ib = pb * (cb && !ca ? pierde : ca && !cb ? sale : 1), t = ia + ib;
     const mov = Math.min(pen, 0.6) * 0.8; A.x -= (nx * mov * ia) / t; A.z -= (nz * mov * ia) / t; B.x += (nx * mov * ib) / t; B.z += (nz * mov * ib) / t;
     const vr = (B.vx - A.vx) * nx + (B.vz - A.vz) * nz; if (vr >= 0) continue;
     const suave = lim((-vr - 2) / 6, 0, 1), J = (-vr * (1 + 0.2 * suave)) / t; /* arrimados se acompañan; sólo rebota el golpe de verdad */ A.vx -= nx * J * ia; A.vz -= nz * J * ia; B.vx += nx * J * ib; B.vz += nz * J * ib;
     const fuerza = -vr, px = (A.x + B.x) / 2, pz = (A.z + B.z) / 2, F = completo(A), H = completo(B);
     // toque de cola: hace pivotear, sin llegar al trompo
-    const giro = (E: EstadoAuto, sx: number, sz: number, im: number) => { const bx = px - E.x, bz = pz - E.z; E.velRumbo += lim((bz * sx - bx * sz) * J * im * (0.05 + 0.11 * suave), -0.9, 0.9); };
+    const giro = (E: EstadoAuto, sx: number, sz: number, im: number) => { const bx = px - E.x, bz = pz - E.z; E.velRumbo += lim((bz * sx - bx * sz) * J * im * (0.05 + 0.11 * suave), nuevo ? -0.5 : -0.9, nuevo ? 0.5 : 0.9); };
     if (!a.fijo) giro(A, -nx, -nz, ia); if (!b.fijo) giro(B, nx, nz, ib); if (fuerza > 6) { F.soltura = Math.max(F.soltura, 0.6); H.soltura = Math.max(H.soltura, 0.6); }
     if (esNuevo(A, B, fuerza)) { a.eventos?.push({ tipo: 'golpe', valor: fuerza, x: px, y: A.y + 0.5, z: pz }); b.eventos?.push({ tipo: 'golpe', valor: fuerza, x: px, y: B.y + 0.5, z: pz }); }
   }

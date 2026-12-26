@@ -1,7 +1,7 @@
 // Varias máquinas corriendo la misma carrera en línea, con el servidor, la red y la lógica de verdad (sin gráficos) y demora de red simulada.
 // CIRC=<circuito> node herramientas/prueba-enlace.mjs [--demora 45] [--semilla 1]      (~70 s, puerto 8199)
 import { spawn } from 'node:child_process'; import { fileURLToPath } from 'node:url';
-import { AUTOS, def, detonables, Enlace, fisicaArcade, LogicaCarrera, PilotoIA, Pista, PLANOS, Red } from './piloto-humano.mjs';
+import { AUTOS, def, detonables, Enlace, fisicaArcade, LogicaCarrera, PilotoIA, Pista, PLANOS, prepararLineas, Red } from './piloto-humano.mjs';
 const op = (k, d) => { const i = process.argv.indexOf('--' + k); return i < 0 ? d : +process.argv[i + 1]; }, DEMORA = op('demora', 45), PUERTO = +(process.env.PUERTO ?? 8199), META = +(process.env.META ?? 2600);
 const srv = spawn(process.execPath, [fileURLToPath(new URL('../servidor/index.mjs', import.meta.url))], { env: { ...process.env, PUERTO, RYE_REGLAS: JSON.stringify({ metaPrueba: META, primeraEliminacion: 14000, cadaEliminacion: 6000, energiaPorSegundo: 3, energiaDeGolpe: 3, cierreTrasPrimero: 15000 }) }, stdio: ['ignore', 'ignore', 'inherit'] });
 const dormir = (ms) => new Promise((f) => setTimeout(f, ms)); let fallas = 0; const probar = (n, ok, d = '') => { if (!ok) fallas++; console.log(`${ok ? '  ok   ' : '  FALLA'} ${n}${d !== '' ? ` (${d})` : ''}`); };
@@ -16,7 +16,7 @@ globalThis.WebSocket = Lenta;
 class Maquina {
   constructor(n) { this.n = n; this.red = new Red(`ws://localhost:${PUERTO}/ws`, ''); this.dets = []; this.rutas = []; this.muestras = new Map(); this.roturas = []; this.creditos = 0; this.carteles = []; this.red.en('error', (e) => this.carteles.push('ERROR ' + e.texto)); this.red.en('preparar', (p) => { if (!this.enlace) this.correr(p); }); this.red.en('detonacion_no', (e) => (this.no ??= []).push(e.motivo)); }
   correr(p) {
-    const pista = (this.pista = new Pista(def)), dt = detonables(pista), cfg = { ...p.config, rivales: 7, circuito: def.id }, mio = AUTOS.find((a) => a.id === p.autos.find((a) => a.slot === p.slot).auto);
+    const pista = (this.pista = new Pista(def)); prepararLineas(pista); /* como el juego al cargar */ const dt = detonables(pista), cfg = { ...p.config, rivales: 7, circuito: def.id }, mio = AUTOS.find((a) => a.id === p.autos.find((a) => a.slot === p.slot).auto);
     this.L = new LogicaCarrera(cfg, pista, dt, fisicaArcade, { detonado: (d, c) => { this.dets.push(`${d.def.id}/${d.vez ?? 1}`); const q = d.def.nivel === 2 && PLANOS[d.def.id]; if (q) this.L.protegidoHasta = this.L.tiempo + q.hasta + 1.2; }, recorrido: (d) => this.rutas.push(d.def.abreRuta), destruido: (c) => this.roturas.push(c.id), aviso: (c, t) => { if (t === 'destrozo' && c.jugador) this.creditos++; }, destrozo: (v, a) => this.red.destrozo(this.enlace.slotDe.get(v), this.enlace.slotDe.get(a)), fin: () => { this.fin = this.L.tiempo; } });
     this.enlace = new Enlace(this.red, p); this.enlace.ganchos = { estado: (t) => t && this.carteles.push(t), resultados: (r) => { this.res = r; } }; this.enlace.poblar(this.L, mio); this.yo = this.L.jugador; this.ia = new PilotoIA(mio, 0.7, this.n + 3); this.E = this.L.corredores.map((c) => c.e);
     void dormir(100 + 250 * this.n).then(() => this.enlace.esperarLargada()).then(() => { this.enlace.largar(); this.t = performance.now(); this.marcha = setInterval(() => this.cuadro(), 16); });

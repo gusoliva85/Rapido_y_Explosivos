@@ -2,13 +2,14 @@
 import type { DefAuto, Detonable, Entrada, EstadoAuto, Obstaculo } from '../nucleo/tipos.ts';
 import type { Pista, Ruta } from '../nucleo/pista.ts';
 import { superAdelante, TIRO_MAX, TIRO_MIN } from '../carrera/logica.ts';
+import { manejoNuevo } from './dinamica.ts';
 import { agarreLateral, frenada, giroMaximo, motor, tierraEn, volanteDerrape, type EstadoFisico } from './fisica.ts';
 
 const lim = (v: number, a: number, b: number) => (v < a ? a : v > b ? b : v);
 const env = (a: number) => { a %= Math.PI * 2; return a > Math.PI ? a - 2 * Math.PI : a < -Math.PI ? a + 2 * Math.PI : a; };
 
 /** Recorrido completo (principal + desvíos elegidos) con la línea óptima ya calculada. */
-interface Trazado { n: number; cerrado: boolean; x: Float32Array; z: Float32Array; tx: Float32Array; tz: Float32Array; medio: Float32Array; linea: Float32Array; curva: Float32Array; sP: Float32Array; ruta: Uint8Array; vacio: Uint8Array; largo: number; paso: number }
+interface Trazado { n: number; cerrado: boolean; x: Float32Array; z: Float32Array; tx: Float32Array; tz: Float32Array; medio: Float32Array; linea: Float32Array; curva: Float32Array; sP: Float32Array; ruta: Uint8Array; vacio: Uint8Array; /** de qué ruta y qué punto de ella salió cada uno */ punto: Int32Array; largo: number; paso: number }
 const cache = new WeakMap<Pista, Map<string, Trazado>>();
 
 /** Desvíos que evitan los cortes vigentes (obligatorios) más los optativos que quepan sin pisarse. */
@@ -24,21 +25,27 @@ function elegirDesvios(pista: Pista, quiere: (r: Ruta) => boolean, evita = ''): 
 
 function trazado(pista: Pista, desvios: Ruta[]): Trazado {
   let m = cache.get(pista); if (!m) cache.set(pista, (m = new Map())); const clave = desvios.map((r) => r.id).join('+'); const ya = m.get(clave); if (ya) return ya;
-  const P = pista.principal, dp = P.largo / (P.cerrada ? P.n : P.n - 1), X: number[] = [], Z: number[] = [], W: number[] = [], S: number[] = [], R: number[] = [], V: number[] = [];
+  const P = pista.principal, dp = P.largo / (P.cerrada ? P.n : P.n - 1), X: number[] = [], Z: number[] = [], W: number[] = [], S: number[] = [], R: number[] = [], V: number[] = [], I: number[] = [];
   const saltea = new Uint8Array(P.n), entra = new Map<number, Ruta>();
   for (const r of desvios) { if (r.madre) continue; const a = Math.round(r.desde / dp), b = Math.round(r.hasta / dp); for (let i = a; i <= b; i++) saltea[((i % P.n) + P.n) % P.n] = 1; entra.set(((a % P.n) + P.n) % P.n, r); }
-  const meter = (r: Ruta, i: number, k: number) => { X.push(r.x[i]); Z.push(r.z[i]); W.push(r.ancho[i]); S.push(pista.sPrincipalDe(r, (i * r.largo) / (r.cerrada ? r.n : r.n - 1))); R.push(k); V.push(r.vacio[i]); };
+  const meter = (r: Ruta, i: number, k: number) => { X.push(r.x[i]); Z.push(r.z[i]); W.push(r.ancho[i]); S.push(pista.sPrincipalDe(r, (i * r.largo) / (r.cerrada ? r.n : r.n - 1))); R.push(k); V.push(r.vacio[i]); I.push(k * 65536 + i); };
   let ini = 0; while (saltea[ini] && ini < P.n) ini++; if (!P.cerrada) ini = 0;
   for (let q = 0; q < P.n; q++) { const i = (ini + q) % P.n, r = entra.get(i); if (r) { const k = pista.rutas.indexOf(r); const h = desvios.find((q) => q.madre === r), kh = h ? pista.rutas.indexOf(h) : 0, pr = r.largo / (r.n - 1); let puso = false; for (let j = 0; j < r.n; j++) { if (h && j * pr >= h.ma && j * pr <= h.mb) { if (!puso) for (let q2 = 0; q2 < h.n; q2++) meter(h, q2, kh); puso = true; } else meter(r, j, k); } } if (!saltea[i]) meter(P, i, 0); }
   const n = X.length, cer = P.cerrada, ix = (i: number) => (cer ? ((i % n) + n) % n : lim(i, 0, n - 1));
-  const F = () => new Float32Array(n), t: Trazado = { n, cerrado: cer, x: Float32Array.from(X), z: Float32Array.from(Z), tx: F(), tz: F(), medio: F(), linea: F(), curva: F(), sP: Float32Array.from(S), ruta: Uint8Array.from(R), vacio: Uint8Array.from(V), largo: 0, paso: 2 };
+  const F = () => new Float32Array(n), t: Trazado = { n, cerrado: cer, x: Float32Array.from(X), z: Float32Array.from(Z), tx: F(), tz: F(), medio: F(), linea: F(), curva: F(), sP: Float32Array.from(S), ruta: Uint8Array.from(R), vacio: Uint8Array.from(V), punto: Int32Array.from(I), largo: 0, paso: 2 };
   for (let i = 0; i < n; i++) { const a = ix(i - 2), b = ix(i + 2), dx = X[b] - X[a], dz = Z[b] - Z[a], l = Math.hypot(dx, dz) || 1; t.tx[i] = dx / l; t.tz[i] = dz / l; }
   for (let i = 0; i < n; i++) { let w = W[i]; for (let k = -4; k <= 4; k++) w = Math.min(w, W[ix(i + k)]); t.medio[i] = Math.max(0.5, w / 2 - 2.5); }
   // línea óptima: mínima curvatura (abre, busca el vértice y vuelve a abrir), de lo grueso a lo fino
   const o = t.linea, px = (i: number) => t.x[i] - t.tz[i] * o[i], pz = (i: number) => t.z[i] + t.tx[i] * o[i];
+  // con varios desvíos no se resuelve todo de nuevo (medio segundo en una pista larga, en plena carrera): cada uno por separado ya está resuelto, se toma la línea del más cercano y se repasan las uniones
+  const madres = desvios.filter((r) => !r.madre), armada = madres.length > 1; if (armada) {
+    const cerca = (i: number) => { let m = Infinity, g = madres[0]; for (const r of madres) { const a = r.desde / dp, l = (r.hasta - r.desde) / dp, q = (((i - a) % P.n) + P.n) % P.n, d = q <= l ? 0 : P.cerrada ? Math.min(q - l, P.n - q) : i < a ? a - i : i - a - l; if (d < m) { m = d; g = r; } } return g; };
+    const solas = new Map(madres.map((r) => { const u = trazado(pista, desvios.filter((q) => q === r || q.madre === r)), l = new Map<number, number>(); for (let i = 0; i < u.n; i++) l.set(u.punto[i], u.linea[i]); return [r, l]; }));
+    for (let i = 0; i < n; i++) { const r = pista.rutas[R[i]], g = R[i] ? (r.madre ?? r) : cerca(I[i]); o[i] = lim(solas.get(g)!.get(I[i]) ?? 0, -t.medio[i], t.medio[i]); }
+  }
   // es la cuenta más pesada de la carga (un millón y medio de pasos por recorrido): los puntos ya corridos se guardan en vez de volver a calcularlos
   const PX = new Float64Array(n), PZ = new Float64Array(n), { x: tX, z: tZ, tx: tTX, tz: tTZ, medio: tM } = t; for (let i = 0; i < n; i++) { PX[i] = px(i); PZ[i] = pz(i); }
-  for (const [salto, vueltas] of [[32, 60], [16, 90], [8, 120], [4, 120], [2, 40]]) { const A = Int32Array.from({ length: n }, (_, i) => ix(i - salto)), B = Int32Array.from({ length: n }, (_, i) => ix(i + salto)), C = Int32Array.from({ length: n }, (_, i) => ix(i - 2 * salto)), D = Int32Array.from({ length: n }, (_, i) => ix(i + 2 * salto));
+  for (const [salto, vueltas] of armada ? [[8, 6], [4, 10], [2, 10]] : [[32, 60], [16, 90], [8, 120], [4, 120], [2, 40]]) { const A = Int32Array.from({ length: n }, (_, i) => ix(i - salto)), B = Int32Array.from({ length: n }, (_, i) => ix(i + salto)), C = Int32Array.from({ length: n }, (_, i) => ix(i - 2 * salto)), D = Int32Array.from({ length: n }, (_, i) => ix(i + 2 * salto));
     for (let it = 0; it < vueltas; it++) for (let i = 0; i < n; i++) {
       const a = A[i], b = B[i]; if (a === i || b === i) continue; const c = C[i], d = D[i], sx = PX[a] + PX[b], sz = PZ[a] + PZ[b], nx = -tTZ[i], nz = tTX[i], m = tM[i];
       // 80 % curvatura + 20 % camino corto
@@ -66,7 +73,7 @@ function tiempoIdeal(t: Trazado, def: DefAuto, pista: Pista) {
   m.set(def.id, T); return T;
 }
 /** Ritmo en carrera. Cada rival tiene un lugar propio respecto del jugador y lo busca de a poco: el pelotón queda escalonado y no en malón. */
-const RITMO = { lento: 1.045, gana: 0.19, gana2: 0.06, brioso: -0.12, porMetro: 0.1 / 90, masLento: 0.14, masRapido: 0.15, cambio: 0.025, paso: 20, vaiven: 20, /** el pelotón no se acomoda alrededor de la persona sino algo adelante, más cuanto más difícil (m) */ adelante: 260 };
+const RITMO = { lento: 1.045, gana: 0.19, gana2: 0.06, /** con el manejo nuevo una persona le saca más jugo al auto: en difícil los rivales aprietan un poco más */ nuevo2: 0.05, brioso: -0.12, porMetro: 0.1 / 90, masLento: 0.14, masRapido: 0.15, cambio: 0.025, paso: 20, vaiven: 20, /** el pelotón no se acomoda alrededor de la persona sino algo adelante, más cuanto más difícil (m) */ adelante: 260 };
 /** Regla 55, nadie se escapa. Pasados estos metros por delante de la persona (2 a 3 s según la dificultad: ya casi nadie la puede atacar ni ella a él) el rival afloja de a poco, en todas las dificultades, hasta volver a estar a tiro. No clava los frenos ni espera parado: sigue corriendo, más lento. */
 const FUGA = { desde: 90, conDif: 50, /** m más allá de los cuales afloja todo */ rango: 90, /** parte de la velocidad */ afloja: 0.34, /** por segundo */ cambio: 0.028, /** s de anticipo: afloja al ver que se despega (la persona chocó), no cuando ya se fue */ anticipo: 3.5, /** m antes de la meta en que dejan de esperar y defienden el puesto, más cuanto más difícil: ahí ya no llegan a despegarse */ cierre: 2200 };
 /** cuándo se le puede volver a tirar una trampa adelante a cada jugador (reloj de los propios pilotos) */
@@ -87,10 +94,8 @@ const llegaA = (r: EstadoAuto) => { const v = Math.hypot(r.vx, r.vz), d = (r as 
 const WN = 2;
 /** Prepara de antemano los recorridos (llamar al cargar y así no hay tirón al detonar). */
 export function prepararLineas(pista: Pista) {
-  const abiertas = pista.rutas.map((r) => r.abierta), alt = pista.rutas.filter((r) => r !== pista.principal);
-  const N = Math.min(1 << alt.length, 64); // los ramales van y vienen aparte: con la madre cerrada no cuentan
-  for (let k = 0; k < N; k++) { alt.forEach((r, i) => (r.abierta = !!(k & (1 << i)))); if (alt.some((r) => r.madre && r.abierta && !r.madre.abierta)) continue; trazado(pista, elegirDesvios(pista, () => true)); }
-  pista.rutas.forEach((r, i) => (r.abierta = abiertas[i]));
+  // una vez cada desvío (y cada uno con su ramal); las combinaciones se arman solas en el momento, con esto
+  trazado(pista, []); for (const r of pista.rutas) if (r !== pista.principal && !r.madre) { trazado(pista, [r]); for (const h of pista.rutas) if (h.madre === r) trazado(pista, [r, h]); }
 }
 
 export interface Decision { entrada: Entrada; detonar?: string }
@@ -134,7 +139,7 @@ export class PilotoIA {
 
   decidir(e: EstadoAuto, rivales: readonly EstadoAuto[], pista: Pista, detonables: readonly Detonable[], dt: number, energia = 0): Decision {
     const ent = this.entrada, sal = this.salida; sal.detonar = undefined; ent.acelerar = 0; ent.frenar = 0; ent.derrape = false; ent.direccion = 0;
-    this.t += dt; this.planear(e, pista); const t = this.tr!, n = t.n; if (e.destruido > 0) { this.derrapa = false; this.corr = 0; return sal; }
+    (e as EstadoFisico).tMaquina = 0.2; this.t += dt; this.planear(e, pista); const t = this.tr!, n = t.n; if (e.destruido > 0) { this.derrapa = false; this.corr = 0; return sal; }
     const ix = (i: number) => (t.cerrado ? ((i % n) + n) % n : lim(i, 0, n - 1));
     // índice sobre el trazado: avanza de a poco; si quedó lejos, busca de nuevo
     { let m = Infinity, b = this.i; for (let k = -6; k <= 14; k++) { const i = ix(this.i + k), d = (t.x[i] - e.x) ** 2 + (t.z[i] - e.z) ** 2; if (d < m) { m = d; b = i; } } this.i = m > 700 ? this.buscar(t, e.x, e.z, pista, e) : b; }
@@ -217,12 +222,12 @@ export class PilotoIA {
     // --- velocidad según la curva que viene
     let vObj = this.vel[ix(i0 + Math.round((v * 0.08) / t.paso))]; if (errando && this.tipoError === 1) vObj *= 1.1;
     if (rodea) { // esquivando no va por la línea ideal: el radio que manda es el de la calle
-      const fr = frenada(this.def, tierra) * 0.6, aL = agarreLateral(this.def, tierra) * 0.72, n = Math.ceil((14 + v * 1.4) / t.paso); for (let k = 0; k < n; k += 4) { const a = ix(i0 + k - 4), b = ix(i0 + k + 4), c = Math.abs(t.tx[a] * t.tz[b] - t.tz[a] * t.tx[b]) / (8 * t.paso); vObj = Math.min(vObj, Math.sqrt(aL / Math.max(1e-4, c) + 2 * fr * k * t.paso)); }
+      const fr = frenada(this.def, tierra) * 0.6, aL = agarreLateral(this.def, tierra) * (manejoNuevo() ? 0.53 + 0.1 * this.dif : 0.72), n = Math.ceil((14 + v * 1.4) / t.paso); for (let k = 0; k < n; k += 4) { const a = ix(i0 + k - 4), b = ix(i0 + k + 4), c = Math.abs(t.tx[a] * t.tz[b] - t.tz[a] * t.tx[b]) / (8 * t.paso); vObj = Math.min(vObj, Math.sqrt(aL / Math.max(1e-4, c) + 2 * fr * k * t.paso)); }
     }
     vObj *= 1 - 0.012 * Math.abs(this.mano);
     // --- ritmo: lo que da la dificultad con el auto del jugador como vara, más un elástico corto hacia el lugar propio en el pelotón
     if ((this.tRitmo -= dt) <= 0) {
-      this.tRitmo = 0.4; const ref = this.referencia as EstadoFisico | null, f = (RITMO.lento - RITMO.gana * this.dif - RITMO.gana2 * this.dif ** 3) * (1 + RITMO.brioso * lim(((ref?.auto ?? this.def).velMax - 60) / 20, 0, 1)); /* a los autos bravos una persona les saca más jugo: recuperan enseguida */ let meta = 0;
+      this.tRitmo = 0.4; const ref = this.referencia as EstadoFisico | null, f = (RITMO.lento - RITMO.gana * this.dif - (RITMO.gana2 + (manejoNuevo() ? RITMO.nuevo2 : 0)) * this.dif ** 3) * (1 + RITMO.brioso * lim(((ref?.auto ?? this.def).velMax - 60) / 20, 0, 1)); /* a los autos bravos una persona les saca más jugo: recuperan enseguida */ let meta = 0;
       if (ref) {
         this.ritmo = lim(tiempoIdeal(t, this.def, pista) / ((ref.auto ? tiempoIdeal(t, ref.auto, pista) : tiempoIdeal(t, this.def, pista)) * f), 0.7, 1.22);
         const lugar = -this.lugar * RITMO.paso + RITMO.vaiven * Math.sin(this.t / (9 + this.audaz * 5) + this.fase); meta = lugar + RITMO.adelante * this.dif - (pista.def.holgura ?? 0) * Math.min(1, this.dif * 2) - pista.delta(ref.sPrincipal, e.sPrincipal);

@@ -144,3 +144,6 @@ Contrato de las trampas comunes (nivel 1):
 - `vista: [mín, máx]` en una SÚPER: metros que pueden faltar hasta el desvío cuando golpea. Se elige para que el derrumbe quede de frente; `prueba-carrera` cuenta cuántas quedaron de cara a la persona y falla si alguna no.
 - `holgura` en el circuito: cuántos metros menos adelante se acomodan los rivales. Solo hace falta en una vuelta muy larga de una sola pasada.
 - `prueba-paredes` falla también si algo quedó metido en la calzada. Hay que correrla con cada SÚPER después de sumar objetos: las rutas nuevas pasan por donde antes no había calle.
+
+## Los dos manejos
+`autos/dinamica.ts` tiene el nuevo y `ponerManejo()` elige; `fisica.ts` pregunta `manejoNuevo()` donde cambian. La IA usa las mismas funciones (`agarreLateral`, `giroMaximo`, `frenada`, `volanteDerrape`), así que cambia sola. En línea se corre siempre con el nuevo. Detalle en [MANEJO.md](MANEJO.md).

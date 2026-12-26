@@ -21,6 +21,8 @@ import { estadoTren } from '../mundo/nueve/trenvivo';
 import { Podio, precargarPodio } from './podio';
 import { cargarPilotos } from '../pilotos/piloto';
 import { fisicaArcade } from './fisica-arcade';
+import { ponerManejo } from '../autos/fisica';
+import { guardado } from '../interfaz/guardado';
 import { autosRivales, ENERGIA_MAX, LogicaCarrera, type Corredor } from './logica';
 import type { Enlace } from '../red/enlace';
 
@@ -43,6 +45,7 @@ export class Partida {
   }
 
   async cargar(avance: (p: number, t: string) => void) {
+    ponerManejo(this.enlace ? 'nuevo' : guardado.opciones.manejo); // en línea, todos con la misma física
     const def = CIRCUITOS[this.cfg.circuito]; this.pista = new Pista(def); const respiro = () => new Promise<void>((f) => setTimeout(f, 0));
     avance(0.05, 'Trazando el recorrido'); await respiro();
     avance(0.12, 'Levantando la ciudad'); { const p = this.pista.punto(this.pista.sLargada - 40); this.ctx.camara.position.set(p.x, p.y + 2, p.z); this.ctx.camara.lookAt(p.x + p.m.tx * 9, p.y + 1, p.z + p.m.tz * 9); this.ctx.camara.updateMatrixWorld(); } { const m = crearMundo(this.ctx, def, this.pista, this.cfg.horario); prepararLineas(this.pista); /* las cuentas del recorrido se hacen mientras bajan las texturas */ this.mundo = await m; } this.ctx.escena.add(this.mundo.grupo); await respiro();
@@ -56,7 +59,7 @@ export class Partida {
       detonado: (d, c) => { if (d.def.nivel === 1 && d.def.tipo !== 'abre_atajo') this.lados.set(d.def.id, ladoLibre(this.pista.carril(d.def.ruta), d)); if (this.enlace?.alDia) return; this.audio.efecto(d.def.nivel === 2 ? 'super' : 'detonar'); if (d.def.nivel === 2) { this.mundo.enlace.cayendo = d.def.abreRuta ?? null; this.hud.aviso('super', c && !c.jugador ? `${d.def.nombre} · ${c.nombre}` : d.def.nombre); } const p = d.def.nivel === 2 && !this.terminada ? PLANOS[d.def.id] : undefined; /* la SÚPER la ven todos, en el mismo momento, la tire quien la tire */ if (p) { this.cine = { p, t: 0 }; this.logica.protegidoHasta = this.logica.tiempo + p.hasta + 1.2; } else if (c?.jugador && !this.enlace) this.lento = 0.18; },
       recorrido: (d) => { if (d.def.abreRuta) { this.mundo.cambiarRecorrido(d.def.abreRuta); } },
       golpe: (d) => { if (this.enlace?.alDia) { if (d.def.abreRuta) this.mundo.romper(d.def.abreRuta); } else this.impacto(d); },
-      destruido: (c) => { this.vis.get(c)!.destruir(); this.fx.explosion(c.e.x, c.e.y + 0.6, c.e.z, c.jugador ? 1 : 0.8); this.audio.efecto('explosion', c.e.x, c.e.y, c.e.z, 0.8); if (c.jugador) { this.lento = 0.9; this.hud.aviso('destruido', 'DESTRUIDO'); this.con.vibrar(1, 500); } },
+      destruido: (c) => { this.vis.get(c)!.destruir(); const palo = c.eventos.some((x) => x.tipo === 'destruido' && x.valor === 2); /* contra algo duro manda la chapa, no la bola de fuego */ this.fx.explosion(c.e.x, c.e.y + 0.6, c.e.z, palo ? 0.45 : c.jugador ? 1 : 0.8); this.audio.efecto('explosion', c.e.x, c.e.y, c.e.z, palo ? 0.45 : 0.8); if (c.jugador) { this.lento = 0.9; this.hud.aviso('destruido', 'DESTRUIDO'); this.con.vibrar(1, 500); } },
       reaparecio: (c) => { this.vis.get(c)!.reparar(); if (c.jugador) this.cam.reiniciar(); },
       eliminado: (c) => { this.vis.get(c)!.destruir(); this.fx.explosion(c.e.x, c.e.y + 0.6, c.e.z, 1.2); this.audio.efecto('explosion', c.e.x, c.e.y, c.e.z, 1); this.audio.efecto('eliminado'); this.audio.quitarMotor(c.id); const g = this.vis.get(c)!.grupo; if (!c.jugador) setTimeout(() => (g.visible = false), 1400); },
       checkpoint: (k) => { this.hud.checkpoint(k); this.audio.efecto('vuelta', undefined, undefined, undefined, 0.6, 1.25); },

@@ -12,6 +12,8 @@ export interface Opciones {
   ladoDireccion: 'izquierda' | 'derecha';
   direccionTactil: 'deslizador' | 'volante';
   aceleradorAuto: boolean;
+  /** física de los autos: 'nuevo' (docs/FISICAS_Y_MANEJO.md) o 'clasico' (respaldo/manejo-v1). En línea se corre siempre con la nueva */
+  manejo: 'nuevo' | 'clasico';
 }
 export interface Rapida { circuito: string; modo: Modo; vueltas: number; horario: Horario; dificultad: number; rivales: number }
 export interface Progreso {
@@ -30,7 +32,7 @@ interface Guardado { version: number; opciones: Opciones; progreso: Progreso }
 const CLAVE = 'rapido-y-explosiones', VERSION = 2;
 const base = (): Guardado => ({
   version: VERSION,
-  opciones: { calidad: 'auto', volGeneral: 0.9, volMusica: 0.6, volEfectos: 1, musica: 'adrenalina', sensibilidad: 0.5, vibracion: true, ladoDireccion: 'izquierda', direccionTactil: 'deslizador', aceleradorAuto: true },
+  opciones: { calidad: 'auto', volGeneral: 0.9, volMusica: 0.6, volEfectos: 1, musica: 'adrenalina', sensibilidad: 0.5, vibracion: true, ladoDireccion: 'izquierda', direccionTactil: 'deslizador', aceleradorAuto: true, manejo: 'nuevo' },
   progreso: { creditos: 0, auto: '', color: -1, piloto: 'base', aspectos: '', apodo: 'Vos', eventos: {}, records: {}, vioAyuda: false, rapida: { circuito: 'puerto_madero_diques', modo: 'carrera', vueltas: 2, horario: 'atardecer', dificultad: 0.5, rivales: 7 } },
 });
 /** Pasos de una versión a la siguiente: MIGRAR[n] lleva de n a n+1. */
