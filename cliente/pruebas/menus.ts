@@ -1,0 +1,16 @@
+// ?p=titulo|principal|rapida|garage|temporada|online|opciones|creditos|pausa|resultados|resultados5|carga|lobby   (&online=1 conecta ganchos simulados)
+import { Menus, type Pantalla } from '../src/interfaz/menus';
+import type { ConfigCarrera } from '../src/nucleo/tipos';
+import type { EstadoSala } from '../src/red/red';
+const q = new URLSearchParams(location.search), p = q.get('p') ?? 'titulo', registro: string[] = [], N = ['Turbina Méndez', 'La Rusa', 'Beto Freno', 'Tincho', 'Yuyo', 'Doña Chola', 'El Ñato'];
+const cfg: ConfigCarrera = { circuito: 'puerto_madero_diques', modo: 'carrera', vueltas: 3, horario: 'atardecer', auto: 'obelisco', color: 0, piloto: 'base', rivales: 7, dificultad: 0.5 };
+const sala: EstadoSala = { codigo: 'KTRMB', publica: false, estado: 'espera', config: { circuito: cfg.circuito, modo: 'carrera', vueltas: 3, horario: 'noche', dificultad: 0.5, bots: true }, anfitrion: 'a', cuentaEn: 0, max: 8, jugadores: [['a', 'Vos', 'naranju', true], ['b', 'La Rusa', 'tachero', true], ['c', 'Tincho', 'remis', false]].map(([id, nombre, auto, listo]) => ({ id: id as string, nombre: nombre as string, auto: auto as string, color: 0, piloto: 'base', listo: listo as boolean, conectado: true })) };
+const m: Menus = new Menus(document.getElementById('interfaz')!, {
+  correr: (c) => { registro.push('correr ' + JSON.stringify(c)); m.carga(c); }, sonar: (n) => { registro.push(n); }, alElegirAuto: (id, c) => { registro.push(`auto ${id} ${c}`); }, alCambiarPantalla: (x) => { registro.push('pantalla ' + x); },
+  online: q.get('online') || p === 'lobby' ? { crear: (publica, _a, c) => { sala.publica = publica; if (c) sala.codigo = c; m.sala(sala, 'a'); }, unirse: (c) => m.avisoOnline(`No hay ninguna sala con ese código (${c}).`), listo: (b) => { sala.jugadores[0].listo = b; m.sala(sala); }, iniciar: () => {}, salir: () => {}, configurar: (c, publica) => { Object.assign(sala.config, c); if (publica !== undefined) sala.publica = publica; m.sala(sala); }, invitacion: (c) => `http://192.168.0.10:8180/?sala=${c}` } : undefined,
+});
+Object.assign(window, { m, registro }); await document.fonts.ready;
+const res = (puesto: number) => { const n = [...N]; n.splice(puesto - 1, 0, 'Vos'); return { config: cfg, puesto, creditos: puesto === 1 ? 1850 : 420, destrozos: 4, mejorVuelta: 71.38, filas: n.map((nombre, i) => ({ id: 'c' + i, nombre, puesto: i + 1, jugador: nombre === 'Vos', eliminado: false, tiempo: i === 7 ? 0 : 214.6 + i * 1.73, distancia: 0 })) }; };
+if (p === 'pausa') m.pausa(true, () => registro.push('seguir'), () => registro.push('salir'), () => registro.push('reiniciar')); else if (p.startsWith('resultados')) m.resultados(res(p === 'resultados' ? 1 : 5)); else if (p === 'carga') { m.carga(cfg); m.progreso(0.62, 'Levantando los diques…'); } else if (p === 'lobby') { m.abrir('online'); m.sala(sala, 'a'); } else m.abrir(p as Pantalla);
+if (q.get('online') && p === 'online') { const s = (codigo: string | null, estado: 'espera' | 'carrera', anfitrion: string, jugadores: number) => ({ codigo, publica: !!codigo, estado, anfitrion, jugadores, max: 8, config: sala.config }); m.salas({ activas: 3, max: 12, salas: [s('KTRMB', 'espera', 'La Rusa', 3), s(null, 'espera', 'El Ñato', 6), s('BCDFG', 'carrera', 'Tincho', 4)] }); }
+(window as any).__listo = true;

@@ -1,0 +1,28 @@
+// Qué se puede llevar puesto y cuánto cuesta. Módulo puro, sin THREE: también lo leen las pruebas en Node.
+export type TipoRompible = 'mesa' | 'flores' | 'diarios' | 'cajones' | 'pizarra';
+/** a, b: medio ancho y medio fondo (m) de lo que se choca · frena: parte de la velocidad que se pierde al llevárselo · ruido: efecto de sonido y fuerza */
+export const ROMPIBLES: Record<TipoRompible, { a: number; b: number; frena: number; ruido: [string, number] }> = {
+  mesa: { a: 1.15, b: 1.15, frena: 0.045, ruido: ['vidrio', 1] },
+  flores: { a: 1.5, b: 0.8, frena: 0.06, ruido: ['golpe', 0.45] },
+  diarios: { a: 1.4, b: 0.75, frena: 0.06, ruido: ['golpe', 0.5] },
+  cajones: { a: 0.95, b: 0.6, frena: 0.045, ruido: ['golpe', 0.4] },
+  pizarra: { a: 0.4, b: 0.35, frena: 0.015, ruido: ['golpe', 0.2] },
+};
+/** un puesto: tipo, metros sobre la ruta, metros a la derecha del eje y giro respecto de la calle */
+export type Puesto = [TipoRompible, number, number, number?];
+/** El que va por el atajo de Florida: hileras que salen de un lado y del otro. Pasar limpio obliga a ir y venir, y para eso hay que aflojar; derecho se pasa rompiendo. */
+export const PUESTOS_VEREDA: Puesto[] = [
+  ['pizarra', 49, 2.9, 0.3], ['mesa', 54, 3.1], ['mesa', 56.5, 0.4],
+  ['flores', 66, -2.8, 0.12], ['cajones', 66.5, -0.2],
+  ['mesa', 76, 3.1], ['mesa', 78, 0.3], ['pizarra', 73, 1.7, -0.2],
+  ['diarios', 88, -2.8, -0.1], ['cajones', 89, -0.1, 0.2],
+  ['mesa', 99, 3], ['cajones', 100, 0.5, 0.4], ['pizarra', 96.5, 1.6],
+  ['flores', 110, -2.8], ['mesa', 111.5, -0.2],
+  ['pizarra', 120, 3.2, 0.2], ['mesa', 122, 2.9],
+];
+/** medio auto: lo que se suma a cada puesto para saber si lo toca */
+export const MEDIO_AUTO = 0.95;
+/** ¿el auto toca un puesto de este tipo, plantado en (x,z) mirando a `ru`? Se mira la trompa y el medio */
+export function toca(t: TipoRompible, x: number, z: number, ru: number, ex: number, ez: number, rumbo: number) {
+  const T = ROMPIBLES[t], s = Math.sin(ru), c = Math.cos(ru); for (const d of [1.7, 0]) { const dx = ex + Math.sin(rumbo) * d - x, dz = ez + Math.cos(rumbo) * d - z; if (Math.abs(c * dx - s * dz) < T.a + MEDIO_AUTO && Math.abs(s * dx + c * dz) < T.b + MEDIO_AUTO) return true; } return false;
+}

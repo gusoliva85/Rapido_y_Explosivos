@@ -1,0 +1,140 @@
+# Rápido y Explosiones: hoja de ruta
+
+Estados: `[ ]` pendiente · `[~]` en curso · `[x]` hecho y verificado. Al cierre de cada fase **se frena y Gustavo prueba**.
+
+## Fase 1 · Una carrera completa en Puerto Madero
+- [x] Datos reales de OpenStreetMap de las 7 zonas
+- [x] Contratos, pista con rutas alternativas y primer circuito
+- [x] Mundo: diques, calles, edificios, Puente de la Mujer, cielo, horarios
+- [x] Autos: materiales, física arcade, derrape, rebufo, choques, IA
+- [x] Espectáculo: 8 detonadores comunes, 2 superdetonaciones (torre y carguero), partículas, posproceso
+- [x] Interfaz: menú, garage con todos los autos liberados, HUD, resultados, controles táctiles, PWA e ícono
+- [x] Audio sintetizado: motores, explosiones, música
+- [x] Modos: carrera, tramo y eliminación
+- [x] `iniciar.sh` / `iniciar.bat`
+- [~] Revisión visual en bucle. Ronda 1: notas 5 a 7,5. Ronda 2: comparación a ciegas contra Split/Second perdida 6 a 2
+  - Pendiente que marcó el juez: explosiones con más contraste (núcleo, humo negro), luz de día con más carácter, árboles y fachadas con más detalle, cámara más dramática al detonar
+  - Pendiente: cuadros de 33 ms ocasionales en `alto` a 1080p; probar en celular real
+- [x] **PARADA: prueba de Gustavo** (le encantó; pidió los cambios de la ronda 2)
+
+### Fase 1, ronda 2 · Devolución de Gustavo (`docs/REGLAS.md`)
+- [x] Circuito nuevo de 8,95 km con 23 curvas y paso por Palacio Libertad, Buquebús, Torre YPF, Puente de la Mujer, carritos y Reserva
+- [x] Manejo con más peso, choques que cuestan, derrape con freno de mano, autos rehechos con contornos definidos
+- [x] Humo fuera de la calzada, trampas con aviso y carril libre, activación de 110 a 430 m
+- [x] Público solo en la largada
+- [x] Jueces: visual (aprobado salvo impacto de explosiones, corregido después) y jugabilidad (dos vueltas; cuatro de cinco puntos resueltos, súper ajena corregida)
+- [ ] Pendiente: eliminación corta para novatos, pocas amenazas en difícil, muertes ocasionales por súper ajena (4 en 28 carreras simuladas), celular real
+- [x] **PARADA: segunda prueba de Gustavo** (le gustó mucho más; pidió los cambios de la ronda 3)
+
+## Ronda 3 · Arcade, trampas con causa, Torre YPF
+- [x] Vidrieras y charcos sin destellos; pintura con brillo de auto, no de espejo
+- [x] Manejo arcade: la cola afloja doblando rápido, derrape con freno de mano controlable, la pared no destruye por ir rápido
+- [x] Quedar patinando por una onda y ahí reventar contra la pared
+- [x] Barra más rápida y más trampas para el jugador
+- [x] 18 trampas comunes con causa; 17 dejan restos sólidos en la pista (puentes, colectivos, árboles, grúa, andamios…)
+- [x] Torre YPF rehecha, con cartel y más visible
+- [ ] Pendiente: la Torre Renoir tapa parte del cartel de YPF en un tramo hasta que cae; pocas amenazas en difícil; celular real
+- [x] **PARADA: tercera prueba de Gustavo** (derrape perfecto; pidió auto más liviano, lugares fieles y rejas)
+
+## Ronda 4 · Auto liviano, lugares fieles, rejas de la Reserva
+- [x] Arranque, dirección y golpes de auto de carrera, sin tocar el carácter del derrape (0 a 100 en 2,3 s; antes 3,5)
+- [x] Torre YPF, Puente de la Mujer, Palacio Libertad y Luna Park según fotos reales
+- [x] Entrada de la Reserva como la real, con dos rejas que se chocan
+- [x] Pruebas de física, red, trampas y rejas; manejo con teclas reales; 60 cuadros por segundo en medio
+- [ ] Pendiente: prueba de carrera al límite en amenazas (1,79 contra 1,8 de mínimo); sin frenar nunca sale hasta 4 % más rápido que el piloto medio en algunos autos; decidir para qué lado se inclina el mástil del puente
+- [x] **PARADA: Gustavo prueba la ronda 4** (auto y lugares, perfectos; pidió los ajustes de abajo)
+
+## Ajustes tras la ronda 4
+- [x] Puente de la Mujer: mástil inclinado hacia los cables, cables sobre el puente, piso de madera
+- [x] Pared: se sale enseguida doblando al otro lado; de frente frena en seco y no explota; derrapando casi no cuenta
+- [x] Trampas: se ofrecen ~3 s antes, con nombre del rival y barra (dorada, blanca = justo, roja = tarde). Tres resultados: explota, lo sacude la onda, zafa
+- [x] Explosiones y música grabadas (cuatro temas a elegir en Opciones)
+- [x] **PARADA: Gustavo prueba los ajustes**
+
+## Ronda 5 · SÚPER explosiones que cambian la pista (arranca al cerrar los ajustes; reglas 20 a 23)
+**Quedó:** torre 1.240 m nuevos que reemplazan el 17-18 % de la vuelta; carguero 1.208 m (15 %). Medido antes de empezar: la torre cambia el 6,7 % de la vuelta y el carguero el 9 %. Meta: cerca del 20 % (unos 1.800 m) cada una.
+- [x] Video: cámara más cerca, más explosión y algo más de humo. Hoy dura hasta 5,4 s y el golpe es a los 3,7: tiene que terminar un poco antes del golpe, para que el impacto se viva manejando
+- [x] Impacto en carrera: temblor grande de cámara, desenfoque corto, onda de polvo, sonido grave, vibración del joystick; todos los autos lo sienten
+- [x] Torre: queda acostada sobre la avenida y se la atraviesa por ADENTRO (losas, columnas, escombros para sortear) hacia una parte nueva del recorrido; la avenida queda bloqueada
+- [x] Carguero: rompe el puente y queda encajado; se pasa por la bodega o por la cubierta, a elección, y sigue por una parte nueva
+- [x] Trampas propias en cada parte nueva, que solo existen después de la súper
+- [x] Rivales, reaparición, minimapa y carteles entienden el recorrido nuevo
+- [x] Correcciones de la prueba: cola del auto un poco más quieta, menos rebote entre paredes, música con percusión propia que crece con la carrera, y el rival elegido siempre siente la trampa
+- [x] **PARADA: Gustavo probó la ronda 5** (le gustó el manejo y el carguero; pidió la ronda 6)
+
+## Ronda 6 · Súper para todos, el Bajo y trampas que barren (reglas 24 a 32)
+- [x] Sonido de choque real, según la velocidad
+- [x] Torre: rompe la pista, salto y caída al Paseo del Bajo; sin manejar por adentro del edificio
+- [x] El Puente de la Mujer se ve antes y después de la súper
+- [x] Piso roto de la ruta paralela al Puente de la Mujer
+- [x] Carguero más grande y más largo; antes por el costado, después por el medio, y es el mismo barco
+- [x] Todos ven el video de la súper a la vez, la active quien la active
+- [x] Radio grande: destruye a todos los que están en la zona
+- [x] Trampas que barren la calle de lado a lado, esquivables si venís lejos
+- [x] Trampas prendidas fuego que se vuelven a activar
+- [x] **Repaso general** (pedido de Gustavo): revisar TODAS las reglas desde la 1, probar todo y pulir lo que haya; recién después avisar
+- Medido: el Bajo reemplaza el 16 % de la vuelta y el carguero el 18 %. 60 cuadros por segundo en calidad media (50 a 60 durante las súper)
+- Jueces a ciegas contra Split/Second: torre 6,7 y carguero 5,6; segunda pasada 6,8 en conjunto. Después se rehicieron contenedores, agua, escombros y camiones
+- [ ] Pendiente: con el Obelisco, difícil todavía se gana seguido; celular, joystick y Windows reales; los choques nuevos hay que juzgarlos de oído
+- [x] **PARADA: Gustavo probó la ronda 6** (pidió la ronda 7: choques sin gracia, señales claras, rivales contra él)
+
+## Ronda 7 · Impacto real, una sola dirección y rivales contra vos (reglas 33 a 38)
+- [x] Choques y explosiones con grabaciones reales, con peso y sin nada cómico
+- [x] Cuando una súper cambia la ruta, se van los bordes, paneles, flechas y líneas del camino viejo y aparecen los del nuevo
+- [x] La bajada al Bajo y el barco: nadie se cae ni se traba aunque vaya despacio (156 recorridos manejando mal, 0 destrozos)
+- [x] Rivales: 70 % del foco en el humano, 30 % en los demás
+- [x] Las súper pasan siempre adelante del humano
+- [x] Rivales más difíciles
+- [x] El carguero se ve como un accidente: fuego, humo, chapas rotas, vigas caídas y carga tirada
+- [x] Jueces a ciegas y pruebas completas
+- [x] **PARADA: Gustavo probó la ronda 7: aprobada** (dificultad, explosiones y barco impecables)
+- [x] Ajuste pedido: choque contra la pared con hormigón, chapa y grave propios (16 grabaciones armadas), y el raspón enganchado al golpe
+- [x] **PARADA: Gustavo escuchó los choques contra la pared: aprobado**
+- Medido (180 carreras): 67 % de los ataques van contra el humano; 303 de 303 súper adelante de él y de frente. Puesto medio de un piloto medio: 2,6 fácil, 4,3 media, 7,2 difícil. Carrera completa en el juego: 56 cuadros por segundo en calidad media, sin errores
+- [ ] Pendiente: celular, joystick y Windows reales
+- [ ] Al conectar la red a la carrera: marcar `Corredor.bot` en los autos que maneja la máquina de otro
+
+## Fase 2 · Pilotos y podio
+- [x] Selección de piloto en el taller: 8 pilotos, piel, pelo, barba, ojos, buzo y colores; cada uno guarda sus retoques
+- [x] Animaciones: volante (butaca), saludo, festejos, copa, derrota y bronca
+- [x] Podio flotante frente al Puente de la Mujer, en los 4 horarios, con los rivales y el auto ganador; se saltea con Enter, clic o botón A
+- [x] **PARADA: Gustavo probó pilotos y podio** (la selección le pareció básica y genérica: pasa a la etapa 2)
+- [ ] **Etapa 2 · Selección de piloto con personalidad** (pedida por Gustavo; más elaborada y menos genérica)
+- [x] Largada: menos choques, menos ruido y menos sacudida con los autos juntos (hecho; falta que lo pruebe)
+- [x] Investigación de Steam, Windows y celular: `docs/PUBLICAR.md` (no hay nada implementado; falta que Gustavo elija)
+
+## Fase 3 · Online
+- [x] Salas con código o abiertas, invitación con enlace, bots para completar 8; el que arma la sala elige circuito, modo, vueltas, horario y dificultad
+- [x] Sincronización de autos, detonaciones, súper y resultados; nombre arriba del auto de cada persona; espera mirando a los que siguen, podio y vuelta a la sala
+- [x] Cortes: reconexión, recarga de la página en plena carrera, y si se va el que armó la sala otro queda manejando a los rivales
+- [x] Probado con dos navegadores por los menús (carrera en los dos mapas, eliminación en Puerto Madero) y con tres máquinas sin gráficos y demora de red simulada
+- [ ] Probar con dos aparatos distintos y con un celular real
+- [x] Preparado para publicar: juego en Vercel y salas en Render, tope de salas, código propio, lista de salas prendidas (`docs/PUBLICAR.md`)
+- [ ] Crear las cuentas, subirlo y jugar desde casas distintas
+- [ ] Pendiente viejo, no es de lo online: en 1 de 28 carreras simuladas de Puerto Madero el puesto cambia 7 veces en un segundo (tope 6)
+- [ ] **PARADA**
+
+## Fase 4 · Resto de Buenos Aires (una parada cada 2 zonas)
+- [x] 9 de Julio, primera versión (8,8 km): probada por Gustavo el 25/12. Le gustó, pero la sintió normal, fácil y con lugares que no se notaban
+- [x] 9 de Julio, segunda versión (9,7 km): la pista atraviesa Retiro, Plaza San Martín, Galerías Pacífico, el pie del Obelisco y el Congreso; 41 trampas y tres SÚPER. Detalle en `docs/pistas/nueve_julio.md`
+- [x] Segunda versión probada por Gustavo el 25/12: faltaba entrar de verdad a los lugares
+- [x] 9 de Julio, tercera versión (9,9 km): Colón, Casa Rosada, Retiro y Galerías Pacífico por adentro, atajo de Florida, tren, manifestación y Obelisco de color
+- [x] Generales pedidos el 25/12: minimapa, puntos en vivo que vuelan a la barra, derrape visible, la pared frena
+- [x] **PARADA: Gustavo probó la tercera versión** (le gustó; pidió que nadie se escape, que cargue rápido y que los lugares sean como los de verdad también por dentro)
+- [x] 9 de Julio, cuarta versión: Florida, Galerías Pacífico, Retiro, Colón y Casa Rosada rehechos con fotos reales al lado; hamburguesería de la W en Corrientes; el que se escapa afloja (reglas 55 a 60); carga recortada
+- [x] **PARADA: Gustavo probó la cuarta versión** (varias cosas excelentes; pidió las reglas 61 a 71)
+- [x] 9 de Julio, quinta versión: Plaza San Martín real cruzada de punta a punta, atajo de Retiro largo por las vías, puertas de vidrio en Galerías, Casa Rosada a escala; en los dos mapas, un solo minimapa, puntos nuevos (subir un puesto, por un pelo), carteles con estela de neón, seis checkpoints y sin carteles inventados
+- [x] **PARADA: Gustavo probó la quinta versión el 26/12** ("quedó perfecto, me encanta"): 9 de Julio aprobada
+- [ ] Aeroparque: pista, terminal, torre de control, Costanera
+- [ ] Villa 31: pasillos, descampados, autopista Illia
+- [ ] Mercado Central: naves, puestos, cargamento
+- [ ] Parque de la Ciudad: Torre Espacial, juegos
+- [ ] Caballito: Parque Centenario y su lago
+
+## Fase 5 · Temporada
+- [ ] 12 temporadas × 8 eventos, créditos, desbloqueos, dificultad, guardado
+- [ ] **PARADA**
+
+## Fase 6 · Cierre
+- [ ] Rendimiento en celulares reales y en PC, compilado final, instalación en Android
+- [ ] Comparación a ciegas final contra Split/Second

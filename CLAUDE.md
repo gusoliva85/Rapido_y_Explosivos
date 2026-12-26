@@ -1,0 +1,17 @@
+# Rápido y Explosiones
+
+Juego de carreras arcade (estilo Split/Second) en Three.js, ambientado en Buenos Aires. Todo en español rioplatense.
+
+## Antes de tocar nada
+- **[docs/REGLAS.md](docs/REGLAS.md)**: lo que pidió Gustavo, numerado. Son generales: valen para todas las pistas y pesan más que cualquier otra decisión. Leelo entero antes de cambiar jugabilidad, trampas, súper, sonido o un mapa. Cuando pida algo nuevo, agregalo ahí.
+- [docs/ARQUITECTURA.md](docs/ARQUITECTURA.md): cómo está hecho y cómo sumar una zona. [ROADMAP.md](ROADMAP.md): qué falta. `docs/pistas/`: el recorrido de cada mapa.
+
+## Qué es general y qué es de cada mapa
+- General: `cliente/src/nucleo/` (física, trampas, IA, cambio de ruta) y `cliente/src/efectos/` (cómo explota cada cosa). No hacer excepciones por mapa.
+- De cada mapa: `cliente/src/datos/circuitos.ts` (recorrido, trampas, súper y rutas que abren), `cliente/src/mundo/zona.ts` y los lugares modelados (`cliente/src/mundo/nueve/` es la 9 de Julio).
+
+## Cómo se comprueba un mapa
+- `npm run -s tipos` · `node cliente/pruebas/efectos-contrato.mjs <circuito>` (toda trampa y súper cumple las reglas) · `CIRC=<circuito> node herramientas/prueba-carrera.mjs` · `CIRC=<circuito> node herramientas/prueba-modos.mjs` (el circuito va SIEMPRE por `CIRC`: como argumento no corre nada) · `node herramientas/prueba-paredes.mjs <circuito> [súper|nada] [ruta]` (nada invisible ni metido en la calzada; de a dos como mucho) · `node herramientas/carrera-real.mjs <carpeta> --circuito <circuito>` (en navegador).
+- En línea (`cliente/src/red/`, `servidor/`): `node herramientas/prueba-red.mjs` · `node herramientas/prueba-topes.mjs` (límites de salas) · `node herramientas/prueba-carga.mjs [salas]` · `CIRC=<circuito> node herramientas/prueba-enlace.mjs` (varias máquinas sin gráficos) · `CIRC=<circuito> node herramientas/prueba-online.mjs <carpeta> [--modo eliminacion] [--recargar] [--larga]` (dos navegadores por los menús; usa `dist/`: compilar antes). Miden tiempos: correrlas sin otra prueba pesada al lado.
+- Fotos: `node herramientas/mirar-lugar.mjs <circuito> <prefijo> s900 s1200 ...`. Presupuesto: alto < 350 dibujos y < 900 mil triángulos; bajo < 150 y < 300 mil.
+- Frenar en cada cambio notorio y pedirle a Gustavo que lo pruebe.

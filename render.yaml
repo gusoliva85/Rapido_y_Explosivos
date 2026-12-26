@@ -1,0 +1,18 @@
+# Servidor de salas (docs/PUBLICAR.md). El juego en sí va en Vercel.
+services:
+  - type: web
+    name: rapido-y-explosiones-salas
+    runtime: node
+    plan: free
+    region: virginia # la más cercana a Buenos Aires de las que ofrece
+    buildCommand: npm ci --omit=dev
+    startCommand: node servidor/index.mjs
+    healthCheckPath: /api/salud
+    buildFilter:
+      paths: [servidor/**, cliente/src/**, package.json, package-lock.json, render.yaml]
+    envVars:
+      - { key: NODE_VERSION, value: "24" }
+      - { key: RYE_PROXY, value: "1" }
+      - { key: RYE_MAX_SALAS, value: "6" }
+      - { key: RYE_SALAS_POR_IP, value: "2" }
+      - { key: RYE_ORIGENES, sync: false } # https://tu-juego.vercel.app

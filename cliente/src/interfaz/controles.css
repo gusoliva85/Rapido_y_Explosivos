@@ -1,0 +1,25 @@
+.tactil{position:absolute;inset:0;pointer-events:none;touch-action:none;-webkit-user-select:none;user-select:none;font:900 italic 15px/1 var(--xc);color:var(--hueso);z-index:5}
+.tactil[hidden]{display:none}:where(.tactil button){all:unset;box-sizing:border-box;pointer-events:auto;touch-action:none;position:absolute;cursor:pointer}
+.t-zona{position:absolute;left:0;bottom:0;width:46%;height:72%;pointer-events:auto;touch-action:none}
+.t-riel{position:absolute;left:calc(var(--sl) + 26px);bottom:calc(var(--sb) + 34px);width:210px;height:58px;transform:skewX(-14deg);background:rgba(12,18,24,.42);box-shadow:inset 0 0 0 2px rgba(251,241,220,.55)}
+.t-riel::before,.t-riel::after{content:"";position:absolute;top:50%;width:13px;height:13px;margin-top:-8px;border:solid var(--hueso);border-width:4px 0 0 4px;transform:skewX(14deg) rotate(-45deg);left:15px}.t-riel::after{left:auto;right:15px;transform:skewX(14deg) rotate(135deg)}
+.t-perilla{position:absolute;left:50%;top:-6px;bottom:-6px;width:66px;margin-left:-33px;background:var(--hueso);box-shadow:0 0 0 3px var(--tinta)}.usando .t-perilla{background:var(--celeste)}
+.t-volante{display:none;position:absolute;left:calc(var(--sl) + 28px);bottom:calc(var(--sb) + 20px);width:158px;height:158px;opacity:.86}.con-volante .t-volante{display:block}.con-volante .t-riel{display:none}
+.t-botones{position:absolute;right:calc(var(--sr) + 14px);bottom:calc(var(--sb) + 16px);width:290px;height:240px}
+.t-b span{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;width:100%;height:100%;box-sizing:border-box}.t-b b{font-weight:900;text-shadow:0 1px 2px rgba(12,18,24,.8)}
+.t-pedal{height:62px;bottom:0;background:rgba(12,18,24,.55);box-shadow:inset 0 0 0 2px rgba(251,241,220,.7);transform:skewX(-14deg)}.t-pedal span{transform:skewX(14deg)}.t-pedal b{font-size:19px}
+.t-derrape{right:8px;width:134px}.t-freno{right:152px;width:92px}.t-acelerar{display:none}
+.manual .t-acelerar{display:block;right:8px;width:134px;height:72px;background:rgba(251,241,220,.88)}.manual .t-acelerar b{color:var(--tinta);text-shadow:none}.manual .t-freno{height:72px}.manual .t-derrape{bottom:84px;right:auto;left:10px;width:112px;height:54px}
+.t-detonar,.t-super{width:112px;height:112px;clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%);background:rgba(251,241,220,.6)}.t-detonar span,.t-super span{position:absolute;inset:3px;width:auto;height:auto;clip-path:inherit;background:#1a242d;opacity:.92}
+.t-detonar{right:10px;bottom:78px}.t-super{right:76px;bottom:142px;width:96px;height:96px}.manual .t-detonar{bottom:88px}.manual .t-super{bottom:152px}
+.t-detonar svg,.t-super svg{width:26px;height:26px;fill:currentColor}.t-detonar b{font-size:17px}.t-super b{font-size:15px}.t-detonar span,.t-super span{color:#93a1a8}.t-detonar b,.t-super b{text-shadow:none}
+.t-detonar.listo{background:var(--hueso);animation:t-late .5s ease-in-out infinite alternate}.t-detonar.listo span{background:var(--rojo);color:var(--hueso);opacity:1}
+.t-super.listo{background:var(--rojo);animation:t-late .36s ease-in-out infinite alternate}.t-super.listo span{background:var(--oro);color:var(--tinta);opacity:1}
+@keyframes t-late{to{transform:scale(1.09)}}.tactil .apretado{filter:brightness(1.35)}.t-pedal.apretado{background:var(--celeste);filter:none!important}.t-pedal.apretado b{color:var(--tinta);text-shadow:none}
+.t-pausa,.t-atras{top:calc(var(--st) + 8px);right:calc(var(--sr) + 10px);width:48px;height:48px;padding:12px}.t-atras{right:calc(var(--sr) + 62px)}.t-pausa svg,.t-atras svg{width:24px;height:24px;fill:var(--hueso);stroke:var(--tinta);stroke-width:2.5;paint-order:stroke;overflow:visible}
+.zurdo .t-zona{left:auto;right:0}.zurdo .t-riel,.zurdo .t-volante{left:auto;right:calc(var(--sr) + 26px)}.zurdo .t-botones{right:auto;left:calc(var(--sl) + 14px);transform:none}
+.zurdo .t-derrape{right:auto;left:8px}.zurdo .t-freno{right:auto;left:152px}.zurdo .t-detonar{right:auto;left:10px}.zurdo .t-super{right:auto;left:76px}.zurdo.manual .t-acelerar{right:auto;left:8px}.zurdo.manual .t-derrape{left:auto;right:10px}
+/* cinemática: solo queda el cartel, y toda la pantalla sirve para saltear */
+body.cine .tactil{visibility:hidden}body.cine .tactil *{pointer-events:none!important}
+.saltear{all:unset;display:none;position:fixed;inset:0;z-index:6;cursor:pointer;touch-action:none;-webkit-tap-highlight-color:transparent;animation:saltear .3s .45s both}body.cine:not(.en-pausa) .saltear{display:block}@keyframes saltear{from{opacity:0}}
+.saltear span{position:absolute;right:calc(var(--sr) + 24px);bottom:0;height:9vh;display:flex;align-items:center;font:800 italic clamp(16px,2.3vh,28px)/1 var(--xc);color:var(--hueso)}

@@ -1,0 +1,14 @@
+// Fotos desde el auto a lo largo de una ruta, con la SÚPER ya hecha (o sin hacer): node herramientas/mirar-ruta.mjs <torre|carguero|nada> <prefijo> <ruta:s,ruta:s,...> [--dia|--noche|...] [--ancho 960] [--arriba]
+// `s` en metros sobre esa ruta. --arriba: vista aérea del mismo lugar. Sirve para revisar que las marcas de la pista muestren un solo camino.
+import { chromium } from 'playwright-core'; import { homedir } from 'node:os'; import { join } from 'node:path';
+const [id, pre, ps, ...r] = process.argv.slice(2), op = (k, d) => { const i = r.indexOf('--' + k); return i < 0 ? d : r[i + 1]; }, hor = ['dia', 'noche', 'atardecer', 'amanecer'].find((h) => r.includes('--' + h)) ?? 'dia', W = +op('ancho', 960), arriba = r.includes('--arriba');
+const nav = await chromium.launch({ executablePath: join(homedir(), '.cache/ms-playwright/chromium-1259/chrome-linux64/chrome'), args: ['--headless=new', '--use-angle=gl-egl', '--ignore-gpu-blocklist'] });
+const reloj = setTimeout(() => { console.error('LIMITE'); nav.close(); }, 115000);
+try {
+  const p = await nav.newPage({ viewport: { width: W, height: Math.round((W * 9) / 16) } }); p.on('pageerror', (e) => console.log('[excepcion]', String(e.stack || e).slice(0, 700)));
+  await p.goto(`http://localhost:${process.env.PUERTO ?? 5199}/?correr&ia&horario=${hor}&adelantar=12&calidad=${op('calidad', 'medio')}&auto=naranju`); await p.waitForFunction(() => window.__listo === true, null, { timeout: 60000 });
+  await p.evaluate((id) => { const P = window.__juego.partida, cu = P.cuadro.bind(P); window.__cu = cu; P.cuadro = () => P.post.render(0); if (id !== 'nada') for (const q of id.split('+')) { P.probarTrampa(q); for (let t = 0; t < 14; t += P.escala / 30) cu(1 / 30); } document.querySelectorAll('.hud, #hud').forEach((h) => (h.style.display = 'none')); }, id);
+  for (const [i, q] of ps.split(',').entries()) { const [ruta, s] = q.split(':'); console.log(q, await p.evaluate(([ruta, s, arriba]) => { const P = window.__juego.partida, pi = P.pista, e = P.logica.jugador.e, k = pi.punto(+s, 0, ruta), v = 30; e.destruido = 0; e.invulnerable = 3;
+      Object.assign(e, { x: k.x, y: k.y, z: k.z, rumbo: k.rumbo, vx: k.m.tx * v, vz: k.m.tz * v, vy: 0, enPiso: true, ruta, s: +s, sPrincipal: pi.sPrincipalDe(pi.ruta(ruta), +s), lateral: 0 }); for (const c of P.logica.corredores) if (!c.jugador) { c.e.x = 4000; c.e.invulnerable = 9; }
+      for (let i = 0; i < 6; i++) { window.__cu(1 / 60); if (i < 5) Object.assign(e, { x: k.x, z: k.z, y: k.y, rumbo: k.rumbo }); } if (arriba) { const c = P.ctx.camara; c.position.set(k.x, k.y + 95, k.z); c.up.set(0, 0, -1); c.lookAt(k.x, k.y, k.z); c.up.set(0, 1, 0); c.updateMatrixWorld(); } return `(${k.x.toFixed(0)}, ${k.y.toFixed(1)}, ${k.z.toFixed(0)})`; }, [ruta, s, arriba])); await p.waitForTimeout(80); await p.screenshot({ path: `${pre}_${String(i).padStart(2, '0')}.jpg`, quality: 80 }); }
+} finally { clearTimeout(reloj); await nav.close().catch(() => {}); }

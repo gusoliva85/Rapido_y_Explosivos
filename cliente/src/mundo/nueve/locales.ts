@@ -1,0 +1,57 @@
+// Locales de verdad: cada negocio es un cuarto con profundidad (fondo, costados, piso y cielorraso con dicroicas), maniquíes y mercadería recortada adelante y su vidrio.
+// Todo sale de una lámina horneada (herramientas/lamina_florida.mjs) que baja sola, sin frenar la carga: un dibujo para los locales y otro para los vidrios. Lo comparten Florida, la vereda y la hamburguesería.
+import * as THREE from 'three';
+import { azar, type Malla, type RGB, type V3 } from '../geo';
+import { materialMundo } from '../materiales';
+import type { Obra } from './nueve';
+import { bl, MATE, METAL, type Pared, PINTADO } from './piezas';
+
+export type Rubro = 'ropa' | 'cuero' | 'zapatos' | 'camisetas' | 'electro' | 'libros' | 'joyas' | 'dulces' | 'bar' | 'cambio' | 'comida' | 'hall' | 'burger' | 'salon';
+type Sitio = [x: number, y: number, w: number, h: number];
+const ORDEN: Rubro[] = ['ropa', 'cuero', 'zapatos', 'camisetas', 'electro', 'libros', 'joyas', 'dulces', 'bar', 'cambio', 'comida', 'hall', 'burger', 'salon'];
+/** recuadros de la lámina, en puntos de 2048 */
+export const SITIO = { techo: [1026, 770, 252, 252] as Sitio, piso: [1282, 770, 252, 252] as Sitio, revistas: [1537, 769, 510, 254] as Sitio, banda: [1, 1921, 638, 126] as Sitio, w: [641, 1921, 126, 126] as Sitio, combo: [769, 1921, 510, 126] as Sitio, persiana: [1345, 1921, 510, 126] as Sitio, abierto: [1857, 1921, 190, 126] as Sitio };
+const fondo = (r: Rubro): Sitio => { const i = ORDEN.indexOf(r); return [(i % 4) * 512 + 2, (i >> 2) * 256 + 2, 508, 252]; }, alto = (i: number): Sitio => [i * 128 + 1, 1025, 126, 254], ancho = (i: number): Sitio => [i * 256 + 1, 1281, 254, 254];
+/** qué va en la vidriera de cada rubro: figuras altas (0-15) y muebles anchos (100-107) */
+const MUESTRA: Record<Rubro, number[]> = { ropa: [0, 1, 6, 5, 2, 4, 11, 15], cuero: [3, 106, 7, 12, 10, 106], zapatos: [100, 12, 100], camisetas: [8, 107, 9, 107], electro: [103, 103], libros: [101, 101], joyas: [102, 13, 102], dulces: [104, 14, 104], bar: [105, 105], cambio: [], comida: [105], hall: [15, 0], burger: [], salon: [] };
+export const VERTICALES = ['CUEROS', 'CAMBIO', 'LEATHER', 'MODA', 'LIBROS', 'ZAPATOS', 'SOUVENIR', 'JOYAS', 'DEPORTES', 'TANGO', 'LANAS', 'CAFE', 'OUTLET', 'HOTEL'];
+
+export class Locales {
+  private pos: number[] = []; private nor: number[] = []; private uv: number[] = []; private luz: number[] = []; private idx: number[] = []; private vid: number[] = []; private vidN: number[] = []; private r = azar(4711);
+  constructor(private o: Obra, private nombre: string) {}
+  /** cuatro puntos antihorario visto de frente, desde abajo a la izquierda; u0-u1 recorta a lo ancho y v0-v1 a lo alto (0 abajo) */
+  cara(a: V3, b: V3, c: V3, d: V3, s: Sitio, luz: number, u0 = 0, u1 = 1, v0 = 0, v1 = 1) { const n = this.pos.length / 3, ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2], vx = d[0] - a[0], vy = d[1] - a[1], vz = d[2] - a[2]; let nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx; const l = Math.hypot(nx, ny, nz) || 1; nx /= l; ny /= l; nz /= l; for (const [p, u, v] of [[a, u0, v0], [b, u1, v0], [c, u1, v1], [d, u0, v1]] as [V3, number, number][]) { this.pos.push(...p); this.nor.push(nx, ny, nz); this.uv.push((s[0] + u * s[2]) / 2048, 1 - (s[1] + (1 - v) * s[3]) / 2048); this.luz.push(luz); } this.idx.push(n, n + 1, n + 2, n, n + 2, n + 3); }
+  /** paño contra la pared */
+  pano(Q: Pared, a: number, b: number, y0: number, y1: number, q: number, s: Sitio, luz = 0.6, u0 = 0, u1 = 1) { this.cara(Q(a, y0, q), Q(b, y0, q), Q(b, y1, q), Q(a, y1, q), s, luz, u0, u1); }
+  /** fondo de local sin deformar: recorta o repite según lo ancho que sea */
+  fondo(Q: Pared, a: number, b: number, y0: number, y1: number, q: number, r: Rubro, luz = 0.6) { const n = Math.max(1, Math.round((b - a) / ((y1 - y0) * 2.7))), w = (b - a) / n, k = Math.min(1, w / (y1 - y0) / 2), d = r === 'burger' || r === 'cambio' ? 0 : this.r() * (1 - k); for (let i = 0; i < n; i++) this.pano(Q, a + w * i, a + w * (i + 1), y0, y1, q, fondo(r), luz, d, d + k); }
+  /** hacia dónde girar los recortes para que los vea de frente el que viene (la carrera baja de norte a sur) */
+  giro(Q: Pared) { const d = Q(1, 0, 0)[2] - Q(0, 0, 0)[2]; return Math.abs(d) < 0.4 ? 0 : d > 0 ? 1 : -1; }
+  /** figura recortada, parada en (t, y, q) */
+  figura(Q: Pared, t: number, y: number, q: number, i: number, h: number, luz = 0.55, g = this.giro(Q)) { const w = (i < 100 ? h / 2 : h) / 2, c = w * 0.88, s = w * 0.47 * g; this.cara(Q(t - c, y, q - s), Q(t + c, y, q - s + 2 * s), Q(t + c, y + h, q + s), Q(t - c, y + h, q - s), i < 100 ? alto(i) : ancho(i - 100), luz); }
+  /** lo que se exhibe detrás del vidrio, de `a` a `b` */
+  muestra(Q: Pared, a: number, b: number, y: number, q: number, r: Rubro, h = 2.05, desde = Math.floor(this.r() * 5)) { const M = MUESTRA[r]; if (!M.length) return; let t = a + 0.15; for (let k = desde; ; k++) { const i = M[k % M.length], w = i < 100 ? h * 0.52 : h * 0.86; if (t + w > b) break; this.figura(Q, t + w / 2, y, q, i, i < 100 ? h : h * 0.92); t += w + 0.18; } }
+  /** el cuarto entero: fondo, costados, piso, cielorraso y mercadería. Va detrás de un vano que ya está abierto en la pared */
+  cuarto(Q: Pared, a: number, b: number, y0: number, y1: number, d: number, r: Rubro, luz = 0.6) {
+    this.fondo(Q, a, b, y0, y1, -d, r, luz); const F = fondo(r), k = Math.min(0.5, d / (y1 - y0) / 2), u = 0.25; this.cara(Q(a, y0, 0), Q(a, y0, -d), Q(a, y1, -d), Q(a, y1, 0), F, luz * 0.85, u, u + k); this.cara(Q(b, y0, -d), Q(b, y0, 0), Q(b, y1, 0), Q(b, y1, -d), F, luz * 0.85, u, u + k);
+    this.cara(Q(a, y0, 0), Q(b, y0, 0), Q(b, y0, -d), Q(a, y0, -d), SITIO.piso, luz * 0.6, 0, Math.min(1, (b - a) / 6), 0, 0.6); this.cara(Q(a, y1, -d), Q(b, y1, -d), Q(b, y1, 0), Q(a, y1, 0), SITIO.techo, luz * 1.15, 0, Math.min(1, (b - a) / 6), 0, 0.75);
+    this.muestra(Q, a, b, y0 + 0.42, -0.62, r, Math.min(2.05, (y1 - y0) * 0.62)); if (d > 2.4 && b - a > 3.4) this.muestra(Q, a + 0.5, b - 0.5, y0, -d * 0.62, r, Math.min(1.85, (y1 - y0) * 0.55)); }
+  /** el vidrio: apenas se nota de frente y espeja el cielo de costado */
+  vidrio(Q: Pared, a: number, b: number, y0: number, y1: number, q: number) { if (this.o.bajo) return; const A = Q(a, 0, q), N = Q(a, 0, q + 1); for (const [t, y] of [[a, y0], [b, y0], [b, y1], [a, y0], [b, y1], [a, y1]]) { this.vid.push(...Q(t, y, q)); this.vidN.push(N[0] - A[0], 0, N[2] - A[2]); } }
+  /** local con todo: cuarto, zócalo, parantes finos, puerta, banda para el nombre y tarima de vidriera */
+  local(S: Malla, M: Malla, Q: Pared, a: number, b: number, h: number, r: Rubro, c: RGB, d = 2.9) { const k = 0.2, bn = h - 1.05, w = b - a, x0 = a + k, x1 = b - k, ne: RGB = [0.05, 0.05, 0.055]; this.cuarto(Q, x0, x1, 0.14, bn, d, r); bl(S, Q, a, a + k, 0, bn, -0.3, 0.08, c, PINTADO); bl(S, Q, b - k, b, 0, bn, -0.3, 0.08, c, PINTADO); bl(S, Q, a, b, bn, h, -0.3, 0.12, c, PINTADO);
+    const pu = Math.min(1.5, w * 0.28), med = w > 6.5 ? (a + b) / 2 : x1 - pu / 2 - 0.1; for (const [u, v] of w > 6.5 ? [[x0, med - pu / 2], [med + pu / 2, x1]] : [[x0, med - pu / 2]]) { bl(S, Q, u, v, 0, 0.56, -1.05, 0, [c[0] * 0.45, c[1] * 0.45, c[2] * 0.45], PINTADO); } for (const t of [med - pu / 2, med + pu / 2]) bl(M, Q, t - 0.04, t + 0.04, 0.1, bn, -0.08, 0.02, ne, METAL); bl(M, Q, med - pu / 2, med + pu / 2, 2.35, 2.44, -0.08, 0.02, ne, METAL); if (w > 6.5) for (const u of [0.5]) for (const [e, g] of [[x0, med - pu / 2], [med + pu / 2, x1]]) bl(M, Q, e + (g - e) * u - 0.03, e + (g - e) * u + 0.03, 0.56, bn, -0.08, 0, ne, METAL);
+    this.vidrio(Q, x0, x1, 0.3, bn, -0.02); }
+  /** alero de chapa que vuela sobre la vereda, con luz por debajo: es lo que cierra la calle a la altura de los ojos */
+  alero(S: Malla, Q: Pared, a: number, b: number, y: number, s: number, c: RGB, g = 0.42) { bl(S, Q, a, b, y, y + g, 0.05, s, c, [0.4, 0.35, 0]); this.cara(Q(a + 0.1, y - 0.012, 0.15), Q(a + 0.1, y - 0.012, s - 0.1), Q(b - 0.1, y - 0.012, s - 0.1), Q(b - 0.1, y - 0.012, 0.15), SITIO.techo, 1, 0, 0.5, 0, Math.min(1, (b - a) / 7)); }
+  /** cartel en bandera de la lámina: vertical (0-13) o cuadrado (20-27). Va por arriba de la vereda, nunca sobre la calzada */
+  bandera(M: Malla, Q: Pared, t: number, y: number, n: number, w = n < 20 ? 0.95 : 1.5, q0 = 0.3, luz = 0.55) { const h = n < 20 ? w * 4 : w * 1.09, s: Sitio = n < 20 ? [n * 96 + 1, 1537, 94, 382] : [1344 + ((n - 20) % 4) * 176 + 1, 1536 + ((n - 20) >> 2) * 192 + 9, 174, 174]; bl(M, Q, t - 0.1, t + 0.1, y - 0.05, y + h + 0.05, q0 - 0.05, q0 + w + 0.05, [0.03, 0.032, 0.036], PINTADO); for (const e of [y + 0.2, y + h - 0.28]) bl(M, Q, t - 0.03, t + 0.03, e, e + 0.07, 0, q0, [0.03, 0.032, 0.036], MATE); this.cara(Q(t - 0.115, y, q0), Q(t - 0.115, y, q0 + w), Q(t - 0.115, y + h, q0 + w), Q(t - 0.115, y + h, q0), s, luz); this.cara(Q(t + 0.115, y, q0 + w), Q(t + 0.115, y, q0), Q(t + 0.115, y + h, q0), Q(t + 0.115, y + h, q0 + w), s, luz); }
+
+  construir() { const { U, grupo, bajo } = this.o; if (!this.idx.length) return; const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(this.pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(this.nor, 3)); g.setAttribute('aUv', new THREE.Float32BufferAttribute(this.uv, 2)); g.setAttribute('aLuz', new THREE.Float32BufferAttribute(this.luz, 1)); g.setIndex(this.idx);
+    const m = new THREE.Mesh(g, materialMundo({ ...U, tLocal: { value: lamina(bajo) } }, { clave: 'locales', atributos: 'attribute vec2 aUv; attribute float aLuz; varying vec3 vA;', vertice: 'vA=vec3(aUv,aLuz);', pars: 'uniform sampler2D tLocal; varying vec3 vA;', color: 'vec4 tL=texture2D(tLocal,vA.xy); if(tL.a<.5) discard; diffuseColor.rgb=tL.rgb*.72; rug=.6; emi=tL.rgb*vA.z*(.42+uFarol*.62);' })); m.name = 'locales_' + this.nombre; m.receiveShadow = true; m.matrixAutoUpdate = false; grupo.add(m);
+    if (this.vid.length) { const v = new THREE.BufferGeometry(); v.setAttribute('position', new THREE.Float32BufferAttribute(this.vid, 3)); v.setAttribute('normal', new THREE.Float32BufferAttribute(this.vidN, 3)); const e = new THREE.Mesh(v, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { uFarol: U.uFarol }, vertexShader: 'varying vec3 vP,vN; void main(){ vN=normal; vP=position; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }',
+        fragmentShader: 'varying vec3 vP,vN; uniform float uFarol; void main(){ vec3 V=cameraPosition-vP; float d=length(V); V/=d; float f=pow(1.-abs(dot(V,normalize(vN))),4.); float u=(vP.x*vN.z-vP.z*vN.x)*.42+vP.y*.5+dot(cameraPosition.xz,vec2(.05)); float r=smoothstep(.72,.76,fract(u))*(1.-smoothstep(.86,.9,fract(u)))+.6*smoothstep(.93,.95,fract(u)); vec3 c=mix(vec3(.5,.62,.75),vec3(.5,.4,.26),uFarol)*(.028+.1*f+r*.05)*exp(-d*.012); gl_FragColor=vec4(c*mix(1.,.5,uFarol),1.); }' })); e.name = 'vidrios_' + this.nombre; e.matrixAutoUpdate = false; e.renderOrder = 2; grupo.add(e); } }
+}
+/** una sola textura por partida, aunque la usen varios lugares; llega sola y mientras tanto los locales no se dibujan */
+let compartida: { b: boolean; t: THREE.Texture } | null = null;
+function lamina(bajo: boolean) { if (compartida?.b === bajo) return compartida.t; const t = new THREE.TextureLoader().load(`/texturas/lugares/florida${bajo ? '_1024' : ''}.webp`); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = bajo ? 2 : 8; compartida = { b: bajo, t }; return t; }

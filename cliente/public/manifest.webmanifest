@@ -1,0 +1,22 @@
+{
+  "id": "/",
+  "name": "Rápido y Explosiones",
+  "short_name": "Rápido y Expl.",
+  "description": "Carreras y detonaciones por las calles de Buenos Aires.",
+  "lang": "es-AR",
+  "dir": "ltr",
+  "start_url": "/",
+  "scope": "/",
+  "display": "fullscreen",
+  "display_override": ["fullscreen", "standalone"],
+  "orientation": "landscape",
+  "background_color": "#c81a14",
+  "theme_color": "#0c1218",
+  "categories": ["games", "entertainment"],
+  "icons": [
+    { "src": "/iconos/icono-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/iconos/icono-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/iconos/recortable-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
+    { "src": "/iconos/recortable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

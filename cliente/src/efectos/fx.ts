@@ -1,0 +1,151 @@
+// Caja de herramientas de efectos: explosiones en capas, fuego sostenido, polvo, agua, luces y sacudidas.
+import * as THREE from 'three';
+import type { Contexto, Sacudida } from '../nucleo/tipos';
+import { capasDe, type Capas, type Onda } from './capas';
+import { Azar } from './azar';
+import { AGUA, BRILLO, ESPUMA, POLVO, crearVolumen, Chispas, FUEGO, HUMO, type Volumen } from './particulas';
+import { CASCOTE, CHAPA, Escombros, GRAVA, LADRILLO, LISTON, VIDRIO } from './escombros';
+import { Marcas } from './marcas';
+import type { Corredor } from './corredor';
+
+export interface OpExp { polvo?: boolean; humo?: number; escombros?: number; marca?: boolean; aire?: boolean; onda?: boolean; mudo?: boolean; semilla?: number; /** el fuego se consume antes de volverse humo marrón: no tapa lo que pasa atrás */ limpia?: boolean; /** altura donde caen los pedazos (el agua del dique está más abajo que la calle) */ suelo?: number }
+interface LuzFx { l: THREE.PointLight; edad: number; vida: number; pico: number }
+export class Fx {
+  capas: Capas; esc: Escombros; marcas: Marcas; dens: number; az = new Azar(1234); private luces: LuzFx[] = []; private focos: { x: number; y: number; z: number; i: number; edad: number; vida: number }[] = []; private uso = 0; private usoO = 0;
+  alSacudir?: (s: Sacudida) => void; alSonar?: (n: string, x: number, y: number, z: number, f: number) => void;
+  /** las trampas comunes agrandan sus explosiones con esto; 1 = tamaño pedido */
+  gran = 1; private braseros: { x: number; y: number; z: number; r: number; a: number; edad: number; vida: number }[] = [];
+  /** hacia dónde se va el humo (vector unitario que sale de la calzada); 0,0 = a los cuatro vientos */
+  fugaX = 0; fugaZ = 0; private _piso = 0;
+  private reloj = 0; private ultima = -9; private vcam = new THREE.Vector3();
+  /** altura del piso local: se suma a todo lo que se emite mientras corre un detonador */
+  get piso() { return this._piso; } set piso(v: number) { this._piso = this.vol.piso = this.chis.piso = this.esc.piso = v; }
+  /** altura del techo sobre el piso local (túnel): nada de lo que se emite lo atraviesa. Infinity = a cielo abierto */
+  set tope(v: number) { this.vol.tope = this.chis.tope = this.esc.tope = v; }
+  /** true mientras se salta al final: no emite nada */
+  callado = false; cam = new THREE.Vector3(); sol: THREE.DirectionalLight | null = null; private hemi: THREE.HemisphereLight | null = null; private buscar = 0; private c = new THREE.Color(); private v = new THREE.Vector3(); private sac: Sacudida = { x: 0, y: 0, z: 0, fuerza: 0 };
+  /** columnas de humo que salen de un solo punto al costado de la calzada y se mantienen varios segundos */
+  private chimeneas: { x: number; y: number; z: number; sx: number; sz: number; e: number; edad: number; vida: number; resto: number }[] = [];
+  private constructor(public ctx: Contexto, public vol: Volumen, public chis: Chispas) {
+    this.capas = capasDe(ctx); this.dens = ctx.calidad.densidad; this.esc = new Escombros(this.dens, ctx.calidad.sombras > 0); this.marcas = new Marcas(this.dens);
+    const n = { bajo: 0, medio: 1, alto: 2, ultra: 3 }[ctx.calidad.nivel]; for (let i = 0; i < n; i++) { const l = new THREE.PointLight(0xffa04a, 0, 90, 2); l.name = 'fx_luz'; ctx.escena.add(l); this.luces.push({ l, edad: 1, vida: 1, pico: 0 }); }
+    for (let i = 0; i < 3; i++) this.focos.push({ x: 0, y: -1e4, z: 0, i: 0, edad: 1, vida: 1 }); for (let i = 0; i < 4; i++) this.capas.ondas.push({ x: 0, y: 0, z: 0, edad: 9, vida: 1, radio: 1, fuerza: 0 });
+    ctx.escena.add(this.esc.grupo, this.marcas.grupo);
+    if (ctx.calidad.post) { this.capas.volumen.add(vol.malla); this.capas.chispas.add(chis.malla); } else ctx.escena.add(vol.malla, chis.malla);
+    this.esc.alHumear = (x, y, z, vx, vy, vz, t) => { const a = this.az; const G = t > 1; if (G) t = 1; if (t > 0.5) this.vol.emitir(FUEGO, x, y, z, vx * 0.12, vy * 0.12 + 0.6, vz * 0.12, 0.55, t * 1.5, t * 0.8, 9 + a.r(0, 6), 24, 0.1, 0.09, 0.08, 0.5, 1.5, 1.5, 0.5); this.vol.emitir(HUMO, x, y, z, vx * 0.1, vy * 0.1 + 0.3, vz * 0.1, G ? a.r(1.4, 2.2) : a.r(0.8, 1.5), t * 1.4, t * (G ? 3.6 : 4.5), 10, 52, 0.09, 0.085, 0.08, G ? 0.4 : 0.22, 0, 1.5, 0.5, 0.04); };
+    this.esc.alPicar = (t, x, y, z, v) => { const a = this.az; if (t === CHAPA && a.n() < 0.5) this.rafaga(x, y + 0.05, z, 4, v * 0.35, 0.5, 9, 4, 1.4, 0.022); else if (t === CASCOTE && a.n() < 0.2) this.vol.emitir(HUMO, x, y + 0.2, z, a.s(), 0.7, a.s(), a.r(0.5, 0.9), 0.6, 2.6, 12, 48, 0.5, 0.45, 0.38, 0.25, 0, 2, 0.1); };
+  }
+  static async crear(ctx: Contexto, corredor: Corredor | null = null) { const v = await crearVolumen(ctx, capasDe(ctx)); v.corredor = corredor; const f = new Fx(ctx, v, new Chispas(ctx.calidad.densidad, ctx.calidad.post)); f.marcas.corredor = corredor; return f; }
+
+  sacudir(x: number, y: number, z: number, fuerza: number) { if (this.callado) return; const s = this.sac; s.x = x; s.y = y + this._piso; s.z = z; s.fuerza = fuerza; this.alSacudir?.(s); }
+  sonar(n: string, x: number, y: number, z: number, f = 1) { if (!this.callado) this.alSonar?.(n, x, y + this._piso, z, f); }
+  luz(x: number, y: number, z: number, e: number, vida = 0.7) { y += this._piso; const f = this.focos[this.uso % 3]; f.x = x; f.y = y; f.z = z; f.i = Math.min(3, e) * 1.0; f.edad = 0; f.vida = vida * 2.6; if (this.luces.length) { const q = this.luces[this.uso % this.luces.length]; const k = Math.max(0, 1 - q.edad / q.vida), p = 2600 * e * e; if (p >= q.pico * k * k) { q.l.position.set(x, y, z); q.edad = 0; q.vida = vida; q.pico = p; q.l.distance = 60 + 50 * e; } } this.uso++; }
+  onda(x: number, y: number, z: number, radio: number, fuerza: number) { const o: Onda = this.capas.ondas[this.usoO++ % 4]; o.x = x; o.y = y + this._piso; o.z = z; o.edad = 0; o.vida = 0.55 + radio * 0.004; o.radio = radio; o.fuerza = fuerza; }
+  /** chispas en esfera (o hacia arriba) */
+  rafaga(x: number, y: number, z: number, n: number, vel: number, vida: number, r = 14, g = 6.5, b = 2, tam = 0.035, arriba = 0.6) { if (this.callado) return; const a = this.az; n = Math.ceil(n * (0.3 + 0.7 * this.dens)); for (let i = 0; i < n; i++) { const t = a.r(0, 6.283), u = a.r(-0.15, 1), h = Math.sqrt(Math.max(0, 1 - u * u)), v = vel * a.r(0.25, 1); this.chis.emitir(x, y, z, Math.cos(t) * h * v, (u * arriba + (1 - arriba) * a.s()) * v, Math.sin(t) * h * v, vida * a.r(0.5, 1.3), r, g, b, tam * a.r(0.6, 1.5)); } }
+  brasas(x: number, y: number, z: number, n: number, radio: number, vel: number) { if (this.callado) return; const a = this.az; n = Math.ceil(n * (0.3 + 0.7 * this.dens)); for (let i = 0; i < n; i++) this.chis.emitir(x + a.s() * radio, y + a.r(0, radio), z + a.s() * radio, a.s() * vel, a.r(0.3, 1.2) * vel, a.s() * vel, a.r(2, 5), 11, 3.6, 0.7, -0.045 * a.r(0.6, 1.4), a.r(0, 0.6)); }
+  /** polvo rasante que barre el piso en anillo o hacia un rumbo */
+  polvareda(x: number, y: number, z: number, radio: number, vel: number, n: number, tam: number, op = 0.6, vida = 3, r = 0.33, g = 0.305, b = 0.28, rumbo = NaN, demora = 0) { if (this.callado) return; const a = this.az; n = Math.ceil(n * 1.35 * (0.35 + 0.65 * this.dens)); for (let i = 0; i < n; i++) { const t = Number.isNaN(rumbo) ? ((i + a.n()) / n) * 6.283 : rumbo + a.s() * 0.55, s = Math.sin(t), c = Math.cos(t), v = vel * a.r(0.55, 1.1), T = tam * a.r(0.7, 1.3), k = a.r(0.85, 1.12); this.vol.emitir(POLVO, x + s * radio * a.r(0.6, 1), y + T * 0.14, z + c * radio * a.r(0.6, 1), s * v, a.r(0.2, 1.4), c * v, vida * a.r(0.7, 1.3), T * 0.8, T * 2.5, a.r(3, 9), 54, r * k, g * k, b * k, op, 0, 1.5, 0.12, demora + a.r(0, 0.08)); } }
+  /** estallido: destello, núcleo que arde un segundo, lenguas, chispas y escombros; el humo negro sale disparado hacia arriba y a un costado */
+  explosion(x: number, y: number, z: number, e = 1, o: OpExp = {}) {
+    if (this.callado) return; const G = this.gran > 1; if (G) e = Math.min(3, e * this.gran); const a = this.az, D = 0.4 + 0.6 * this.dens, V = this.vol, aire = o.aire ?? false, kh = o.humo ?? 1, sx = this.fugaX, sz = this.fugaZ, hay = sx || sz ? 1 : 0;
+    V.emitir(BRILLO, x, y + 1.5 * e, z, 0, 0, 0, 0.14, 28 * e, 44 * e, 0, 0, 1, 0.8, 0.52, 1, 3, 0, 0); V.emitir(BRILLO, x, y + 2 * e, z, 0, 2, 0, 0.75, 28 * e, 20 * e, 0, 0, 1, 0.36, 0.08, 0.45, 0.95, 0, 0);
+    if (G) { // primer instante de las comunes: una bola el doble de ancha que se consume en medio segundo
+      V.emitir(BRILLO, x, y + 2 * e, z, 0, 0, 0, 0.18, 46 * e, 66 * e, 0, 0, 1, 0.74, 0.42, 0.9, 2.4, 0, 0); const nB = o.mudo ? 1 : 2 + Math.round(3 * D); for (let i = 0; i < nB; i++) { const t = (i / nB) * 6.283 + a.n(), h = i ? 3.4 * e : 0; V.emitir(FUEGO, x + Math.cos(t) * h, y + a.r(2.5, 4.5) * e, z + Math.sin(t) * h, Math.cos(t) * 12 * e, a.r(6, 13) * e, Math.sin(t) * 12 * e, a.r(0.5, 0.75), 11 * e, a.r(16, 20) * e, a.r(2, 5), a.r(34, 44), 0.055, 0.048, 0.043, 0.75, a.r(2, 2.8), 2.2, 2, 0); }
+      if (!o.mudo) this.alaCara(x, y + e, z);
+    }
+    // núcleo: bolas grandes que ruedan hacia arriba y se consumen rápido
+    const nN = Math.round(6 * D) + 1; for (let i = 0; i < nN; i++) { const t = a.r(0, 6.283), h = a.n(); V.emitir(FUEGO, x + Math.cos(t) * 2 * e * h, y + (aire ? a.s() * 2 : a.r(1.5, 3.4)) * e, z + Math.sin(t) * 2 * e * h, Math.cos(t) * 9 * e * h + sx * 5, a.r(5, 11) * e, Math.sin(t) * 9 * e * h + sz * 5, a.r(1.15, 1.75), 8 * e, a.r(10, 14) * e, a.r(1, 3), G || o.limpia ? a.r(18, 30) : a.r(40, 50), 0.052, 0.046, 0.042, 0.8, a.r(1.5, 2.2), 1.5, 2.6 * e, i * 0.02); }
+    // lenguas laterales veloces
+    const nL = Math.round(8 * D); for (let i = 0; i < nL; i++) { const t = ((i + a.n() * 0.8) / nL) * 6.283, v = a.r(14, 26) * e; V.emitir(FUEGO, x, y + 1.3 * e, z, Math.cos(t) * v, a.r(2, 13) * e, Math.sin(t) * v, a.r(0.6, 1.05), 3.2 * e, a.r(4.5, 7.5) * e, a.r(2, 6), o.limpia ? a.r(20, 30) : a.r(40, 52), 0.06, 0.053, 0.048, 0.7, a.r(1.2, 1.8), 2.6, 1.2, a.r(0, 0.04)); }
+    // columna oscura: nace alta, sube rápido y se va hacia afuera de la calzada
+    let nH = Math.round(6 * D * kh); if (nH < 2) nH = 0; /* una bocanada suelta parece una pelota */ for (let i = 0; i < nH; i++) { const t = a.r(0, 6.283), q = a.r(3, 6) * e * hay; V.emitir(HUMO, x + Math.cos(t) * 1.6 * e + sx * q, y + a.r(4, 8) * e, z + Math.sin(t) * 1.6 * e + sz * q, Math.cos(t) * 1.4 + sx * a.r(3, 6), a.r(8, 14) * Math.sqrt(e), Math.sin(t) * 1.4 + sz * a.r(3, 6), a.r(3.4, 5.6), 5 * e, a.r(11, 17) * e, a.r(4, 10), 52, 0.034, 0.032, 0.032, 0.8, 0, 0.45, 1.6, a.r(0.35, 0.9)); }
+    // barrida de polvo al ras: se abre como un anillo y desaparece en menos de un segundo
+    if (o.polvo ?? !aire) this.polvareda(x, y, z, 3 * e, 34 * e, 11, 3.4 * e, 0.24, 0.85);
+    this.rafaga(x, y + 1.2 * e, z, 190 * Math.sqrt(e), 36 * Math.sqrt(e), 1.5); this.brasas(x, y + 2 * e, z, 46 * e, 3.5 * e, 6);
+    { const nG = Math.round((G || e > 1.5 ? 90 : 34) * D * Math.sqrt(e)); for (let i = 0; i < nG; i++) { const t = a.r(0, 6.283), v = a.r(5, 30) * Math.sqrt(e); this.esc.lanzar(GRAVA, a, x, y + e, z, Math.cos(t) * v, a.r(5, 27) * Math.sqrt(e), Math.sin(t) * v, a.r(0.1, 0.3) * Math.sqrt(e), a.n() < 0.6 ? 0x2a2624 : 0x6e6257, a.r(3, 6), 0, o.suelo ?? (y > -1 ? 0 : y)); } }
+    if (G && e > 1.2 && !aire) for (let i = 0; i < 2; i++) { const h = a.r(1, 4) * e, w = a.s() * 3 * e; this.brasero(x + sx * h - sz * w, z + sz * h + sx * w, a.r(0.6, 1.1), a.r(1.4, 2.4), a.r(14, 19)); } // quedan ardiendo del lado de afuera
+    const nE = Math.round((o.escombros ?? 26) * D); const z0 = new Azar(o.semilla ?? ((x * 13.7 + z * 7.1) | 0)); for (let i = 0; i < nE; i++) { const t = z0.r(0, 6.283), v = z0.r(6, 21) * Math.sqrt(e), up = z0.r(7, 20) * Math.sqrt(e), q = z0.n(), tipo = q < 0.5 ? CHAPA : q < 0.75 ? CASCOTE : LISTON; this.esc.lanzar(tipo, z0, x, y + 1 * e, z, Math.cos(t) * v + sx * 6, up, Math.sin(t) * v + sz * 6, z0.r(0.2, tipo === CHAPA ? 1.1 : 0.8) * Math.sqrt(e), tipo === CASCOTE ? 0x6b655d : 0x2e2c2b, z0.r(5, 9) * (G ? 1.6 : 1), i % 9 === 0 ? 0.6 * Math.sqrt(e) : 0, o.suelo ?? (y > -1 ? 0 : y)); }
+    if (o.onda ?? true) this.onda(x, y + 1.5, z, 26 * e, Math.min(1, 0.55 * e)); if (o.marca ?? !aire) this.marcas.quemar(x, this._piso, z, a.r(11, 14) * Math.min(1.25, e));
+    this.luz(x, y + 4 * e, z, e, (0.75 + 0.15 * e) * (G ? 1.3 : 1.15)); if (!o.mudo) { this.sacudir(x, y, z, e); this.sonar(e > 1.6 ? 'explosion_grande' : 'explosion', x, y, z, Math.min(1.5, e)); }
+  }
+  /** si el estallido es a menos de 80 m, unos restos y chispas pasan zumbando a los costados de la cámara, donde va a estar cuando lleguen */
+  private alaCara(x: number, y: number, z: number) {
+    const c = this.cam, d = Math.hypot(c.x - x, c.z - z); if (d > 80 || d < 9 || this.reloj - this.ultima < 0.7) return; this.ultima = this.reloj; const a = this.az, W = this.vcam, T = Math.min(0.95, 0.45 + d * 0.007), cy = c.y - this._piso;
+    const X = c.x + W.x * T, Z = c.z + W.z * T, l = Math.hypot(X - x, Z - z) || 1, px = -(Z - z) / l, pz = (X - x) / l;
+    const n = 4 + Math.round(4 * this.dens); for (let i = 0; i < n; i++) { const w = (i % 2 ? 1 : -1) * a.r(2.3, 5.5), t = T * a.r(0.85, 1.15), k = 1.08; this.esc.lanzar(i % 3 === 2 ? LADRILLO : CASCOTE, a, x, y, z, ((X + px * w - x) / t) * k, (cy + a.r(-0.4, 1.8) - y) / t + 6.25 * t, ((Z + pz * w - z) / t) * k, a.r(0.22, 0.5), i % 2 ? 0x2a2725 : 0x5b534a, 4, i < 3 ? 0.55 : 0); }
+    const m = Math.round(46 * (0.35 + 0.65 * this.dens)); for (let i = 0; i < m; i++) { const w = (i % 2 ? 1 : -1) * a.r(1.2, 9), t = T * a.r(0.8, 1.3), f = 1.25; this.chis.emitir(x, y, z, ((X + px * w - x) / t) * f, (cy + a.r(-1, 3.5) - y) / t + 4 * t, ((Z + pz * w - z) / t) * f, t * a.r(1.2, 1.8), 15, 7, 2.2, 0.04); }
+  }
+  /** Lo que se ve de lejos en una trampa común: llamarada de unos 30·e metros, trozos grandes con estela y columna de humo pegada al punto. (x,z) va SIEMPRE afuera de la calzada */
+  pilar(x: number, z: number, e = 1, y0 = 0) {
+    if (this.callado) return; const a = this.az, D = 0.45 + 0.55 * this.dens, V = this.vol, sx = this.fugaX, sz = this.fugaZ, n = Math.round(20 * D), pac = V.paciencia; V.paciencia = 99; /* nace afuera de la calzada: no hace falta que se borre */
+    V.emitir(BRILLO, x, y0 + 11 * e, z, 0, 0, 0, 0.2, 84 * e, 124 * e, 0, 0, 1, 0.78, 0.48, 0.9, 2.2, 0, 0); V.emitir(BRILLO, x, y0 + 13 * e, z, 0, 6, 0, 0.95, 56 * e, 40 * e, 0, 0, 1, 0.38, 0.09, 0.4, 0.9, 0, 0);
+    // lengua: cada bola frena a una altura distinta y todas arden a la vez, angosta abajo y ancha arriba
+    for (let i = 0; i < n; i++) { const q = (i + a.n() * 0.7) / n, T = (8 + 8 * q) * e, w = (1 + 3.4 * q) * e, t = a.r(0, 6.283); V.emitir(FUEGO, x + Math.cos(t) * w * 0.5 + sx * q * 2, y0 + 2.5 * e + q * 6 * e, z + Math.sin(t) * w * 0.5 + sz * q * 2, Math.cos(t) * w * 2 + sx * (1 + 5 * q), (8 + 98 * q) * e, Math.sin(t) * w * 2 + sz * (1 + 5 * q), a.r(0.95, 1.3), T * 0.75, T * a.r(1.15, 1.45), a.r(1, 4), a.r(15, 24), 0.05, 0.045, 0.042, 0.85, a.r(1.7, 2.6), 3.8, 2.5, q * 0.08); }
+    V.paciencia = pac; this.rafaga(x, y0 + 4 * e, z, 130 * e, 44 * Math.sqrt(e), 1.9, 14, 6.5, 2, 0.05, 0.9); this.brasas(x, y0 + 9 * e, z, 40 * e, 6 * e, 7);
+    // trozos grandes: suben 20-30 m y caen del lado de afuera
+    const tx = -sz, tz = sx; for (let i = 0; i < 6; i++) { const l = (i - 2.5) * a.r(2.2, 3.6), f = a.r(3, 9); this.esc.lanzar(i % 3 === 2 ? CASCOTE : CHAPA, a, x + sx, y0 + 3 * e, z + sz, sx * f + tx * l, a.r(21, 29) * Math.sqrt(e), sz * f + tz * l, a.r(1.5, 2.5) * e, i % 3 === 2 ? 0x57524c : 0x252322, a.r(11, 15), i < 5 ? 1.15 : 0, 0); }
+    if (this.chimeneas.length > 3) this.chimeneas.shift(); this.chimeneas.push({ x, y: this._piso + y0, z, sx, sz, e, edad: 0, vida: 9.5, resto: 1 });
+    this.brasero(x + tx * 2.4, z + tz * 2.4, 1.5 * e, 3.4 * e, 17); this.brasero(x - tx * 3 + sx, z - tz * 3 + sz, 1.1 * e, 2.4 * e, 14);
+    this.luz(x - sx * 3, y0 + 13 * e, z - sz * 3, 2.7 * e, 1.15);
+  }
+  private humear(dt: number) {
+    const a = this.az, V = this.vol, pac = V.paciencia, D = 0.55 + 0.45 * this.dens; V.paciencia = 99; for (let i = this.chimeneas.length - 1; i >= 0; i--) {
+      const c = this.chimeneas[i]; c.edad += dt; if (c.edad > c.vida) { this.chimeneas.splice(i, 1); continue; } if (c.edad < 0.12) continue; const k = 1 - c.edad / c.vida, d = Math.hypot(this.cam.x - c.x, this.cam.z - c.z); if (d > 700) continue;
+      c.resto += dt * D * (c.edad < 1.4 ? 13 : 8); while (c.resto >= 1) { c.resto--; const T = (6.6 + 2.2 * k) * c.e, q = a.r(0.75, 1), g = 0.036 + 0.05 * (1 - k); V.emitir(HUMO, c.x + a.s() * 1.3 * c.e, c.y + T * 0.45, c.z + a.s() * 1.3 * c.e, a.s() * 0.7 + c.sx * a.r(0.8, 2), (c.edad < 1.4 ? a.r(13, 19) : a.r(11, 13.5)) * c.e, a.s() * 0.7 + c.sz * a.r(0.8, 2), a.r(5, 6.6), T, T * a.r(2.7, 3.5), a.r(4, 12), 53, g, g * 0.95, g * 0.92, (0.62 + 0.25 * k) * q, 0, 0.16, 0.35); }
+    }
+    V.paciencia = pac;
+  }
+  /** foco chico que queda ardiendo sobre la calle */
+  brasero(x: number, z: number, r: number, a: number, vida: number) { if (this.braseros.length > 7) this.braseros.shift(); this.braseros.push({ x, y: this._piso, z, r, a, edad: 0, vida }); }
+  /** ola de polvo que avanza por una calle: ancho en m, llega a unos `vel`/0.42 m */
+  ola(x: number, z: number, rumbo: number, ancho: number, vel: number, n: number, tam: number, vida = 7) { if (this.callado) return; const a = this.az, s = Math.sin(rumbo), c = Math.cos(rumbo); n = Math.ceil(n * (0.3 + 0.7 * this.dens)); for (let i = 0; i < n; i++) { const w = a.s() * ancho * 0.5, q = a.n(), v = vel * (0.35 + 0.75 * Math.sqrt(q)), T = tam * a.r(0.7, 1.25), k = a.r(0.82, 1.1), alto = a.n(); this.vol.emitir(alto < 0.55 ? POLVO : HUMO, x + c * w, T * (0.12 + 0.25 * alto), z - s * w, s * v + a.s() * 1.5, a.r(0.6, 1.4 + 5 * alto), c * v + a.s() * 1.5, vida * a.r(0.75, 1.3), T * 0.7, T * 2.3, a.r(3, 12), 54, 0.33 * k, 0.31 * k, 0.29 * k, 0.72, 0, 0.42, 0.15, a.r(0, 0.5)); } }
+  /** nube de derrumbe: polvo denso que crece y rueda */
+  derrumbe(x: number, y: number, z: number, radio: number, n: number, tam: number, vida = 5, empuje = 6) { if (this.callado) return; const a = this.az; n = Math.ceil(n * (0.35 + 0.65 * this.dens)); for (let i = 0; i < n; i++) { const t = a.r(0, 6.283), h = Math.sqrt(a.n()), k = a.r(0.8, 1.1), T = tam * a.r(0.7, 1.25); this.vol.emitir(HUMO, x + Math.cos(t) * radio * h, y + a.r(0, tam * 0.5), z + Math.sin(t) * radio * h, Math.cos(t) * empuje + this.fugaX * 5, a.r(1.5, 6), Math.sin(t) * empuje + this.fugaZ * 5, vida * a.r(0.6, 1), T * 0.8, T * 1.9, a.r(4, 16), 54, 0.34 * k, 0.32 * k, 0.30 * k, 0.5, 0, 1.0, 0.8, a.r(0, 0.25)); } }
+  escombrar(tipo: number, az: Azar, n: number, x: number, y: number, z: number, rx: number, ry: number, rz: number, vx: number, vy: number, vz: number, disp: number, tam: number, color: number, vida = 9, humea = 0, suelo = 0) { if (this.callado) return; n = Math.round(n * (0.3 + 0.7 * this.dens)); for (let i = 0; i < n; i++) this.esc.lanzar(tipo, az, x + az.s() * rx, y + az.s() * ry, z + az.s() * rz, vx + az.s() * disp, vy + az.s() * disp * 0.7, vz + az.s() * disp, tam * az.r(0.5, 1.6), color, vida, i % 6 === 0 ? humea : 0, suelo); }
+  private toca(x: number, y: number, z: number, porSeg: number, dt: number) { const d = Math.hypot(this.cam.x - x, this.cam.z - z); if (d > 420) return 0; const k = porSeg * dt * (0.35 + 0.65 * this.dens) * (d > 160 ? 0.5 : 1); return Math.floor(k) + (this.az.n() < k % 1 ? 1 : 0); }
+  /** fuego sostenido con su humo; tam = alto de llama en m */
+  fuego(x: number, y: number, z: number, radio: number, tam: number, dt: number, humo = 1) {
+    if (this.callado) return; const a = this.az, V = this.vol; let n = this.toca(x, y, z, 4.2 + radio * 0.9, dt); while (n--) { const t = a.r(0, 6.283), h = Math.sqrt(a.n()) * radio; V.emitir(FUEGO, x + Math.cos(t) * h, y + tam * 0.22, z + Math.sin(t) * h, a.s() * 0.5, tam * a.r(0.55, 1.1), a.s() * 0.5, a.r(0.75, 1.25), tam * a.r(0.55, 0.8), tam * a.r(0.75, 1.15), a.r(5, 10), a.r(34, 42), 0.07, 0.06, 0.055, 0.7, a.r(0.7, 1.05), 0.5, tam * 0.5); }
+    n = this.toca(x, y, z, 4.5 * humo, dt); while (n--) V.emitir(HUMO, x + a.s() * radio, y + tam * 1.1, z + a.s() * radio, a.s() * 0.6 + this.fugaX * 1.6, 1.5 + tam * a.r(0.7, 1.1), a.s() * 0.6 + this.fugaZ * 1.6, a.r(2.2, 3.4), tam * 0.8, tam * a.r(1.9, 2.7), a.r(4, 9), 52, 0.05, 0.047, 0.045, 0.3, 0, 0.2, 0.9);
+    n = this.toca(x, y, z, 5, dt); while (n--) this.chis.emitir(x + a.s() * radio, y + tam * 0.4, z + a.s() * radio, a.s() * 1.4, a.r(2, 5), a.s() * 1.4, a.r(1.4, 3), 10, 3.4, 0.6, -0.035);
+  }
+  humareda(x: number, y: number, z: number, radio: number, tam: number, porSeg: number, dt: number, g = 0.07, subida = 3, vida = 6, op = 0.7) { if (this.callado) return; const a = this.az; let n = this.toca(x, y, z, porSeg, dt); while (n--) this.vol.emitir(HUMO, x + a.s() * radio, y, z + a.s() * radio, a.s() * 0.8, subida * a.r(0.7, 1.3), a.s() * 0.8, vida * a.r(0.7, 1.2), tam * 0.6, tam * a.r(1.3, 2), a.r(3, 8), 54, g, g * 0.92, g * 0.82, op, 0, 0.25, 0.3); }
+  /** golpe en el agua: columnas de hilos plantadas en la superficie, chorros que se abren, bruma que queda flotando, gotas que caen y anillos */
+  agua(x: number, y: number, z: number, radio: number, n: number, vel: number, tam: number, rumbo = NaN) {
+    if (this.callado) return; const a = this.az, V = this.vol, D = 0.35 + 0.65 * this.dens, dir = !Number.isNaN(rumbo), H = Math.min(46, (vel * vel) / 19 + tam * 0.8), G = Math.min(1, H / 9), op = 0.42 + 0.4 * G;
+    const yE = y > -1 ? 0.06 : y + 0.12; /* la espuma va en el agua o en la calle, nunca en el aire */
+    if (!dir) { const nC = Math.max(1, Math.round((1 + Math.min(5, n / 4)) * D)); for (let i = 0; i < nC; i++) { const t = a.r(0, 6.283), r = radio * (i ? 0.4 + a.n() : a.n() * 0.4), h = H * (i ? a.r(0.22, 0.8) : a.r(0.72, 1.2)), k = a.r(0.8, 1.05), an = a.n() < 0.35 ? a.r(0.85, 1.25) : a.r(0.4, 0.72); V.emitir(AGUA, x + Math.sin(t) * r, y, z + Math.cos(t) * r, Math.sin(t) * a.r(0.5, 2.5), 0, Math.cos(t) * a.r(0.5, 2.5), (0.75 + vel * 0.05) * a.r(0.65, 1.2), h * 0.3, h * an, 0, 40, 0.5 * k, 0.55 * k, 0.58 * k, op * a.r(0.75, 1), h, 0.4, 0, i ? a.r(0, 0.34) : 0); } }
+    // corona: chorros que salen hacia afuera y vuelven a caer, cargados de un lado
+    const sesgo = a.r(0, 6.283), nJ = Math.ceil(n * (dir ? 1 : 0.7) * D); for (let i = 0; i < nJ; i++) { const t = dir ? rumbo + a.s() * 0.7 : sesgo + a.s() * a.r(0.7, 3.14), h = a.n(), v = vel * a.r(0.3, 0.9), l = vel * (dir ? 0.45 * a.n() : a.r(0.12, 0.62)), k = a.r(0.8, 1), T = tam * a.r(0.5, 1.4); V.emitir(AGUA, x + Math.sin(t) * radio * h, y + tam * 0.25, z + Math.cos(t) * radio * h, Math.sin(t) * l, v, Math.cos(t) * l, a.r(0.6, 0.95) + vel * 0.045, T * 0.7, T * a.r(1.4, 2.4), a.r(6, 18), 46, 0.46 * k, 0.51 * k, 0.54 * k, op * 0.62, 0, 0.35, -9.5, dir ? 0 : a.r(0, 0.14)); }
+    // bruma: sube con el golpe, se abre y baja despacio como una cortina
+    const nB = Math.ceil(n * 0.3 * D * (dir ? 0.6 : 1)); for (let i = 0; i < nB; i++) { const t = dir ? rumbo + a.s() : a.r(0, 6.283), T = tam * 0.8 + H * a.r(0.1, 0.24); V.emitir(HUMO, x + Math.sin(t) * radio, y + H * a.r(0.1, 0.55), z + Math.cos(t) * radio, Math.sin(t) * vel * 0.16, vel * a.r(0.05, 0.22), Math.cos(t) * vel * 0.16, a.r(2, 3.8), T * 1.3, T * a.r(2.6, 3.8), a.r(20, 30), 58, 0.5, 0.54, 0.56, 0.08 + 0.05 * G, 0, 0.7, -1.5, a.r(0, 0.4)); }
+    if (n > 3) { for (let i = 0; i < 2; i++) V.emitir(ESPUMA, x + a.s() * radio, yE + i * 0.03, z + a.s() * radio, 0, 0, 0, a.r(3, 6), radio * 1.4 + tam * 0.8, (radio * 2.8 + tam * 2.4) * a.r(0.6, 1.15), 0, 1, 0.85, 0.9, 0.92, y > -1 ? 0.16 : 0.45, 0, 1, 0, a.r(0, 0.2)); if (!dir) for (let i = 0, k = a.n() < 0.4 ? 2 : 1; i < k; i++) V.emitir(ESPUMA, x + a.s() * radio * 0.5, yE + 0.06, z + a.s() * radio * 0.5, 0, 0, 0, (1.5 + G) * a.r(0.75, 1.3) + i * 0.5, radio + tam, (radio * 2 + tam * 2 + H * 0.8 * (i + 1)) * a.r(0.7, 1.3), 0, 1, 0.85, 0.9, 0.92, y > -1 ? 0.3 : 0.7, 1, 1, 0, i * a.r(0.2, 0.5)); }
+    n = Math.ceil(n * 3.5 * D); while (n--) { const t = dir ? rumbo + a.s() * 0.9 : a.r(0, 6.283), r = a.n(); this.chis.emitir(x + Math.sin(t) * radio * r, y + 0.3, z + Math.cos(t) * radio * r, Math.sin(t) * vel * 0.5, vel * a.r(0.5, 1.3), Math.cos(t) * vel * 0.5, a.r(0.7, 1.6), 0.3, 0.33, 0.35, 0.035); }
+  }
+  /** onda expansiva a ras del agua: anillo blanco que corre `radio` metros y levanta rocío */
+  ondaAgua(x: number, y: number, z: number, radio: number, vida = 1.5) { if (this.callado) return; const a = this.az, V = this.vol; V.emitir(ESPUMA, x, y + 0.25, z, 0, 0, 0, vida, radio * 0.25, radio * 2.1, 0, 1, 0.9, 0.95, 0.97, 1, 1, 1, 0); const n = Math.ceil(22 * (0.35 + 0.65 * this.dens)); for (let i = 0; i < n; i++) { const t = ((i + a.n()) / n) * 6.283, s = Math.sin(t), c = Math.cos(t), v = (radio / vida) * a.r(1.5, 2); V.emitir(HUMO, x + s * radio * 0.15, y + 1.2, z + c * radio * 0.15, s * v, a.r(0.5, 2.5), c * v, vida * a.r(0.9, 1.5), 4, a.r(10, 16), a.r(8, 16), 54, 0.55, 0.59, 0.61, 0.26, 0, 1.2, 0.2); } }
+  /** espuma acostada sobre el agua: estela de un barco */
+  espuma(x: number, y: number, z: number, radio: number, tam: number, vel: number, dt: number, rumbo: number, vida = 5) { if (this.callado) return; const a = this.az; let n = this.toca(x, y, z, 6, dt); while (n--) this.vol.emitir(ESPUMA, x + a.s() * radio, y + a.r(0.08, 0.2), z + a.s() * radio, Math.sin(rumbo) * vel, 0, Math.cos(rumbo) * vel, vida * a.r(0.6, 1), tam * 0.9, tam * a.r(2, 3), 0, 1, 0.85, 0.9, 0.92, 0.75, 0, 0.9, 0); }
+
+  private leerLuz(dt: number) {
+    const esc = this.ctx.escena; this.buscar -= dt; if (this.buscar <= 0) { this.buscar = 2; this.sol = null; this.hemi = null; esc.traverse((o) => { if ((o as THREE.DirectionalLight).isDirectionalLight && (!this.sol || (o as THREE.Light).intensity > this.sol.intensity)) this.sol = o as THREE.DirectionalLight; if ((o as THREE.HemisphereLight).isHemisphereLight) this.hemi = o as THREE.HemisphereLight; }); }
+    const u = this.vol.uni, S = u.uSol.value as THREE.Vector3; if (this.sol) { this.v.setFromMatrixPosition(this.sol.matrixWorld); (u.uSolDir.value as THREE.Vector3).copy(this.v).sub(this.sol.target.position).normalize(); const k = this.sol.intensity * 0.42; this.c.copy(this.sol.color); S.set(this.c.r * k, this.c.g * k, this.c.b * k); }
+    const C = u.uCielo.value as THREE.Vector3, P = u.uPiso.value as THREE.Vector3; if (this.hemi) { const k = this.hemi.intensity * 0.32; C.set(this.hemi.color.r, this.hemi.color.g, this.hemi.color.b).multiplyScalar(k); P.set(this.hemi.groundColor.r, this.hemi.groundColor.g, this.hemi.groundColor.b).multiplyScalar(k); C.addScaledVector(S, 0.10); P.addScaledVector(S, 0.05); } else { C.set(0.16, 0.2, 0.27).addScaledVector(S, 0.12); P.set(0.05, 0.05, 0.05).addScaledVector(S, 0.06); }
+    const f = esc.fog as THREE.FogExp2 | THREE.Fog | null; u.uNieblaD.value = 0; u.uNieblaF.value = 0; if (f) { (u.uNieblaC.value as THREE.Vector3).set(f.color.r, f.color.g, f.color.b); if ((f as THREE.FogExp2).isFogExp2) u.uNieblaD.value = (f as THREE.FogExp2).density; else { u.uNieblaN.value = (f as THREE.Fog).near; u.uNieblaF.value = (f as THREE.Fog).far; } }
+  }
+  actualizar(dt: number, cam: THREE.PerspectiveCamera) {
+    this.reloj += dt; const cx = this.cam.x, cz = this.cam.z; this.cam.setFromMatrixPosition(cam.matrixWorld); if (dt > 0) { const vx = (this.cam.x - cx) / dt, vz = (this.cam.z - cz) / dt; if (vx * vx + vz * vz < 14400) { const k = Math.min(1, dt * 12); this.vcam.x += (vx - this.vcam.x) * k; this.vcam.z += (vz - this.vcam.z) * k; } else this.vcam.set(0, 0, 0); } this.leerLuz(dt); this.esc.actualizar(dt); this.marcas.actualizar();
+    for (const q of this.luces) { if (q.edad >= q.vida) { q.l.intensity = 0; continue; } q.edad += dt; const k = Math.max(0, 1 - q.edad / q.vida); const cd = (q.l.position.x - this.cam.x) ** 2 + (q.l.position.z - this.cam.z) ** 2; q.l.intensity = q.pico * Math.min(1, Math.max(0.08, cd / 1000)) * k * k * (0.85 + 0.15 * Math.sin(q.edad * 70)); }
+    if (dt > 0) this.humear(dt);
+    // focos que quedan: llamas chicas en la calle y una luz libre sobre el más cercano
+    let cer: (typeof this.braseros)[0] | null = null, dm = 130 * 130; for (let i = this.braseros.length - 1; i >= 0; i--) { const b = this.braseros[i]; b.edad += dt; if (b.edad > b.vida) { this.braseros.splice(i, 1); continue; } const k = Math.min(1, (b.vida - b.edad) / 4); if (dt > 0) this.fuego(b.x, b.y + 0.05, b.z, b.r, b.a * (0.4 + 0.6 * k), dt, 0.2 * k); const q = (b.x - this.cam.x) ** 2 + (b.z - this.cam.z) ** 2; if (q < dm) { dm = q; cer = b; } }
+    if (cer) { const q = this.luces.find((l) => l.edad >= l.vida); if (q) { q.l.position.set(cer.x, cer.y + 2.2, cer.z); q.l.distance = 38; q.l.intensity = 420 * Math.min(1, Math.max(0.1, dm / 700)) * Math.min(1, (cer.vida - cer.edad) / 4) * (0.8 + 0.2 * Math.sin(cer.edad * 19) * Math.sin(cer.edad * 7.3)); } }
+    const F = this.vol.uni.uFoco.value as THREE.Vector4[]; this.focos.forEach((f, i) => { f.edad += dt; const k = Math.max(0, 1 - f.edad / f.vida); F[i].set(f.x, f.y, f.z, f.i * k * k); });
+    for (const o of this.capas.ondas) o.edad += dt;
+    this.vol.actualizar(dt, cam); this.chis.actualizar(dt, cam, this.ctx.render.domElement.height); this.capas.hayVolumen = this.vol.malla.visible; this.capas.hayChispas = this.chis.malla.visible;
+  }
+  vaciar() { this.braseros.length = 0; this.chimeneas.length = 0; this.vol.vaciar(); this.chis.vaciar(); this.esc.vaciar(); this.marcas.vaciar(); for (const o of this.capas.ondas) o.edad = 9; for (const q of this.luces) { q.edad = q.vida; q.l.intensity = 0; } for (const f of this.focos) f.edad = f.vida; }
+  liberar() { this.vol.malla.removeFromParent(); this.chis.malla.removeFromParent(); this.esc.grupo.removeFromParent(); this.marcas.grupo.removeFromParent(); this.esc.liberar(); for (const l of this.luces) { l.l.removeFromParent(); l.l.dispose(); } this.vol.geo.dispose(); this.vol.mat.dispose(); (this.vol.uni.tLuz.value as THREE.Texture).dispose(); (this.vol.uni.tDat.value as THREE.Texture).dispose(); (this.vol.uni.tRuido.value as THREE.Texture).dispose(); (this.vol.uni.tAgua.value as THREE.Texture).dispose(); this.chis.geo.dispose(); this.chis.mat.dispose(); this.marcas.texturas.forEach((t) => t.dispose()); this.capas.ondas.length = 0; }
+}
+export { CASCOTE, CHAPA, LADRILLO, LISTON, VIDRIO, FUEGO, HUMO, BRILLO };

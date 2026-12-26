@@ -1,0 +1,9 @@
+# lo que no hace falta para compilar el juego
+assets
+datos
+docs
+herramientas
+servidor
+dist
+.ejecucion
+Prompt inicial

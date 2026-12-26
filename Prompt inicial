@@ -1,0 +1,31 @@
+Quiero que crees un juego al nivel SPLIT SECOND (un juego que salio en xbox 360 y playstation 3, que trata de carreras de autos, que van juntando puntos y son detonadores de explosiones o trampas durante las carreras) tomando como ejemplo los modos de juegos que tiene, son 12 temporadas y dentro de cada una existen 8 eventos en el cual participan 8 corredores y que pueden ser:
+* Carrera a 2 o 3 vueltas
+* Ir del punto A al punto B en una carrera que no es circuito sino un tramo largo
+* Eliminacion, parecido a los dos anteriores pero cada 20 segundos se elimina al auto que va en ultima posicion y asi hasta que solo quede uno
+
+Todo esto sucede en diferentes circuitos tematicos, que pueden ser de aeropuerto y alrededores, puerto, fabricas, ciudad, etc. Siempre con escenarios que pueden tener detonadores que pueden explotar autos, derrumbarse cosas, cerrarse lugares, etc o sino super explosiones (que se habilitan juntando 3 oportunidades para hacer detonaciones comunies) y hacer explosiones tan grandes que modifican el entorno (se habilitan 1 sola vez por carrear) como que se ce caiga una torre de control al medio de la pista, que se derrumbe una fabrica, que un portaaviones se estrelle con la pista, etc y todo el escenario cambia y tenes que tomar nuevos caminos.
+
+En base a esa idea vas a tener que rehacer un juego que suceda en argentina, en lugares caracteristicos, como por ejemplo puerto madero (se puede caer el puente, o alguna torre, o incluso un barco puede romper todo), aeropuerto de aeroparque, que puedas ir por dentro y fuera del lugar, el mercado central (con todos los vendedores y puestos que podes recorrer, aca se puede caer un cargamento enorme o algo asi), Parque de la ciudad (aca podes ir por todos lados y se puede caer la torre, o cuando pasas por la parte de los juegos pueden detonar juegos de ahi), villa 31 (corriendo a alta velocidad por lugares descampados y otros con casas muy altas y poco espacio, se puede caer una casa, autopista que pasa cerca, etc), Caballito con el parque centenario como foco principal (que se puede entrar y salir del parque en la ruta, ahi puede explotar el lago), 9 de julio (podes ir por la avenida, cerca del obelisco, calle corrientes, etc, puede caerte el obelisto, el mc donal, o cualquier cosa)
+
+Debe ser absolutamente perfecto, visualmente impresionante, con cada detalle al más puro estilo AAA: desde las texturas hasta la física y todo lo que se te ocurra vas a tener que usar si o si los asset que tenes dentro de la carpeta ./assets/ y vas a encontrar:
+* KayKit_City_Builder_Bits_1.0_FREE: te puede ayudar con lo basico para armar el escenario, pero vas a tener que copiar todo real de buenos aires, busca las mejores alternativas para algo que ya este mapeado, estilo google street pero una version gratuita que se que existen.
+* Realistic Car Pack - Nov 2018: De aca vas a usar los diferentes assets para los autos, que vas a darle propiedades diferentes a cada uno dependiendo su forma, para que elegir un auto u otro sea diferente, teniendo ranking de autos de buenos, muy buenos, excelentes y super, cada ranking de auto va a tener mejores caracteristicas que los otros, y obvio que los autos mas feos o simples son los de baja calidad y los que sean muy vistosos y de mejor calidad son los de alta calidad, el usuario los va a ir desbloqueando a medida que avanza. Pero al principio mostra a todos asi puedo probar su uso en la fase de test
+* Universal Animation Library[Standard]: en algun momento vas a tener que mostrar a los conductores de los autos, por ahi cuando ganas, y hasta por ahi el jugador puede elegir al piloto, en caso de que tengas que mostrar cuando termina la carrera un podio con los personajes o al momento de elegirlo, aca tenes todas las animaciones que podes ponerles dependiendo el caso.
+* Universal Base Characters[Standard]: Personaje bases que podes utilizar para la seleccion de personaje como piloto.
+
+Todo el juego tiene que estar si o si en español y Tiene que tener la posibilidad de poder jugar solo en el modo temporada, o el modo carrera online en donde podes darle el codigo de invitacion a otra persona que esta esperando en la sala y meterse a una partida online, o sino buscar partidas que estan a la espera de empezar, busquemos la mejor forma de implementarlo.
+
+Distribuye subagentes y asigna a cada uno el trabajo individualmente para que el juego sea absolutamente perfecto.
+
+Recorre cada elemento en bucle y asigna a un subagente diferente una revisión visual para asegurar que tenga un aspecto AAA. Este subagente debe ser muy exigente, y si no tiene un aspecto AAA, debe continuar.
+
+No pares hasta que cada subagente esté completamente impresionado con la calidad al compararlo con el juego SPLIT SECOND (teniendo en cuenta que este juego cambia algunas cosas, como los lugares en donde se corre, pero tene siempre en cuenta el estilo de jeugo, sensacion de velocidad y lo que impacta ver las explosiones y efectos). Debe compararlos a ciegas, uno al lado del otro, y decir cuál se ve mejor. Haz esto en ThreeJS. Recorre en bucle hasta que sea absolutamente perfecto. Despliegue de subagentes y ultracódigo.
+
+El juego vas a tener que despelgarlo en un html y tener la opcion de PWA ya que lo voy a usar en la computadora como en celulares (tene en cuenta la optimizacion para ambos sistemas, incluso el generar el icono que se va a ver cuando se instale en android)
+
+Para llevar a cabo todo organiza bien el roadmap, escribilo y seguilo teniendo fases y dentro de cada una las tareas que vas a ir haciendo.
+Vas a crear el archivo iniciar.bat (o el equivalente para ejecutarse en linux) dentro del proyecto que al ejecutarlo primero va a cerrar los puertos abiertos que haya dejado esta aplicacion en una ejecucion previa, despues va a levantar el backend, despues el frontend y por ultimo va a levantar la pagina en el navegador asi lo pruebo.
+
+Cada vez que hagas un cambio notorio vas a parar y me vas a pedir que lo pruebe, asi voy evaluando su funcionamiento.
+
+Si quedo alguna duda sobre todo lo que te indique pregunta lo necesario.

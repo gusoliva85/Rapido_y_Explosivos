@@ -1,0 +1,106 @@
+.hud{position:absolute;inset:0;overflow:hidden;pointer-events:none;contain:strict;font:800 italic clamp(12.5px,1.85vh,30px)/1 var(--xc);color:var(--hueso);font-variant-numeric:tabular-nums lining-nums;-webkit-user-select:none;user-select:none}
+.hud[hidden],.hud [hidden]{display:none!important}
+.hud .tr{-webkit-text-stroke:.24em var(--tinta);paint-order:stroke fill} /* contorno: se lee sobre cielo blanco y sobre asfalto */
+/* pegado al paragolpes */
+.h-auto{position:absolute;left:0;top:0;width:0;height:0;font-size:.82em;will-change:transform} /* el ancla es el piso detrás del auto: todo cuelga hacia abajo */
+.h-arco{position:absolute;left:-9.5em;top:-.35em;width:19em;height:6.4em;overflow:visible}
+.h-arco path{fill:none;stroke-linecap:butt}.h-arco .f{stroke:var(--tinta);stroke-width:27;opacity:.9}.h-arco .v{stroke:#46545e;stroke-width:17}.h-arco .e{stroke:var(--hueso);stroke-width:17;stroke-dasharray:100 200}
+.h-arco .llena .e{stroke:var(--celeste)}.h-auto.tres .e{stroke:var(--oro)!important}.h-arco .halo{stroke:var(--hueso);stroke-width:32;opacity:0}.h-arco .golpe .halo{animation:h-halo .55s ease-out}
+.h-auto.tres .h-arco{animation:h-late .42s ease-in-out infinite alternate}@keyframes h-late{to{transform:scale(1.035);opacity:.86}}@keyframes h-halo{0%{opacity:1}100%{opacity:0}}
+.h-puesto{position:absolute;right:7.7em;top:.35em;white-space:nowrap;text-align:right}.h-puesto b{display:inline-block;font-size:3.9em;font-weight:1000;line-height:.8}.h-puesto i{font-size:1.45em;margin-left:.14em}
+.h-vel{position:absolute;left:7.7em;top:.35em;white-space:nowrap}.h-vel b{font-size:2.9em;font-weight:1000;line-height:.86}.h-vel i{font-size:1.15em;margin-left:.2em}
+.h-vuelta{position:absolute;left:-6em;width:12em;top:.75em;text-align:center;font-size:1.25em;white-space:nowrap}.h-vuelta b{font-size:1.35em;font-weight:1000}
+.h-puesto .flecha{position:absolute;right:104%;top:.25em;width:1.7em;height:1.7em;opacity:0}.h-puesto .flecha path{stroke:var(--tinta);stroke-width:5;paint-order:stroke}
+/* lo que estás haciendo, al lado del auto: ícono y color propios, puntos en vivo. Las posiciones las pone acciones.ts */
+.h-arco .n{stroke:var(--hueso);stroke-width:17;visibility:hidden}.h-arco .brillo{opacity:0;will-change:opacity}.h-arco .brillo path{stroke:#1ea7ff;stroke-linecap:round;stroke-width:62;opacity:.12}.h-arco .brillo path+path{stroke-width:50;opacity:.2}.h-arco .brillo path+path+path{stroke-width:39;opacity:.42}.h-arco .brillo path+path+path+path{stroke:#9fe6ff;stroke-width:31;opacity:1}.h-vuelo{position:absolute;left:-11em;top:-15em;width:34em;height:24em}
+.h-auto{z-index:1}.h-acc>div{position:absolute;left:0;top:0;white-space:nowrap}.h-acc p{margin:0;height:3.4em;display:flex;align-items:center;transform-origin:3em 50%;will-change:transform,opacity;rotate:-3deg}
+.h-acc svg{width:1.9em;height:1.9em;padding:.32em;background:var(--k);border:.2em solid #fff;border-radius:50%;flex:none}.h-acc svg path{fill:none;stroke:var(--tinta);stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round}.h-acc svg.lleno path{fill:var(--tinta);stroke:none}
+/* historieta: celeste con contorno blanco de esquinas redondeadas. Va en SVG porque el borde del texto común sale con puntas */
+.h-acc svg.letra{width:1px;height:3.2em;padding:0;margin-left:.75em;border:0;border-radius:0;background:none;box-shadow:none;overflow:visible}
+.h-acc text{font:400 2.7em "Bangers",var(--xc);fill:#1fa9f2;stroke:#fff;stroke-width:.2em;stroke-linejoin:round;stroke-linecap:round;paint-order:stroke fill;letter-spacing:.06em}.h-acc .pts{font-size:1.22em}.h-acc .tope .pts{font-size:.85em;fill:#f29a00}
+/* mapa: abajo a la derecha, donde no hay nada; en el celular, arriba, al lado de la pausa */
+.h-mapa{position:absolute;right:calc(var(--sr) + 1.4em);bottom:calc(var(--sb) + 1.4em)}.hud.tactil-si .h-mapa{bottom:auto;top:calc(var(--st) + 8px);right:calc(var(--sr) + 122px)}:has(>.tactil.zurdo:not([hidden]))>.hud.tactil-si .h-mapa{right:calc(var(--sr) + 172px)}.hud.termino .h-mapa{display:none}
+/* detonable en pantalla */
+.h-obj{position:absolute;left:0;top:0;width:0;height:0;will-change:transform}.h-rombo{position:absolute;left:-2.5em;top:-2.5em;width:5em;height:5em;overflow:visible}
+.h-rombo .onda{fill:none;stroke:var(--hueso);stroke-width:5;transform-origin:50px 50px;animation:h-onda .8s ease-out infinite}@keyframes h-onda{from{transform:scale(.9);opacity:1}to{transform:scale(1.65);opacity:0}}
+.h-rombo .cuerpo{transform-origin:50px 50px;animation:h-rombo .4s ease-in-out infinite alternate}@keyframes h-rombo{to{transform:scale(1.1)}}
+.h-rombo .r1{fill:var(--tinta)}.h-rombo .r2{fill:var(--hueso)}.h-rombo .r3{fill:var(--rojo)}.h-rombo .ic{fill:var(--hueso)}
+.h-tag{position:absolute;left:3.1em;top:-1.45em;white-space:nowrap;display:flex;align-items:stretch;filter:none}.h-tag .tecla{min-width:1.35em;padding:.18em .3em;background:var(--hueso);color:var(--tinta);font-size:1.75em;font-weight:1000;font-style:normal;text-align:center;display:grid;place-items:center}
+.h-tag .n{background:var(--tinta);padding:.34em .7em .3em .6em;display:flex;flex-direction:column;justify-content:center;gap:.15em}.h-tag .n b{font-size:1.35em;font-weight:900}.h-tag .n{flex-direction:row;align-items:center;gap:.7em}.h-tag .n b{font-size:1.5em}.h-tag .n i{font-size:2em;font-weight:1000;color:var(--celeste);min-width:2.9em;text-align:right}
+.h-obj .queda{position:absolute;left:0;right:0;top:100%;height:.75em;padding:.12em;box-sizing:border-box;background:var(--tinta);overflow:hidden;text-decoration:none}.h-obj .queda[hidden]{display:none}.h-obj .queda em{display:block;height:100%;background:var(--oro);transform-origin:0 50%}.h-obj.tarde .queda em{background:var(--rojo)}.h-obj.tarde .h-tag{opacity:.72}.h-obj.justo .queda{height:1.05em}.h-obj.justo .queda em{background:#fff}.h-obj.justo .tecla{background:var(--oro)}.h-obj.izq .queda em{transform-origin:100% 50%}
+.h-obj.izq .h-tag{left:auto;right:3.1em;flex-direction:row-reverse}
+.h-obj.sup{font-size:1.32em}.h-obj.sup .r2{fill:var(--rojo)}.h-obj.sup .r3{fill:var(--oro)}.h-obj.sup .ic{fill:var(--tinta)}.h-obj.sup .onda{stroke:var(--oro)}.h-obj.sup .n{background:var(--rojo)}.h-obj.sup .n i{color:var(--hueso)}.h-obj .tallo{position:absolute;left:-.13em;top:2.4em;width:.26em;background:var(--hueso);box-shadow:0 0 0 .1em var(--tinta)}.h-obj.sup .tallo{background:var(--oro)}.h-obj.sup .tecla{background:var(--oro)}
+/* avisos grandes */
+.h-aviso{position:absolute;left:0;right:0;top:19.5%;display:flex;justify-content:center;opacity:0;will-change:transform,opacity}
+.h-aviso>div{display:flex;align-items:center;gap:.35em;font-size:3.7em;font-weight:1000;padding:.13em .5em .09em;transform:skewX(-10deg);background:var(--tinta);white-space:nowrap;max-width:92vw}.h-aviso span,.h-aviso em{transform:skewX(10deg)}.h-aviso em{font-size:.55em;padding:.16em .4em .1em;background:var(--hueso);color:var(--tinta);transform:none}
+.h-aviso.rojo>div{background:var(--rojo)}.h-aviso.oro>div{background:var(--oro);color:var(--tinta);font-size:4.7em}.h-aviso.oro em{background:var(--rojo);color:var(--hueso)}.h-aviso.claro>div{background:var(--hueso);color:var(--tinta)}.h-aviso.claro em{background:var(--tinta);color:var(--hueso)}
+/* placa de último momento */
+.h-placa{position:absolute;left:-2%;right:-2%;top:2.4%;z-index:3;height:3.5em;display:flex;align-items:stretch;background:var(--rojo);transform:translateX(-105%);will-change:transform;box-shadow:0 .25em 0 var(--tinta)}
+.h-placa .um{background:var(--hueso);color:var(--rojo);font-size:1.5em;font-weight:1000;font-style:normal;display:grid;place-content:center;padding:0 .8em 0 max(1.6em,calc(3vw + var(--sl)));white-space:nowrap}
+.h-placa .tx{display:flex;align-items:baseline;align-self:center;padding-left:1.1em;gap:.8em;white-space:nowrap;font-style:normal}.h-placa .tx b{font-size:2.1em;font-weight:1000}.h-placa .tx i{font-size:1.5em;font-weight:700;font-style:normal}
+.hud.con-placa :is(.h-tabla,.h-tiempo,.h-tramo){visibility:hidden}.hud.con-placa:has(.h-elim:not([hidden])) .h-placa{top:calc(var(--st) + 7.6em)}.hud.con-placa .h-ultimo{visibility:hidden}
+/* tabla */
+.h-tabla{position:absolute;left:calc(var(--sl) + 1.5em);top:calc(var(--st) + 1.5em);width:11.5em;height:13em;font-size:1.12em}
+.h-tabla div{position:absolute;left:0;top:0;width:100%;height:1.5em;display:flex;align-items:center;transition:transform .4s var(--salida);background:rgba(12,18,24,.62)}.h-tabla b{flex:none;width:1.7em;text-align:center;font-weight:1000;font-size:1.05em}.h-tabla span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700;padding-right:.4em}
+.h-tabla .yo{background:var(--rojo);z-index:1}.h-tabla .yo span{font-weight:1000}.h-tabla .fuera{background:rgba(12,18,24,.4);color:#b9b8ae}.h-tabla .fuera span{text-decoration:line-through}
+.h-tiempo{position:absolute;right:calc(var(--sr) + 1.2em);top:calc(var(--st) + .8em);font-size:1.75em;font-weight:900}
+/* eliminación */
+.h-elim{position:absolute;left:50%;top:calc(var(--st) + 1em);width:9em;margin-left:-4.5em;text-align:center}.h-elim .caja{background:var(--tinta);transform:skewX(-10deg);padding:.4em 0 .5em}.h-elim .caja>*{transform:skewX(10deg);display:block}
+.h-elim i{font-size:1.15em;font-weight:700}.h-elim b{font-size:4em;font-weight:1000;line-height:.86}.h-elim .barra{height:.55em;background:#46545e;overflow:hidden;transform:skewX(-10deg)}.h-elim .barra u{display:block;height:100%;background:var(--hueso);transform-origin:0 50%}
+.h-elim.apuro .caja{background:var(--rojo)}.h-elim.apuro b{animation:h-tic 1s ease-out infinite}@keyframes h-tic{0%{scale:1.18}40%{scale:1}}
+.h-peligro{position:absolute;inset:0;background:radial-gradient(ellipse 72% 72% at 50% 46%,transparent 62%,rgba(216,35,26,.78) 118%);animation:h-pel .5s ease-in-out infinite alternate}@keyframes h-pel{from{opacity:.4}to{opacity:1}}
+.h-ultimo{position:absolute;left:50%;top:calc(var(--st) + 8.4em);transform:translateX(-50%);font-size:1.8em;font-weight:1000;white-space:nowrap}.h-elim:not(.x)~.h-ultimo{top:calc(var(--st) + 5em)}
+/* tramo */
+.h-tramo{position:absolute;left:50%;top:calc(var(--st) + 2.2em);width:26em;margin-left:-13em;height:.8em;background:var(--tinta);transform:skewX(-14deg);padding:.2em}.h-tramo u{display:block;height:100%;background:var(--celeste);transform-origin:0 50%}
+.h-tramo span{position:absolute;font-size:1.3em;top:1em;transform:skewX(14deg)}.h-tramo .a{left:0}.h-tramo .b{right:0}
+/* contramano, cuenta, final */
+.h-contra{position:absolute;left:50%;top:32%;transform:translateX(-50%);display:flex;align-items:center;gap:.8em;animation:h-pel .3s ease-in-out infinite alternate}.h-contra svg{width:6em}.h-contra b{display:block;font-size:3.6em;font-weight:1000}.h-contra i{font-size:1.7em}
+.h-cuenta{position:absolute;left:0;right:0;top:21%;text-align:center;font-weight:1000;opacity:0;will-change:transform,opacity}.h-cuenta b{display:inline-block;font-size:13em;line-height:.8;-webkit-text-stroke:.09em var(--tinta);paint-order:stroke fill;padding:0 .2em}.h-cuenta.va b{font-size:8em;color:var(--tinta);background:var(--hueso);-webkit-text-stroke:0;padding:.12em .3em .06em;transform:skewX(-8deg)}
+.h-fin{position:absolute;left:-3%;right:-3%;top:31%;background:var(--rojo);transform:skewY(-3deg);display:flex;align-items:center;justify-content:center;gap:.4em;padding:1.1em 0 .9em;box-shadow:0 .5em 0 var(--tinta)}.h-fin.gano{background:var(--hueso);color:var(--tinta);box-shadow:0 .5em 0 var(--rojo)}.h-fin b{font-size:8.4em;font-weight:1000;line-height:.84}
+@media (pointer:coarse){.h-tabla{font-size:1em}.h-tiempo{top:calc(var(--st) + 2.4em);right:auto;left:calc(var(--sl) + 9.2em);top:calc(var(--st) + 1em);font-size:1.5em}}
+@media (prefers-reduced-motion:reduce){.h-auto.tres .h-arco,.h-rombo .cuerpo{animation:none}}
+.hud.tactil-si .h-rombo,.hud.tactil-si .h-tag{pointer-events:auto;touch-action:none}.hud.termino .h-obj,.hud.termino .h-elim,.hud.termino .h-ultimo,.hud.termino .h-peligro,.hud.termino .h-contra,.hud.termino :is(.h-ayuda,.h-aviso){display:none}
+:has(>.tactil.zurdo:not([hidden]))>.hud .h-tabla{left:auto;right:calc(var(--sr) + 1.5em);top:calc(var(--st) + 5em);font-size:.92em}:has(>.tactil.zurdo:not([hidden]))>.hud .h-tiempo{left:calc(var(--sl) + 1.2em)}
+/* súper lista */
+.h-lista{position:absolute;left:-8em;width:16em;top:4.3em;display:flex;justify-content:center;align-items:center;gap:.4em;font-size:1.15em;font-weight:1000;color:var(--oro);white-space:nowrap}.h-lista .tecla{background:var(--oro);color:var(--tinta);font-style:normal;padding:.1em .42em .06em}.hud.tactil-si .h-lista .tecla{display:none}
+/* ayuda de la primera carrera */
+.h-ayuda{position:absolute;left:calc(var(--sl) + 1.5em);bottom:calc(var(--sb) + 1.6em);background:rgba(12,18,24,.86);padding:1em 1.4em .9em 1.1em;box-shadow:-.35em 0 0 var(--rojo);font-size:1.15em}.h-ayuda p{margin:0;display:grid;grid-template-columns:8.6em auto;align-items:center;gap:.8em;height:1.95em;font-weight:700}.h-ayuda p:nth-of-type(n+5){color:var(--oro)}
+.h-ayuda p>span{display:flex;gap:.25em;justify-content:flex-end}.h-ayuda kbd{font:900 1.05em/1 var(--xc);background:var(--hueso);color:var(--tinta);padding:.24em .45em .18em;font-style:normal}
+.hud.tactil-si .h-ayuda{left:50%;bottom:auto;top:calc(var(--st) + .4em);transform:translateX(-50%);font-size:1.2em;padding:.6em 1em}.hud.tactil-si .h-ayuda p{display:block;height:auto;line-height:1.5;white-space:nowrap}.hud.tactil-si .h-ayuda p:nth-of-type(n){color:var(--hueso)}
+/* celular: bandas fijas. Avisos arriba, etiqueta de la trampa en el medio, puntos al costado del auto */
+.hud.tactil-si .h-aviso{top:12%;font-size:.86em}.hud.tactil-si .h-placa{top:0;height:4.1em}.hud.tactil-si .h-obj{font-size:.9em}.hud.tactil-si .h-obj.sup{font-size:1.02em}
+.hud.tactil-si .h-elim{left:auto;right:calc(var(--sr) + 262px);margin:0;top:calc(var(--st) + .6em);font-size:.9em}.hud.tactil-si .h-ultimo{left:auto;right:calc(var(--sr) + 262px);transform:none;top:calc(var(--st) + 5.1em)!important;font-size:1.45em}.hud.tactil-si.con-placa :is(.h-elim,.h-mapa){visibility:hidden}.hud.tactil-si.con-placa .h-placa{top:0!important}
+.hud.tactil-si .h-vel i{display:none}
+.hud.tactil-si .h-cuenta{top:24%}.hud.tactil-si .h-cuenta:not(.va) b{font-size:9.5em}.hud.tactil-si .h-cuenta.va b{font-size:6em}
+/* peligro adelante: rombo amarillo de señal vial y dibujo de la mano libre */
+.h-riesgo{position:absolute;left:50%;top:calc(var(--st) + 1.4em);transform:translateX(-50%);display:flex;align-items:center;gap:.9em;z-index:2;background:var(--tinta);padding:.5em 1.1em .5em .9em}.h-riesgo svg{width:4em;height:4em;margin:-.7em 0;overflow:visible;flex:none}.h-riesgo .tx{white-space:nowrap}
+.h-riesgo b{display:block;font-size:2.15em;font-weight:1000}.h-riesgo span{font-size:1.35em;font-weight:700}.h-riesgo em{font-size:1.25em;font-weight:1000;color:var(--oro)}.h-riesgo.ya{background:var(--rojo)}.h-riesgo.ya em{color:var(--hueso)}
+/* dibujo de la calzada: verde la mano libre, cruz en la tapada. Sin flechas: nunca puede contradecir a la curva */
+.h-riesgo .mano .l{fill:#17a34a}.h-riesgo .mano .x{display:none;fill:none;stroke:#fff;stroke-width:9;stroke-linecap:square}
+.h-riesgo[data-l=derecha] .mano .l.i,.h-riesgo[data-l=izquierda] .mano .l.d,.h-riesgo[data-l=ambos] .mano .l{fill:#0c1218}.h-riesgo[data-l=derecha] .mano .x.i,.h-riesgo[data-l=izquierda] .mano .x.d,.h-riesgo[data-l=ambos] .mano .x.c{display:block}.h-riesgo[data-l=ambos] .mano .l{stroke:#17a34a;stroke-width:7}.h-riesgo[data-l=no] .mano{display:none}
+/* el cartel va del lado por donde hay que pasar y deja libre el centro */
+.h-riesgo:not(.ya){background:var(--oro);color:var(--tinta)}.h-riesgo:not(.ya) em{color:var(--tinta)}
+.hud.con-riesgo .h-aviso{font-size:.72em}
+.hud:not(.tactil-si) .h-riesgo{font-size:.82em}.hud:not(.tactil-si) .h-riesgo[data-l=derecha]{left:71%}.hud:not(.tactil-si) .h-riesgo[data-l=izquierda]{left:31%}
+.hud.con-riesgo .h-aviso{top:23.5%}.hud.con-riesgo .h-tramo,.hud.con-riesgo .h-ultimo{visibility:hidden}.hud.con-riesgo:has(.h-elim:not([hidden])) .h-riesgo{top:calc(var(--st) + 8.4em)}.hud.con-riesgo:has(.h-elim:not([hidden])) .h-aviso{top:27%}.hud.con-placa .h-riesgo{top:calc(var(--st) + 5.8em)!important}.hud.termino .h-riesgo{display:none}
+/* arriba al medio, texto suelto y por turno: el puesto de control o el lugar al que entrás. Baja si hay peligro adelante, tramo o eliminación */
+.h-arriba{position:absolute;left:0;right:0;top:calc(var(--st) + 1.3em);display:grid;justify-items:center;text-align:center;-webkit-text-stroke:.2em rgba(12,18,24,.85);paint-order:stroke fill;white-space:nowrap}.h-arriba>div{grid-area:1/1;opacity:0;will-change:transform,opacity}.h-arriba :is(b,i,em,span){paint-order:stroke fill}
+.h-lugar b{display:block;font-size:2.7em;font-weight:1000}.h-lugar i{font-size:1.45em;font-weight:700}
+.h-check i{display:block;font-size:1.5em;font-weight:900;letter-spacing:.06em;color:var(--hueso)}.h-check span{display:flex;align-items:baseline;justify-content:center;gap:.35em;margin-top:.12em;font-size:1.75em;font-weight:900}.h-check em{font-size:1.75em;font-weight:1000;color:#ff6a50}.h-check.gana em{color:#58e28c}
+.hud.con-riesgo .h-arriba{top:calc(var(--st) + 6em)}.hud:has(.h-tramo:not([hidden])) .h-arriba{top:calc(var(--st) + 5.2em)}.hud:has(.h-elim:not([hidden])) .h-arriba{top:calc(var(--st) + 8.6em)}.hud.con-placa .h-arriba,.hud.termino .h-arriba{visibility:hidden}.hud.con-arriba .h-aviso{top:24.5%}
+.hud.tactil-si .h-arriba{font-size:.8em;top:calc(var(--st) + .6em)}.hud.tactil-si.con-arriba .h-aviso{top:17.5%}.hud.tactil-si:has(.h-tramo:not([hidden])) .h-arriba{top:calc(var(--st) + 5em)}.hud.tactil-si.con-riesgo .h-arriba,.hud.tactil-si:has(.h-ayuda:not([hidden])) .h-arriba{top:calc(var(--st) + 10.4em)}
+.hud.tactil-si .h-riesgo{top:calc(var(--st) + .5em);font-size:.86em}.hud.tactil-si:has(.h-elim:not([hidden])) .h-riesgo{top:calc(var(--st) + .5em);left:37%}.hud.tactil-si:has(.h-elim:not([hidden])) .h-ayuda{left:38%}.hud.tactil-si.con-riesgo .h-aviso{top:17.5%}.hud.tactil-si.con-placa .h-riesgo{top:calc(var(--st) + 5.4em)!important}
+.h-tag{box-shadow:0 0 0 .16em var(--tinta)}.hud.tactil-si.con-riesgo .h-tiempo{visibility:hidden}
+/* la etiqueta de la trampa va en dos renglones en el celular (no llega a la tabla) y el aviso grande baja cuando está la placa */
+.h-aviso{text-transform:uppercase}.hud.tactil-si .h-tag .n{flex-direction:column;align-items:flex-start;gap:.12em}.hud.tactil-si .h-tag .n b{font-size:1.25em}.hud.tactil-si .h-tag .n i{font-size:1.55em;text-align:left}.hud.tactil-si .h-obj.izq .h-tag .n{align-items:flex-end}
+.hud.con-placa:has(.h-elim:not([hidden])) .h-aviso{top:25%}.hud.tactil-si.con-placa .h-aviso{top:16%!important}
+/* podio: placa de tele con el nombre */
+.podio-cartel{position:absolute;inset:0;pointer-events:none;z-index:15;color:var(--hueso);font:900 italic clamp(20px,4.6vh,64px)/1 var(--xc);opacity:0;transition:opacity .25s}.podio-cartel.si{opacity:1}
+.podio-cartel div{position:absolute;left:max(4.2vw,var(--sl));bottom:max(4.5vh,var(--sb));display:flex;align-items:stretch;transform:skewX(-10deg);text-transform:uppercase}.podio-cartel b{background:var(--hueso);color:var(--rojo);font-weight:1000;padding:.22em .45em .14em}.podio-cartel span{background:var(--rojo);padding:.22em .7em .14em .55em}
+.podio-cartel.si div{animation:podio-entra .5s var(--salida)}@keyframes podio-entra{from{translate:-110% 0}}.podio-cartel i{position:absolute;right:max(4.2vw,var(--sr));bottom:max(4.5vh,var(--sb));background:rgba(12,18,24,.78);padding:.35em .8em;font:600 max(13px,2vh)/1.4 var(--c);text-shadow:0 1px 4px #000c}
+@media (prefers-reduced-motion:reduce){.podio-cartel.si div{animation:none}}
+
+/* en línea: nombre de cada persona sobre su auto y qué se está esperando */
+.h-nombres{position:absolute;inset:0;pointer-events:none;z-index:-1}.h-nombres b{position:absolute;left:0;top:0;font-size:1.5em;font-weight:900;white-space:nowrap;padding:.12em .5em .16em;background:var(--celeste);color:var(--tinta);clip-path:polygon(.3em 0,100% 0,calc(100% - .3em) 100%,0 100%);will-change:transform,opacity;opacity:0}
+.h-espera{position:absolute;left:50%;bottom:calc(var(--sb,0px) + 1.1em);transform:translateX(-50%);border:0;background:var(--tinta);color:var(--hueso);font:800 1.5em var(--xc);padding:.45em 1.1em .5em;white-space:nowrap;pointer-events:auto;cursor:pointer}.h-espera[hidden]{display:none}.hud:not(.termino) .h-espera{bottom:auto;top:calc(var(--st,0px) + 21%)}
+.hud.termino:has(.h-espera:not([hidden])) .h-auto{visibility:hidden}

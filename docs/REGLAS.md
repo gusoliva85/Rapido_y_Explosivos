@@ -1,0 +1,112 @@
+# Reglas del director (Gustavo). Los jueces evalúan contra esto.
+Aprobado por él: el estilo visual, la sensación de velocidad, el mapeo de la ciudad. No romperlo.
+
+1. **Manejo con peso.** Los autos no pueden sentirse chicos, nerviosos ni demasiado fáciles. Escala, inercia y respuesta acordes a la pista.
+2. **Pistas grandes.** Largas, anchas y con muchas curvas distintas. Nunca un óvalo. Rectas cortadas por curvas, desniveles, atajos y cambios de ambiente.
+3. **Paso obligatorio por lugares emblemáticos** de cada zona, reconocibles y sacados de datos reales. Puerto Madero: Puente de la Mujer (se cruza), carritos de la Costanera Sur, Reserva Ecológica (se entra y se sale por la mitad), Torre YPF a la vista, Buquebús, Palacio Libertad (ex CCK).
+4. **El humo no tapa la acción.** Durante y después de cada explosión se ve la pista, los autos, los obstáculos y por dónde pasar.
+5. **Trampas esquivables.** Si la trampa no cae justo encima, el que viene atrás la ve con tiempo y tiene lugar para maniobrar. Si le aciertan de lleno, no se esquiva. Se activan de más lejos y con aviso.
+6. **Sin público en la pista.** Gente, fotógrafos y cámaras de TV solo en la largada. En el resto, casi nadie.
+7. **Autos con contornos y formas bien definidos**, sin aspecto derretido ni borroso.
+8. Todo en español rioplatense. Lugares y objetos argentinos; marcas ficticias.
+
+## Agregado en la segunda prueba (ronda 3)
+9. **Arcade con peso, no simulador.** Yendo rápido y doblando, la cola desliza un poco; con freno de mano, derrape más grande que se controla con habilidad en las teclas. Nunca se va solo.
+10. **La pared no mata por ir rápido.** Se explota por una trampa, por chocar mientras uno quedó patinando por una trampa, o por un choque brutal de frente.
+11. **La barra de explosiones se carga rápido** manejando bien: derrape, rebufo, salto, esquive, sobrepaso, destrozo.
+12. **Explosiones justificadas.** Cada trampa mueve algo real de la calle (puente, colectivo, árbol, grúa…) y deja una parte en la pista, con lugar para pasar.
+13. **Pintura de auto, no espejo.** Brillo sí, cromado no.
+14. **Vidrieras sin destellos.**
+15. **Torre YPF fiel y bien visible**, con su cartel real arriba (pedido expreso: excepción a las marcas ficticias).
+
+## Agregado en la tercera prueba (ronda 4)
+16. **El derrape quedó perfecto: no cambiarle el carácter.**
+17. **Auto de carrera, no camioneta.** Arranca fuerte, dobla rápido, recupera enseguida. Tocar algo no te deja casi parado.
+18. **Lugares fieles al real.** Torre YPF: un solo cartel arriba, celeste, sin exagerar, y jardín de invierno con dos árboles entre los pisos 26 y 32. Puente de la Mujer: mástil recto y piso de madera. Palacio Libertad y Luna Park más parecidos.
+19. **Entrada de la Reserva como la real, con dos rejas** cerradas la primera vez: rápido, salen volando sin sacarte velocidad; despacio, caen al costado y frenás un poquito.
+
+## Agregado en la cuarta prueba (ajustes tras la ronda 4)
+24. **La trampa se ofrece unos 3 s antes** de que el rival llegue, y pasan 3 s como mucho entre apretar y el golpe. Sí o sí.
+25. **Apretar bien importa, pero no es matemático.** En el momento justo casi siempre explota; temprano, la ve venir y a veces se corre; al final, zafa por poco. Al que zafa, la onda lo sacude y lo hace derrapar sin querer. Vale para los rivales y para el jugador.
+26. **La pared no te retiene.** Doblando para el otro lado se sale enseguida. De frente y fuerte, el auto queda casi parado y se siente el golpe, sin explotar. Si ya venía derrapando, tocarla casi no cuenta. (Reemplaza lo del "choque brutal de frente" de la regla 10; los restos de una trampa sí pueden destruir.)
+27. **Música con adrenalina y suspenso.** Explosiones que suenen a explosión de verdad.
+
+## Pedido nuevo: SÚPER explosiones (ronda 5, se hace al terminar la 4)
+Lo que ya le gusta y no se toca: el video de la caída ("está perfecto, muy parecido al juego original").
+20. **La cámara del video se acerca un poco más**, con más explosión y algo más de humo.
+21. **El impacto se vive desde la carrera.** La última parte, cuando el edificio pega contra el piso, se ve con el jugador ya manejando: tiembla todo, mucho, con un poco de desenfoque. Se tiene que sentir que pasó algo importante.
+22. **La súper cambia la pista de verdad, no abre un atajo.** Cambia alrededor de 1/5 de la vuelta. La ruta principal queda bloqueada. Dos formas:
+    a. el derrumbe abre una ruta alternativa que sólo existe después de la súper;
+    b. lo que cae pasa a SER la pista: se entra por dentro del edificio caído, sorteando escombros y estructura, y se sale a una parte nueva; o el barco cae en el medio, rompe, y se pasa por adentro o por arriba.
+23. **La parte nueva trae trampas propias** (las del ferry, las del edificio), distintas de las de antes.
+
+## Agregado en la quinta prueba (ronda 6)
+24. **El choque suena a choque de verdad**: grabaciones reales, y según la velocidad del golpe (roce, golpe, palo fuerte). El sonido anterior "le saca toda la emoción".
+25. **Torre: no se maneja por adentro de otro edificio.** El edificio cae, rompe la pista, y la pista rota te hace saltar y caer en **el Bajo** (Paseo del Bajo, la autopista de camiones de Puerto Madero), un tramo corto. Alrededor de 1/5 de la vuelta.
+26. **El Puente de la Mujer se ve siempre**, antes y después de cualquier súper. Es el ícono de esta pista.
+27. **Carguero más grande y tramo más largo.** El barco que choca es el mismo que queda ahí, con el mismo aspecto. Antes de la súper se pasa por el costado; después, por el medio del barco.
+28. **La súper la ven TODOS los jugadores, en el mismo momento**, la active quien la active. Vale para todas las pistas.
+29. **La súper siempre cambia la pista**, por lo general alrededor de 1/5 de la vuelta. Vale para todas las pistas.
+30. **La súper tiene un radio de impacto grande** y destruye a todos los que estén pasando por ahí.
+31. **Trampas que barren**: algunas (colectivo y parecidas) cruzan explotando de un lado al otro de la calle. Si estás ahí no zafás; si venís lejos y la ves, se puede esquivar. Las que caen (árbol, techo) siguen cubriendo una parte.
+32. **Trampas que se vuelven a usar**: la que quedó prendida fuego se puede volver a activar al pasar de nuevo y explota otra vez en el lugar, sin volver a saltar (colectivo quemado, tanque de combustible).
+
+## Agregado en la sexta prueba (ronda 7)
+33. **Choques y explosiones: impacto real, nada cómico.** Los anteriores "parecen cómicos" y las explosiones suenan "a lata de sardina". Peso, grave, golpe seco. Es lo que más mal humor le da.
+34. **Cuando una súper cambia la ruta, cambia TODO lo que la marca.** Los bordes, paneles de curva, flechas, conos y carteles del camino viejo desaparecen (no alcanza con sacarles el choque) y aparecen los del nuevo. Siempre se ve una sola dirección posible, sin confusión. En la bajada al Bajo no puede uno trabarse, dudar ni caerse. Vale para todas las pistas.
+35. **Los rivales van contra el jugador humano**: 70 % del foco en el humano y 30 % en los demás. Si al humano no lo pueden atacar, van por los otros.
+36. **Las súper explosiones pasan siempre adelante del jugador humano**, a la vista, para que se entienda qué pasó.
+37. **Rivales más difíciles**: le resultaron bastante fáciles.
+38. **El carguero chocado se tiene que ver como un ACCIDENTE, no como parte del recorrido.** Está "impecable" y no puede ser: fuego, escombros, chapa rota y doblada, carga caída, sobre todo en los bordes y en la primera parte. Se tiene que leer que chocó, rompió la ciudad y quedó encallado así. Más adentro puede estar más sano. Vale para todas las súper: lo que cae queda como un desastre.
+
+## Agregado al armar la 9 de Julio (25 de diciembre de 2026)
+39. **Las reglas son de TODO el juego, no de cada mapa.** Trampas, forma de activarlas, súper, manejo, rivales y sonido se comportan igual en todas las pistas. El mapa solo define el recorrido, los lugares y qué explota dónde. La calidad de un mapa nuevo no puede bajar respecto del anterior.
+40. **Recorrido de la 9 de Julio**: 9 de Julio con el Obelisco → vuelta al Teatro Colón → Santa Fe → vuelta a la Torre de los Ingleses con el frente de Retiro → Plaza San Martín por adentro → toda la calle Florida (es peatonal, no importa) → Corrientes → Diagonal Norte → Plaza de Mayo → Avenida de Mayo → Congreso.
+41. **Plaza de Mayo: una sola vuelta, amplia.** Nada de entrar y salir ni de curvas tan cerradas que compliquen la jugabilidad.
+42. **Casa Rosada: obligatorio pasar por ahí y replicarla muy bien.** También Obelisco, Teatro Colón, Torre de los Ingleses, Plaza San Martín con sus monumentos, Florida, Avenida de Mayo y Congreso.
+43. **Súper de la 9 de Julio: Obelisco, Torre de los Ingleses (la del reloj) y Casa Rosada.** Con las mismas reglas que las de Puerto Madero (20 a 23, 28 a 30, 34, 36 y 38).
+
+## Agregado en la primera prueba de la 9 de Julio
+44. **La pista pasa POR los lugares, no al lado.** Cada punto famoso tiene que sobresalir y sentirse: se entra, se atraviesa o se rodea de cerca, y se entiende al toque dónde se está corriendo. Le pasó de largo Plaza San Martín y casi el Congreso. Vale para todas las pistas.
+45. **Retiro tiene que ser Retiro.** Se sintió genérico: se tiene que notar que es una estación de tren, y que es esa.
+46. **La pista no puede ser fácil ni simple.** La 9 de Julio le resultó muy fácil: más curvas distintas, desniveles y sectores que exijan (regla 2), sin curvas cerradas que traben (regla 41).
+
+## Agregado en la segunda prueba de la 9 de Julio
+47. **Se entra de verdad a los edificios famosos cuando una súper los abre.** No alcanza con pasar por el medio y que sea "un poquito nada más": se sube por una rampa, se recorre un tramo adentro y se entiende qué lugar es. Teatro Colón: por arriba del escenario, viendo las butacas y los palcos. Casa Rosada: por uno de los pisos, atravesando el despacho con el escritorio grande y la bandera argentina.
+48. **El tren de Retiro es más largo**: se anda por los rieles, por las plataformas y por la boletería, y se distingue cada cosa.
+49. **Mapa en pantalla**: durante la carrera se ve por dónde vas. Vale para todas las pistas.
+50. **Apoyarse en la pared para doblar frena; rozarla en una buena maniobra, apenas.** Vale para todas las pistas.
+    - Si venís maniobrando (frenaste, soltaste el gas o venís derrapando) y tocás un poco la pared, perdés poco: 13 %, hasta un 15 a 18 %. Es la ventaja para el que intenta manejar bien.
+    - Si hacés la curva apoyándote en la pared en vez de manejar, o te quedás rozándola, perdés cerca de un 30 %. "No puedes doblar apoyándote."
+    - No se castiga el solo hecho de tocar la pared. Y no frenar nunca no puede rendir más que manejar bien. (La pared sigue sin agarrar ni clavar: regla 24 y siguientes.)
+51. **El derrape se ve**: muy poquito humo o chispas chiquitas al piso mientras derrapás.
+52. **Se entiende de dónde sale el poder**: mientras hacés algo (derrape, rebufo, salto, esquive) se lee claro qué es, cerca del auto, con los puntos subiendo en tiempo real. Al terminar, eso se transforma en una bolita de luz con estela que viaja hasta la barra de poderes, y recién cuando llega la barra se estira lo que ganaste.
+53. **Vida en la pista** (ideas aprobadas): un tren que arranca al lado tuyo en Retiro, una manifestación con bombos y humo en el Congreso detrás de las vallas (nunca al lado de la pista: regla 6), el Obelisco cambia de color en la última vuelta y un atajo por la vereda de Florida rompiendo mesas y puestos.
+54. **Galerías Pacífico se recorre como un shopping**: entrada lo más parecida posible a la real; no se pasa derecho, se baja por una rampa (donde van las escaleras) al subsuelo con patio de comidas y locales de ropa, se gira ahí adentro y se vuelve a subir. Más grande que la real si hace falta, para que se note dónde estás y no pase tan rápido.
+
+## Agregado en la tercera prueba de la 9 de Julio
+55. **Nadie se escapa.** Si un rival le saca mucha ventaja al jugador y ya nadie lo puede atacar, se autocorrige: baja el ritmo de a poco hasta volver a estar a tiro. Una partida terminó con el primero a 15 segundos: no puede pasar. El nivel de dificultad, por lo demás, está bien como está.
+56. **La carrera carga rápido.** Todo lugar nuevo se mide por lo que suma a la carga, no solo por lo que cuesta dibujar.
+57. **Los lugares famosos se copian de la realidad, también por dentro** (Florida, Galerías Pacífico, Retiro, Teatro Colón, Casa Rosada). Se investiga con fotos y se compara al lado. Un interior armado con carteles y planos de color no vale.
+58. **Un local es un local**: vidriera con vidrio, profundidad, luz adentro, maniquíes, percheros, estantes, mostrador. Un cartel con letras no es un negocio de shopping.
+59. **Que se distinga, sin matarse**: texturas con más detalle para que un tren parezca un tren, pero nunca a costa de la optimización.
+60. **Hamburguesería de Corrientes y 9 de Julio**: en la esquina donde se dobla al Obelisco, el local emblemático con los colores amarillo y rojo y una **W** de arcos en vez de la M. Con nombre inventado: ninguna marca real.
+
+## Agregado en la cuarta prueba de la 9 de Julio
+61. **Un solo mapa en pantalla**: el que sigue al auto de cerca (el que estaba abajo), un poquito más abierto. El del circuito entero no va.
+62. **Más formas de sumar**: además de derrape, rebufo, salto y esquive, suman subir un puesto y zafar por lo justo de que te maten.
+63. **La barra no se llena sola**: cada cosa da un poquito menos. Hay que tener ganas de buscar los puntos; no se puede andar casi siempre con todo al máximo.
+64. **El cartel de lo que estás haciendo se lee de una**: más grande, letra tipo historieta, celeste con contorno blanco parejo, sin sombra negra. Al terminar sale un trazo de luz de NEÓN, grande, hacia la barra, y la barra se enciende cuando lo recibe. Nada de pelotas ni circulitos volando: Gustavo los vio y dijo «pésimo». Siempre optimizado.
+65. **Checkpoints**: seis por carrera, en todos los mapas y modos con meta. No se ven en la pista: aparece arriba «CHECKPOINT 2 DE 6» y la diferencia en segundos. Primero: cuánto le llevás al segundo, con nombre. Si no: a cuánto estás del que va justo adelante.
+66. **Sin carteles inventados**: ningún cartel en la calle con el nombre del lugar si en la realidad no está (Florida, Retiro, Congreso…). Los que existen de verdad quedan (Galerías Pacífico, Reserva Ecológica). El nombre del lugar se dice con un texto flotante de la interfaz, arriba, unos segundos y sin molestar.
+67. **Los lugares lindos se aprovechan**: Retiro por adentro tiene que durar, no ser un instante; se puede correr por el medio de las vías.
+68. **Plaza San Martín tiene que ser la Plaza San Martín**: la barranca, la escalinata, los balcones, los senderos de baldosa. Se la bordea y en una parte se la cruza de punta a punta, usando la subida o la escalera.
+69. **Las entradas son como las reales**: del tamaño verdadero (o apenas más) y con sus puertas, que vuelan al pasarlas, como las rejas de la Reserva. En Galerías Pacífico son de vidrio.
+70. **Todo a escala**: un escritorio es un escritorio, no un camión. Los muebles y objetos se comparan contra el tamaño del auto.
+71. **Nada de paredes invisibles**: todo lo que frena se ve (escombros, baranda, muro).
+
+## Agregado al preparar la publicación (26/12)
+72. **Salas con tope**: no todo el mundo puede crear salas sin límite. Hay un máximo a la vez y por conexión, y las que nadie usa se cierran solas.
+73. **Se ven las salas prendidas** en la pantalla Online: abiertas, con código y las que están corriendo. El código de una sala privada nunca se muestra a los demás.
+74. **Quien arma la sala puede ponerle su propio código**; la otra persona entra con ese código o arma la suya.
+75. **Primero Vercel, como prueba de concepto**, para compu y celular; Steam después. Publicar no puede romper el juego local (`iniciar.sh`).

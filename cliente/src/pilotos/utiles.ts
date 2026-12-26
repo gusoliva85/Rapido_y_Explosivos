@@ -1,0 +1,57 @@
+// Casco integral, copa y volante: geometría propia, dibujo por sombreador.
+import * as THREE from 'three';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { COLORES, type Aspecto } from './aspectos';
+
+let gCasco: THREE.BufferGeometry | null = null, gCopa: THREE.BufferGeometry | null = null;
+const S = Math.sin, C = Math.cos, paso = (a: number, b: number, v: number) => { const t = Math.max(0, Math.min(1, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
+/** cáscara: ovoide con mentonera, corte abajo; origen en el centro de la cabeza, mira a +z */
+function geoCasco() {
+  if (gCasco) return gCasco; const NU = 72, NV = 44, p: number[] = [], ix: number[] = [];
+  for (let v = 0; v <= NV; v++) for (let u = 0; u <= NU; u++) { const t = (u / NU) * Math.PI * 2, f = 0.02 + (v / NV) * 2.34, d = [S(f) * S(t), C(f), S(f) * C(t)]; let x = d[0] * 0.13, y = d[1] * 0.142, z = d[2] * (d[2] > 0 ? 0.152 : 0.158);
+    const men = paso(-0.02, -0.075, y) * paso(-0.1, 0.09, z); z += men * 0.026; x *= 1 - men * 0.1 * paso(0.02, 0.12, z); const nuca = paso(-0.03, -0.11, y) * paso(0.02, -0.12, z); z -= nuca * 0.012;
+    // hueco de la visera, apenas hundido, y tomas de aire
+    const an = Math.abs(t > Math.PI ? t - Math.PI * 2 : t), vi = paso(1.62, 1.5, an) * paso(-0.046, -0.04, y) * paso(0.056, 0.05, y); const k = 1 + vi * 0.018; x *= k; z *= k; if (y < -0.1) y = -0.1 - (-(y + 0.1)) * -0.0 - (Math.abs(y + 0.1)) * 0.55; p.push(x, y, z); }
+  for (let v = 0; v < NV; v++) for (let u = 0; u < NU; u++) { const a = v * (NU + 1) + u, b = a + NU + 1; ix.push(a, b, a + 1, a + 1, b, b + 1); }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setIndex(ix); g.computeVertexNormals(); const N = g.getAttribute('normal'); for (let v = 0; v <= NV; v++) { const a = v * (NU + 1), b = a + NU, x = N.getX(a) + N.getX(b), y = N.getY(a) + N.getY(b), z = N.getZ(a) + N.getZ(b), l = Math.hypot(x, y, z) || 1; N.setXYZ(a, x / l, y / l, z / l); N.setXYZ(b, x / l, y / l, z / l); }
+  const parte = (q: THREE.BufferGeometry, k: number) => { const h = q.index ? q.toNonIndexed() : q; h.deleteAttribute('uv'); h.setAttribute('parte', new THREE.BufferAttribute(new Float32Array(h.getAttribute('position').count).fill(k), 1)); return h; };
+  const base = parte(g, 0), aro = parte(new THREE.TorusGeometry(0.097, 0.012, 10, 40).rotateX(Math.PI / 2).scale(1, 1, 1.18).translate(0, -0.116, 0.008), 1), tapa = parte(new THREE.SphereGeometry(0.098, 24, 10, 0, 7, 0, 1.5).scale(1, 0.9, 1.18).translate(0, -0.12, 0.008), 1);
+  // alerón trasero y tomas de aire
+  const ale = new THREE.BufferGeometry(), ap: number[] = [], ai: number[] = [], n = 20; for (let i = 0; i <= n; i++) { const t = Math.PI + (i / n - 0.5) * 2.0, x = S(t), z = C(t), e = Math.cos((i / n - 0.5) * 2.6), y = 0.052 + 0.012 * e; ap.push(x * 0.122, y - 0.018, z * 0.146, x * (0.128 + 0.022 * e), y + 0.004, z * (0.152 + 0.028 * e), x * 0.119, y + 0.012, z * 0.142); } for (let i = 0; i < n; i++) { const a = i * 3, b = a + 3; ai.push(a, a + 1, b, b, a + 1, b + 1, a + 1, a + 2, b + 1, b + 1, a + 2, b + 2); } ale.setAttribute('position', new THREE.Float32BufferAttribute(ap, 3)); ale.setIndex(ai); ale.computeVertexNormals();
+  const tomas = [-1, 1].map((s) => new THREE.SphereGeometry(1, 14, 8).scale(0.012, 0.004, 0.026).rotateX(0.72).translate(s * 0.042, 0.1165, 0.078)), bis = [-1, 1].map((s) => new THREE.CylinderGeometry(0.016, 0.018, 0.012, 20).rotateZ(Math.PI / 2).translate(s * 0.131, 0.008, 0.008));
+  gCasco = mergeGeometries([base, aro, tapa, parte(ale, 2), ...tomas.map((q) => parte(q, 3)), ...bis.map((q) => parte(q, 3))]); return gCasco;
+}
+export function crearCasco(a: Aspecto, numero: number) {
+  const [, A, B, D] = COLORES[a.colores], u = { uA: { value: new THREE.Color(A) }, uB: { value: new THREE.Color(B) }, uC: { value: new THREE.Color(D) }, uDis: { value: a.buzo } }, m = new THREE.MeshStandardMaterial({ roughness: 0.2, metalness: 0, side: THREE.DoubleSide });
+  m.onBeforeCompile = (s) => { Object.assign(s.uniforms, u); s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float parte; varying float vPa; varying vec3 vRep;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvPa=parte; vRep=position;');
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform vec3 uA,uB,uC; uniform int uDis; varying float vPa; varying vec3 vRep; float bo(float d,float w){ float f=fwidth(d)*.8+1e-5; return smoothstep(w+f,w-f,d); }').replace('#include <color_fragment>', /* glsl */ `
+vec3 P=vRep,c=uA; float ru=.17,me=0.,an=atan(P.x,P.z),aa=abs(an);
+if(uDis==0){ float d=abs(P.x); c=mix(c,uB,bo(d,.034)); c=mix(c,uC,bo(abs(d-.04),.0025)); c=mix(c,uB,bo(P.y+.075,0.)); c=mix(c,uC,bo(abs(P.y+.072),.0025)); }
+else if(uDis==1){ float d=P.x*.8+(P.y-.03)*.8+P.z*.25; c=mix(c,uB,bo(abs(d),.038)); c=mix(c,uC,bo(abs(abs(d)-.044),.0028)); }
+else if(uDis==2){ float d=P.y-.03+aa*.045,f=fract(d/.036); c=mix(c,uB,step(0.,d)*bo(abs(f-.5),.26)); c=mix(c,uC,bo(P.y+.06-aa*.03,0.)); }
+else if(uDis==3){ float d=abs(P.x-.035); c=mix(c,uB,bo(d,.022)); c=mix(c,uC,bo(abs(d-.03),.003)); }
+else if(uDis==4){ c=mix(uA,uB,step(0.,P.x)); c=mix(c,uC,bo(abs(P.x),.005)); }
+else { float d=.03+.05*sin(an*3.)-P.y-.02; c=mix(c,uB,bo(d,0.)); c=mix(c,uC,bo(abs(d),.004)); }
+c*=1.; float vy=max(-(P.y+.043),P.y-.053),vi=max(vy,(aa-1.56)*.13); if(vPa<.5){ c=mix(c,vec3(.02),bo(vi-.006,0.)); float v=bo(vi,0.); vec3 tinte=mix(vec3(.05,.035,.02),vec3(.02,.03,.05),smoothstep(-.04,.05,P.y)); c=mix(c,tinte,v); ru=mix(ru,.04,v); me=mix(me,.85,v); c=mix(c,mix(uA,vec3(.02),.75),v*bo(.034-P.y,0.)); ru=mix(ru,.3,v*bo(.034-P.y,0.)); me=mix(me,0.,v*bo(.034-P.y,0.));
+ float re=max(abs(P.y+.082)-.009,abs(P.x)-.03)*step(0.,P.z)+step(P.z,0.); c=mix(c,vec3(.015),bo(re,0.)*step(.3,fract(P.x*160.))); if(P.y<-.112){ c=vec3(.02); ru=.8; } if(!gl_FrontFacing){ c=vec3(.03); ru=.9; me=0.; } }
+else if(vPa<1.5){ c=vec3(.022); ru=.95; } else if(vPa<2.5){ c=mix(uC,vec3(.03),.55); } else { c=vec3(.03); ru=.35; }
+diffuseColor.rgb=c;`).replace('#include <roughnessmap_fragment>', 'float roughnessFactor=ru;').replace('#include <metalnessmap_fragment>', 'float metalnessFactor=me;'); }; m.customProgramCacheKey = () => 'piloto_casco';
+  const g = new THREE.Group(), q = new THREE.Mesh(geoCasco(), m); q.castShadow = q.receiveShadow = true; g.add(q); void numero; g.userData.liberar = () => m.dispose(); return g;
+}
+const METAL: Record<number, [number, number]> = { 1: [0xf2b93b, 1], 2: [0xd3d9df, 0.84], 3: [0xc0713a, 0.74] };
+/** copa de dos asas; el origen queda a la altura de las asas, donde van las manos */
+export function crearCopa() {
+  if (!gCopa) { const perf = ([[0, -0.2], [0.075, -0.2], [0.075, -0.19], [0.05, -0.178], [0.02, -0.16], [0.014, -0.135], [0.026, -0.12], [0.014, -0.105], [0.018, -0.088], [0.05, -0.068], [0.078, -0.03], [0.092, 0.02], [0.1, 0.085], [0.108, 0.1], [0.108, 0.106], [0.1, 0.105], [0.09, 0.08], [0.082, 0.02], [0.06, -0.035], [0, -0.055]] as [number, number][]).map(([x, y]) => new THREE.Vector2(x, y)), l = new THREE.LatheGeometry(perf, 48);
+    const asa = (s: number) => new THREE.TubeGeometry(new THREE.CatmullRomCurve3([[0.088, 0.075], [0.125, 0.086], [0.15, 0.05], [0.142, 0], [0.105, -0.03], [0.066, -0.05]].map(([x, y]) => new THREE.Vector3(x * s, y, 0))), 26, 0.0085, 10), pie = new THREE.CylinderGeometry(0.085, 0.092, 0.038, 40).translate(0, -0.218, 0), todo = [l, asa(1), asa(-1)].map((g) => g.toNonIndexed()), n = new Float32Array(0); void n; gCopa = mergeGeometries([mergeGeometries(todo), pie.toNonIndexed()], true); }
+  const oro = new THREE.MeshStandardMaterial({ color: METAL[1][0], metalness: 1, roughness: 0.2, side: THREE.DoubleSide }), base = new THREE.MeshStandardMaterial({ color: 0x17100c, roughness: 0.3 }), g = new THREE.Group(), q = new THREE.Mesh(gCopa, [oro, base]); q.castShadow = true; g.add(q);
+  g.userData.metal = (n: number) => { oro.color.set(METAL[n][0]); q.scale.setScalar(METAL[n][1]); q.scale.x = 1; }; g.userData.liberar = () => { oro.dispose(); base.dispose(); }; return g;
+}
+/** butaca de simulador con volante y pedales; el origen es el del piloto sentado (clip «volante»), mira a +z */
+export function crearButaca() {
+  const g = new THREE.Group(), std = (color: number, roughness: number, metalness = 0) => new THREE.MeshStandardMaterial({ color, roughness, metalness }), tela = std(0x17181b, 0.85), rojo = std(0xb3121c, 0.6), metal = std(0x2b2f34, 0.35, 0.8), goma = std(0x0e0f11, 0.7), pon = (q: THREE.BufferGeometry, m: THREE.Material, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0, p: THREE.Object3D = g) => { const o = new THREE.Mesh(q, m); o.position.set(x, y, z); o.rotation.set(rx, ry, rz); o.castShadow = o.receiveShadow = true; p.add(o); return o; };
+  const banda = (pts: [number, number][], w: number, e: number, m: THREE.Material, x = 0) => { const s = new THREE.Shape(), n = pts.length; pts.forEach(([z, y], i) => (i ? s.lineTo(z, y) : s.moveTo(z, y))); for (let i = n - 1; i >= 0; i--) { const a = pts[Math.max(0, i - 1)], b = pts[Math.min(n - 1, i + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]); s.lineTo(pts[i][0] + ((b[1] - a[1]) / l) * e, pts[i][1] - ((b[0] - a[0]) / l) * e); } s.closePath(); return pon(new THREE.ExtrudeGeometry(s, { depth: w, bevelEnabled: true, bevelSize: 0.012, bevelThickness: 0.012, bevelSegments: 2 }).rotateY(-Math.PI / 2).translate(w / 2, 0, 0), m, x); };
+  const P: [number, number][] = [[-0.62, 1.36], [-0.585, 1.12], [-0.55, 0.88], [-0.52, 0.68], [-0.47, 0.51], [-0.36, 0.425], [-0.16, 0.425], [0.0, 0.46]]; banda(P, 0.46, -0.06, tela); banda(P.map(([z, y]) => [z + 0.004, y + 0.004] as [number, number]), 0.1, -0.055, rojo); for (const s of [-1, 1]) { banda(P.slice(1, 8).map(([z, y], i) => [z + (i < 4 ? 0.09 : 0.05), y + (i > 3 ? 0.07 : 0)] as [number, number]), 0.05, -0.12, tela, s * 0.262); }
+  pon(new THREE.BoxGeometry(0.46, 0.05, 0.5), metal, 0, 0.3, -0.24); for (const s of [-1, 1]) { pon(new THREE.BoxGeometry(0.05, 0.05, 1.5), metal, s * 0.27, 0.045, -0.02); pon(new THREE.BoxGeometry(0.04, 0.27, 0.05), metal, s * 0.2, 0.17, -0.42); pon(new THREE.BoxGeometry(0.04, 0.27, 0.05), metal, s * 0.2, 0.17, -0.06);  } pon(new THREE.BoxGeometry(0.07, 0.8, 0.07), metal, 0, 0.45, 0.46, 0.08); pon(new THREE.BoxGeometry(0.16, 0.05, 0.1), metal, 0, 0.86, 0.42); pon(new THREE.BoxGeometry(0.58, 0.05, 0.05), metal, 0, 0.045, 0.7); pon(new THREE.BoxGeometry(0.5, 0.02, 0.3), metal, 0, 0.09, 0.46, -0.6); for (const x of [-0.12, 0.02, 0.15]) pon(new THREE.BoxGeometry(0.07, 0.12, 0.015), rojo, x * 1.25, 0.19, 0.375, -0.6);
+  const eje = new THREE.Group(); eje.position.set(0, 0.95, 0.115); eje.rotation.x = -0.32; g.add(eje); pon(new THREE.CylinderGeometry(0.03, 0.045, 0.3, 14), metal, 0, 0, 0.15, Math.PI / 2, 0, 0, eje); pon(new THREE.BoxGeometry(0.2, 0.14, 0.1), goma, 0, -0.01, 0.24, 0, 0, 0, eje); const v = new THREE.Group(); eje.add(v); pon(new THREE.TorusGeometry(0.165, 0.017, 12, 44), goma, 0, 0, 0, 0, 0, 0, v); pon(new THREE.TorusGeometry(0.165, 0.0185, 12, 6, 0.3), rojo, 0, 0, 0, 0, 0, Math.PI / 2 - 0.15, v); for (const a of [0, Math.PI, -Math.PI / 2]) pon(new THREE.BoxGeometry(0.14, 0.03, 0.012), metal, Math.cos(a) * 0.09, Math.sin(a) * 0.09, 0, 0, 0, a, v); pon(new THREE.CylinderGeometry(0.036, 0.036, 0.03, 20), rojo, 0, 0, -0.004, Math.PI / 2, 0, 0, v);
+  g.userData.volante = v; return g;
+}

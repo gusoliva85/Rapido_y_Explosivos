@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<title>Rápido y Explosiones</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="description" content="Carreras y detonaciones por las calles de Buenos Aires.">
+<meta name="theme-color" content="#0c1218">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Rápido y Explosiones">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="48x48" href="/iconos/icono-48.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/iconos/icono-192.png">
+<link rel="apple-touch-icon" href="/iconos/apple-180.png">
+<link rel="preload" href="/fuentes/sofia-xc-italica.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#0c1218;overscroll-behavior:none;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+#lienzo{position:fixed;inset:0;width:100%;height:100%;display:block}
+#interfaz{position:fixed;inset:0;overflow:hidden}
+#arranque{position:fixed;inset:0;display:grid;place-content:center;justify-items:center;gap:20px;background:#d3201a;color:#fbf1dc;font:800 italic 26px/1 "Sofia XC","Arial Narrow",sans-serif;transition:opacity .35s;z-index:99}
+#arranque img{width:132px;height:132px}#arranque i{display:block;width:220px;height:6px;background:#8c1712;overflow:hidden;transform:skewX(-14deg)}
+#arranque i::after{content:"";display:block;width:40%;height:100%;background:#fbf1dc;animation:arranque 1s linear infinite}@keyframes arranque{from{transform:translateX(-100%)}to{transform:translateX(260%)}}
+#arranque.listo{opacity:0;pointer-events:none}
+body::before,body::after{content:"";position:fixed;left:0;right:0;height:9vh;background:#000;z-index:5;transition:transform .28s;pointer-events:none}body::before{top:0;transform:translateY(-101%)}body::after{bottom:0;transform:translateY(101%)}body.cine:not(.en-pausa)::before,body.cine:not(.en-pausa)::after{transform:none}
+</style>
+</head>
+<body>
+<canvas id="lienzo"></canvas>
+<div id="interfaz"></div>
+<div id="arranque"><img src="/iconos/icono-192.png" alt=""><span>Sintonizando…</span><i></i></div>
+<noscript>Para correr hace falta activar JavaScript.</noscript>
+<script type="module" src="/src/main.ts"></script>
+</body>
+</html>
