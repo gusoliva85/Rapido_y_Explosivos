@@ -110,3 +110,9 @@ Lo que ya le gusta y no se toca: el video de la caída ("está perfecto, muy par
 73. **Se ven las salas prendidas** en la pantalla Online: abiertas, con código y las que están corriendo. El código de una sala privada nunca se muestra a los demás.
 74. **Quien arma la sala puede ponerle su propio código**; la otra persona entra con ese código o arma la suya.
 75. **Primero Vercel, como prueba de concepto**, para compu y celular; Steam después. Publicar no puede romper el juego local (`iniciar.sh`).
+
+## Pedido para la tercera pista (26/12)
+76. **Tercera pista: Villa 31, puerto, Retiro abandonado, Costanera, Aeroparque y Palermo.** Tiene que pasar sí o sí por: la 31, el fondo del puerto, la parte abandonada de los trenes de Retiro, la Costanera, Aeroparque por adentro (sala de embarque, donde están los aviones, torre de control), Jardín Japonés, **Planetario (obligatorio)**, Parque Las Heras, Hipódromo, la Flor metálica y el Rosedal. Más otros lugares conocidos que se encuentren.
+77. **Contraste fuerte**: una parte vistosa y otra bien under (puerto, 31, trenes abandonados).
+78. **Explosiones con lo que hay en cada lugar**: autos, camiones, colectivos, árboles, contenedores, partes de tren, cosas de aeropuerto y de parque.
+79. **SÚPER pedidas**: un avión que aterriza, explota y cae de punta en la pista; los lagos de Palermo con la calle rota y saltos por arriba del agua; el Planetario que queda medio abierto y se cruza por la parte alta de la cúpula subiendo por los escombros.

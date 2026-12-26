@@ -125,8 +125,12 @@ Estados: `[ ]` pendiente · `[~]` en curso · `[x]` hecho y verificado. Al cierr
 - [x] **PARADA: Gustavo probó la cuarta versión** (varias cosas excelentes; pidió las reglas 61 a 71)
 - [x] 9 de Julio, quinta versión: Plaza San Martín real cruzada de punta a punta, atajo de Retiro largo por las vías, puertas de vidrio en Galerías, Casa Rosada a escala; en los dos mapas, un solo minimapa, puntos nuevos (subir un puesto, por un pelo), carteles con estela de neón, seis checkpoints y sin carteles inventados
 - [x] **PARADA: Gustavo probó la quinta versión el 26/12** ("quedó perfecto, me encanta"): 9 de Julio aprobada
-- [ ] Aeroparque: pista, terminal, torre de control, Costanera
-- [ ] Villa 31: pasillos, descampados, autopista Illia
+- [x] Torre de los Ingleses corregida (baranda y esquinas de ladrillo) comparando con fotos
+- [x] Costanera (une Aeroparque, Villa 31, puerto y Palermo): recorrido, atajos, trampas y cuatro SÚPER diseñados sobre el mapa real. Detalle en `docs/pistas/costanera.md`
+- [ ] **PARADA: Gustavo aprueba el recorrido de la Costanera**
+- [ ] Costanera, parte 1: Retiro abandonado, Villa 31 y puerto; súper de la Autopista Illia
+- [ ] Costanera, parte 2: Costanera, Aeroparque e Hipódromo; súper del avión
+- [ ] Costanera, parte 3: lagos, Planetario, Jardín Japonés, Las Heras y Biblioteca; súper de los lagos y del Planetario
 - [ ] Mercado Central: naves, puestos, cargamento
 - [ ] Parque de la Ciudad: Torre Espacial, juegos
 - [ ] Caballito: Parque Centenario y su lago
