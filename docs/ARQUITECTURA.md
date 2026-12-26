@@ -102,6 +102,13 @@ Contrato de las trampas comunes (nivel 1):
 - `carrera/podio.ts`: escena aparte con una foto en cubo de la ciudad. `preparar()` reparte el trabajo en cuadros durante la vuelta de honor; si no llega, van directo los resultados. **Cada circuito nuevo necesita su lugar en `LUGARES`** (x, y, z, dirección) y su cartel; sin eso usa la largada.
 - Probar: `herramientas/prueba-pilotos.mjs`, fotos con `herramientas/mirar-podio.mjs`, personajes sueltos en `/pruebas/pilotos.html?q=nico,Tano&g=copa&cam=cara`.
 
+## Costanera (tercera pista)
+- Recorrido y trampas: `datos/pistas/costanera.mjs` → `herramientas/armar-circuito.mjs costanera`; mapa: `herramientas/mundo_mapa.mjs costanera_lagos` (volver a correrlo si cambia el recorrido).
+- Lámina del barrio: `herramientas/lamina-barrio.mjs` hornea `barrio.webp` (y la de 1024 para gráficos bajos); `costanera/lamina.ts` da las zonas. Alfa 0 recorta y un alfa intermedio marca lo que se prende de noche.
+- Muro bajo de hormigón: borde `murito` en los suelos de la zona. Viaducto: donde la ruta `illia` va alta no lleva vereda ni faldón, el piso es el de la autopista.
+- Súper `autopista_cae`: `efectos/detonadores/autopista.ts` baja las losas de a tramos de 14 m hasta apoyar justo sobre la ruta nueva.
+- Vueltas de siempre por circuito: `vueltasDe` en `interfaz/temporadas.ts` (acá, una).
+
 ## Sumar una zona
 1. Trazar la ruta en `datos/circuitos.ts` (el plano sale de `herramientas/mapa.mjs`; el del juego, de `herramientas/plano-pista.mjs`) y generar el mapa: `node herramientas/mundo_mapa.mjs <circuito>`.
 2. En `mundo/zona.ts`, una `Zona` nueva: temas por tramo de vuelta (`inicios`), horizonte, árboles, publicidad, señales y si hay agua. Lo común (`calzada`, `edificios`, `utileria`, `terreno`) lee `Z`; no se escribe nada de una zona ahí adentro.

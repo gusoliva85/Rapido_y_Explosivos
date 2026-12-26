@@ -21,7 +21,7 @@ export interface Contexto {
 }
 
 // ---------- Circuitos ----------
-export type IdZona = 'puerto_madero' | 'aeroparque' | 'mercado_central' | 'parque_ciudad' | 'villa_31' | 'caballito' | 'nueve_julio';
+export type IdZona = 'puerto_madero' | 'aeroparque' | 'mercado_central' | 'parque_ciudad' | 'villa_31' | 'caballito' | 'nueve_julio' | 'costanera';
 export type Horario = 'amanecer' | 'dia' | 'atardecer' | 'noche';
 /** [x, z, ancho?, altura?]; si se omiten, se heredan ancho del punto anterior y altura 0 */
 export type PuntoRuta = [number, number, number?, number?];
@@ -41,7 +41,7 @@ export interface DefRutaAlterna {
 }
 export type TipoDetonador =
   | 'camion_cisterna' | 'camion_troncos' | 'colectivo_cruza' | 'arbol' | 'puente' | 'pasarela' | 'colectivo' | 'grua_carga' | 'fachada' | 'estacion_servicio' | 'helicoptero'
-  | 'contenedores' | 'abre_atajo' | 'torre_cae' | 'carguero' | 'losa' | 'tanque' | 'velero' | 'cuelga' | 'grua_bordo' | 'silo' | 'marquesina' | 'pantalla' | 'kiosco' | 'vagon' | 'andamio' | 'palmera' | 'campanario' | 'obelisco_cae' | 'torre_inglesa' | 'rosada_cae';
+  | 'contenedores' | 'abre_atajo' | 'torre_cae' | 'carguero' | 'losa' | 'tanque' | 'velero' | 'cuelga' | 'grua_bordo' | 'silo' | 'marquesina' | 'pantalla' | 'kiosco' | 'vagon' | 'andamio' | 'palmera' | 'campanario' | 'obelisco_cae' | 'torre_inglesa' | 'rosada_cae' | 'autopista_cae';
 export interface DefDetonador {
   id: string;
   tipo: TipoDetonador;
@@ -158,7 +158,7 @@ export interface Detonable {
   /** segundo (desde el disparo) en que cambia el recorrido, si corresponde */
   cambiaRutaEn?: number;
   /** SÚPER: segundo del impacto contra el piso. Ahí se rompe lo del mundo, tiembla todo y la sienten todos los autos */
-  golpeEn?: number;
+  golpeEn?: number; /** cae a la salida de una curva cerrada: el margen cuenta con que van acelerando */ trasCurva?: boolean;
   disparar(): void;
   /** deja la escena en el estado final sin animar (al entrar tarde a una sala) */
   saltarAlFinal(): void;

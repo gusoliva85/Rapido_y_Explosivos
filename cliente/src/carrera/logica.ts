@@ -60,7 +60,7 @@ export const TIRO_MIN = 110, TIRO_MAX = 430;
  *  `margen`: metros de sobra hasta el desvío en el momento del golpe, mínimo y máximo. Con varias personas (en línea): si la tira una persona alcanza con que quede adelante de ella; si la tira un piloto de la máquina,
  *  tiene que quedar adelante de una por lo menos y ninguna puede estar pegada al desvío ni adentro del tramo que se corta (`superAdelante`). */
 export function metrosAlDesvio(pista: Pista, d: Detonable, e: EstadoAuto) {
-  const v = Math.min(75, Math.max(22, Math.hypot(e.vx, e.vz)) + 4); return pista.delta(e.sPrincipal, pista.ruta(d.def.abreRuta!).desde) - v * (d.golpeEn ?? d.cambiaRutaEn ?? d.duracion * 0.6);
+  const v0 = Math.max(22, Math.hypot(e.vx, e.vz)), v = Math.min(75, v0 + (d.trasCurva ? Math.max(4, (58 - v0) * 0.3) : 4)); /* cae a la salida de una curva: el que viene lento la va a pasar acelerando */ return pista.delta(e.sPrincipal, pista.ruta(d.def.abreRuta!).desde) - v * (d.golpeEn ?? d.cambiaRutaEn ?? d.duracion * 0.6);
 }
 export function superALaVista(pista: Pista, d: Detonable, e: EstadoAuto, min = 30, max = 130) {
   if (e.destruido > 0 || e.ruta !== 'principal') return false; const q = metrosAlDesvio(pista, d, e); if (q < min || q > max) return false;

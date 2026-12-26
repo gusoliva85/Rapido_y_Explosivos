@@ -127,8 +127,10 @@ Estados: `[ ]` pendiente · `[~]` en curso · `[x]` hecho y verificado. Al cierr
 - [x] **PARADA: Gustavo probó la quinta versión el 26/12** ("quedó perfecto, me encanta"): 9 de Julio aprobada
 - [x] Torre de los Ingleses corregida (baranda y esquinas de ladrillo) comparando con fotos
 - [x] Costanera (une Aeroparque, Villa 31, puerto y Palermo): recorrido, atajos, trampas y cuatro SÚPER diseñados sobre el mapa real. Detalle en `docs/pistas/costanera.md`
-- [ ] **PARADA: Gustavo aprueba el recorrido de la Costanera**
-- [ ] Costanera, parte 1: Retiro abandonado, Villa 31 y puerto; súper de la Autopista Illia
+- [x] Gustavo aprobó el recorrido completo de la Costanera y las cuatro súper
+- [x] Costanera, parte 1: Retiro abandonado, Villa 31 y puerto; súper de la Autopista Illia
+- [ ] **PARADA: Gustavo prueba la parte 1 de la Costanera**
+- [ ] Costanera, al tener las cuatro súper: que los rivales también las tiren (hoy la única está a 2 km de la largada y nadie junta energía a tiempo) y revisar la dificultad media (puesto medio 5,7; se busca hasta 5,5)
 - [ ] Costanera, parte 2: Costanera, Aeroparque e Hipódromo; súper del avión
 - [ ] Costanera, parte 3: lagos, Planetario, Jardín Japonés, Las Heras y Biblioteca; súper de los lagos y del Planetario
 - [ ] Mercado Central: naves, puestos, cargamento

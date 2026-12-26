@@ -1,4 +1,4 @@
-# Costanera · De la 31 a los lagos (PROPUESTA, sin construir)
+# Costanera · De la 31 a los lagos (parte 1 construida)
 
 ![Recorrido](costanera.png)
 
@@ -11,7 +11,7 @@ Reúne lo que el ROADMAP tenía separado como Aeroparque y Villa 31.
 |---|---|---|---|
 | 0 – 650 | Figueroa Alcorta | recta ancha de largada | Facultad de Derecho, Floralis |
 | 650 – 1.650 | **Fondo abandonado de Retiro** | zigzag entre trenes oxidados y **por adentro del galpón** | vagones pintados, yuyos, vías muertas, la autopista encima |
-| 1.650 – 2.550 | **Villa 31** | lo más angosto de la pista (13 m), esquinas cerradas | casas de ladrillo a 3 y 4 pisos, escaleras caracol, tanques, cables, canchita |
+| 1.650 – 2.550 | **Villa 31** | angosto (17 m), con muros bajos pegados, esquinas cerradas | casas de ladrillo a 3 y 4 pisos, escaleras caracol, tanques, cables, canchita |
 | 2.550 – 4.900 | **Puerto** | laberinto de contenedores y recta junto al agua | grúas pórtico, trenes de carga, Central Térmica Nuevo Puerto, dique |
 | 4.900 – 7.400 | **Costanera** | rapidísima, con el río a la derecha | Costa Salguero, carritos, Club de Pescadores, aviones que bajan |
 | 7.400 – 8.200 | **Aeroparque por adentro** | se rompe el vidrio, mostradores, control y sala de embarque | pantallas, cintas de valijas, ventanal a los aviones |
@@ -36,6 +36,8 @@ Agregados que no estaban en el pedido: Facultad de Derecho, Central Térmica, Cl
 | **Lagos de Palermo** | revientan las cañerías de gas, la calle se hunde y el agua entra | rampas rotas y **dos saltos sobre los lagos** con el Rosedal en el medio, y vuelta al Monumento de los Españoles (1.745 m) |
 | **Planetario** | explota la cúpula y queda abierta como un huevo | se trepa por escombros y tierra, se pasa **por adentro de la cúpula** a 9 m de alto, se salta el lago y se sigue por el MALBA y Coronel Díaz (2.509 m) |
 
+Construida: la de la Autopista Illia. Las otras tres llegan con las partes 2 y 3.
+
 Los contenedores que caen quedan como trampas comunes del puerto, repetidas y variadas.
 
 ## Atajos
@@ -43,10 +45,15 @@ Los contenedores que caen quedan como trampas comunes del puerto, repetidas y va
 - **La calle de los contenedores**: 8 m, ahorra 170 m.
 - **La canchita de Las Heras**: ahorra 25 m, sin curvas.
 
-## Trampas comunes (49 en la vuelta y 12 en los caminos nuevos)
-Lista completa y ubicación en `datos/pistas/costanera.mjs`. Todas salen de lo que hay en cada lugar: vagones y locomotora en Retiro; tanques de agua, losas y garrafas en la 31; contenedores, grúas y tren de carga en el puerto; carritos y micros en la Costanera; pantallas, valijas, mangas y turbinas en Aeroparque; gateras y luces en el Hipódromo; botes, árboles, faroles y meteorito en los parques.
+## Trampas comunes
+Lista y ubicación en `datos/pistas/costanera.mjs`; después de tocarla, `node herramientas/armar-circuito.mjs costanera` y el contrato. Hay 46 en la vuelta y 3 sobre la autopista. Los árboles piden calles de 19,5 m o más y nada puede quedar a la salida de una curva: por eso la villa y las curvas del puerto tienen pocas.
 
 ## Orden para construirla
-1. Retiro abandonado, Villa 31 y puerto, con la súper de la autopista. Parada.
+1. Retiro abandonado, Villa 31 y puerto, con la súper de la autopista. **Hecho, a prueba.** De ahí en adelante se puede correr, pero con edificios y parques comunes.
 2. Costanera, Aeroparque e Hipódromo, con la súper del avión. Parada.
 3. Lagos, Planetario, Jardín Japonés, Las Heras y Biblioteca, con las dos súper que faltan. Parada.
+
+## Dónde está cada cosa
+- `cliente/src/mundo/costanera/villa.ts`: 984 casas sobre su planta real. `illia.ts`: las dos calzadas elevadas (la parte que se cae va aparte). `playon.ts`: vías muertas, trenes oxidados y el galpón. `puerto.ts`: contenedores, pórticos, barco y Central Térmica. `vias.ts`: tiende las vías del mapa y estaciona trenes.
+- Los edificios bajos alrededor de la 31 y del puerto se deciden en `herramientas/mundo_mapa.mjs`. Las torres del fondo no se ponen a menos de 420 m de la pista.
+- Los lugares sin construir no salen en el plano ni como cartel: se agregan en `cliente/src/interfaz/lugares.ts` con cada parte.

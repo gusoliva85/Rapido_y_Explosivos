@@ -1,7 +1,7 @@
 // Lectura del recorrido: qué tema tiene cada tramo, de qué está hecho el piso y cómo ondula el terreno de la Reserva.
 import type { Pista, Ruta } from '../nucleo/pista';
 import { dentro, distPol, lim } from './geo';
-import { madero, Z, type Tema } from './zona';
+import { madero, nueve, Z, type Tema } from './zona';
 import { barranca } from './nueve/barranca';
 
 export type { Tema };
@@ -35,7 +35,7 @@ export const frenteYPF = (x: number, z: number) => madero() && ((x > -45 && x < 
 export const frenteLuna = (x: number, z: number) => madero() && x > -690 && x < -560 && z > -900 && z < -690;
 export const vistaCarguero = (x: number, z: number) => madero() && x > -240 && x < -60 && z > 610 && z < 960;
 
-export interface Recorrido { temas: { s: number; t: Tema }[]; tierra: [number, number]; madera: [number, number]; losa: [number, number]; baldosa: [number, number][]; suelos: [number, number, 8 | 9 | 10 | 11 | 12 | 13 | 14, string][] }
+export interface Recorrido { temas: { s: number; t: Tema }[]; tierra: [number, number]; madera: [number, number]; losa: [number, number]; baldosa: [number, number][]; suelos: [number, number, 4 | 8 | 9 | 10 | 11 | 12 | 13 | 14, string][] }
 let actual: Recorrido | null = null, dueña: Pista | null = null;
 export function leer(pista: Pista): Recorrido {
   if (actual && dueña === pista) return actual; const S = (x: number, z: number) => pista.sDe(x, z);
@@ -65,5 +65,5 @@ export class Relieve {
       this.h[j * this.W + i] = (y - 0.16) * (1 - s(4, 40, m)) + duna * s(7, 26, m) * (1 - s(58, 92, m)) * s(4, 26, orilla) - 0.4 * s(70, 92, m);
     }
   }
-  en(x: number, z: number) { if (!madero()) return barranca(x, z); const u = (x - Relieve.X0) / Relieve.P, v = (z - Relieve.Z0) / Relieve.P, i = Math.floor(u), j = Math.floor(v); if (i < 0 || j < 0 || i >= this.W - 1 || j >= this.H - 1) return 0; const a = u - i, b = v - j, k = j * this.W + i, H = this.h; return Math.max(-0.03, (H[k] * (1 - a) + H[k + 1] * a) * (1 - b) + (H[k + this.W] * (1 - a) + H[k + this.W + 1] * a) * b); }
+  en(x: number, z: number) { if (!madero()) return nueve() ? barranca(x, z) : 0; const u = (x - Relieve.X0) / Relieve.P, v = (z - Relieve.Z0) / Relieve.P, i = Math.floor(u), j = Math.floor(v); if (i < 0 || j < 0 || i >= this.W - 1 || j >= this.H - 1) return 0; const a = u - i, b = v - j, k = j * this.W + i, H = this.h; return Math.max(-0.03, (H[k] * (1 - a) + H[k + 1] * a) * (1 - b) + (H[k + this.W] * (1 - a) + H[k + this.W + 1] * a) * b); }
 }

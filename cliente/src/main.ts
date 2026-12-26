@@ -83,7 +83,7 @@ async function correr(cfg: ConfigCarrera, en: Enlace | null = null) {
   const p = new Partida(ctx, cfg, hud, con, audio, (r) => { menus.escena3d(true); menus.resultados(r); audio.musica('menu'); }, en);
   try { await p.cargar((a, t) => menus.progreso(a, t)); if (en) { menus.progreso(1, 'Esperando a los demás'); if (cortado || !(await en.esperarLargada())) throw new Error(cortado || 'se canceló'); } } catch (e) { console.error(e); cargando = false; (window as any).__listo = true; try { p.liberar(); } catch { /* a medio armar */ } menus.escena3d(false); if (en) { en.liberar(); menus.abrirOnline(); menus.avisoOnline(cortado || (en.resultado ? 'La carrera terminó antes de que cargara. Ya podés correr la próxima.' : 'No se pudo armar la carrera.')); audio.musica('menu'); return; } menus.abrir('principal'); menus.falla('No se pudo armar la carrera. Fijate la conexión y probá de nuevo.'); return; }
   p.alPausar = pausar; p.alPodioListo = () => { dejarDePausar(); ajustar(); }; partida = p; cargando = false; p.pilotoAutomatico = q.has('ia'); if (q.has('adelantar')) { p.logica.largar(); p.adelantar(+q.get('adelantar')! + 4); }
-  menus.cerrar(); if (!q.has('adelantar')) p.largar(); else { hud.reiniciar(); hud.mostrar(true); con.activar(true); } ultimo = performance.now(); (window as any).__listo = true; completarSinRed();
+  menus.cerrar(); if (!q.has('adelantar')) p.largar(); else { hud.reiniciar(); hud.mostrar(true); con.activar(true); } if (q.has('correr') && q.has('energia') && !en) p.logica.jugador.energia = Math.min(3, +q.get('energia')! || 3); ultimo = performance.now(); (window as any).__listo = true; completarSinRed();
   if (document.hidden && !en) pausar(); // se fue a otra pestaña mientras cargaba
 }
 /** apaga la carrera y deja todo como al abrir el juego: sin la niebla de la calle y con la nitidez que haya bajado la resolución dinámica */
@@ -115,7 +115,7 @@ for (const ev of ['pointerdown', 'keydown', 'touchend'] as const) addEventListen
 iniciarPWA(); aplicarCalidad(); volumen();
 (window as any).__otra = () => { if (ultimaCfg) void correr(ultimaCfg); };
 (window as any).__juego = { ctx, get partida() { return partida; }, menus, res, THREE };
-if (q.has('correr')) { // acceso directo para pruebas: ?correr&modo=&horario=&auto=&ia&adelantar=segundos&calidad=
+if (q.has('correr')) { // acceso directo para pruebas: ?correr&modo=&horario=&auto=&ia&adelantar=segundos&calidad=&energia=3 (sólo sin red)
   const a = AUTOS.find((x) => x.id === q.get('auto')) ?? AUTOS[0];
   menus.abrir('titulo'); void correr({ circuito: q.get('circuito') || 'puerto_madero_diques', modo: (q.get('modo') as any) || 'carrera', vueltas: +(q.get('vueltas') || 2), horario: (q.get('horario') as any) || 'atardecer', auto: a.id, color: a.colores[0], piloto: 'base', rivales: +(q.get('rivales') || 7), dificultad: 0.5 });
 } else if (q.has('sala')) { // invitación: la pantalla Online con el código puesto

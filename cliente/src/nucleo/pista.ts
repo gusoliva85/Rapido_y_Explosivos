@@ -130,8 +130,11 @@ export class Pista {
   punto(s: number, lateral = 0, id: string | Ruta = this.principal) { const m = this.muestra(s, id); return { x: m.x - m.tz * lateral, y: m.y, z: m.z + m.tx * lateral, rumbo: Math.atan2(m.tx, m.tz), m }; }
   /** Mejor corredor abierto para (x,z). El corredor transitable es la UNIÓN de rutas abiertas. */
   proyectar(x: number, z: number, y = 0, preferida?: string): Proyeccion {
+    // un atajo que sale y vuelve adentro de la calle vieja: el que quedó ahí tiene que poder volver a ella para salir
+    const adentro = (r?: Ruta) => !!r && r !== this.principal && r.abierta && !r.madre && this.enCorte(r.desde) && !this.cortes.some((c) => this.desvio(c) === r);
+    if (this.cortes.length && preferida && preferida !== 'principal' && adentro(this.rutas.find((q) => q.id === preferida))) return this.proyecta(x, z, y, preferida, false);
     // después de una SÚPER la calle vieja no existe más. Sólo cuenta para el que quedó adentro, lejos de la nueva, y tiene que poder salir
-    const p = this.proyecta(x, z, y, preferida, this.cortes.length > 0); if (!this.cortes.length || preferida !== 'principal') return p;
+    const p = this.proyecta(x, z, y, preferida, this.cortes.length > 0); if (!this.cortes.length || preferida !== 'principal') return p; if (adentro(p.ruta)) return this.proyecta(x, z, y, preferida, false);
     // la nueva pasa por abajo (subte): el que quedó en la calle no cae ahí, ni aunque salga despedido
     if (p.ruta !== this.principal && Math.abs(p.m.y - y) > 3.5) return this.proyecta(x, z, y, preferida, false, true);
     if (p.exceso > 3) return this.proyecta(x, z, y, preferida, false);

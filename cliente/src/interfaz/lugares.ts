@@ -30,6 +30,14 @@ export const LUGARES: Record<string, Lugar[]> = {
     { id: 'quijote', nombre: 'El Quijote', detalle: 'Cruzando la 9 de Julio', x: 5, z: 682, entrada: [120, 663], etiqueta: 'abajo' },
     { id: 'congreso', nombre: 'Congreso de la Nación', detalle: 'Por la plaza y la explanada', x: -950, z: 740, entrada: [-560, 725], etiqueta: 'arriba' },
   ],
+  costanera_lagos: [ // en orden de paso; se suman a medida que se construyen
+    { id: 'playa', nombre: 'Playa vieja de Retiro', detalle: 'Trenes que ya no salen', x: 1735, z: 2090, entrada: [1595, 2072], etiqueta: 'abajo' },
+    { id: 'talleres', nombre: 'Talleres Retiro', detalle: 'Por adentro del galpón', x: 2160, z: 2220, entrada: [1980, 2062], etiqueta: 'abajo', aire: 24 },
+    { id: 'villa', nombre: 'Barrio 31', detalle: 'Ladrillo, cables y cumbia', x: 2180, z: 1900, entrada: [2240, 2053], etiqueta: 'izq', aire: 30 },
+    { id: 'puerto', nombre: 'Puerto Nuevo', detalle: 'Cajas hasta el cielo', x: 2400, z: 1000, entrada: [2340, 1563], etiqueta: 'izq' },
+    { id: 'central', nombre: 'Central Térmica', detalle: 'Las chimeneas del río', x: 1700, z: 430, entrada: [1829, 735], etiqueta: 'arriba' },
+    { id: 'costanera', nombre: 'Costanera Norte', detalle: 'El río de un lado, el choripán del otro', x: 250, z: 85, entrada: [560, 360], etiqueta: 'arriba' },
+  ],
 };
 /** Contorno simplificado del agua, solo para el plano. */
 export const AGUA: Record<string, [number, number][][]> = {

@@ -19,12 +19,13 @@ import { congreso, propios as A8 } from './congreso';
 import { vereda, propios as A9 } from './vereda';
 import { propios as A10 } from './hamburguesa';
 import type { Rompibles } from '../rompibles';
+import { propios as CO } from '../costanera/propios';
 
 export interface Obra {
   def: DefCircuito; solido: Sectores; pista: Pista; avisos: Carteles; oc: Ocupacion; mapa: Mapa; bajo: boolean;
   /** faroles y focos: x, z, radio */ luces: number[];
   grupo: THREE.Object3D; U: Uniformes; mat: THREE.Material;
-  /** lo que una SÚPER derrumba va en su propia malla, no en `solido`: al caer desaparece de ahí y la animación pone la suya */ cae: Record<'obelisco' | 'torre' | 'rosada' | 'colon', Sectores>;
+  /** lo que una SÚPER derrumba va en su propia malla, no en `solido`: al caer desaparece de ahí y la animación pone la suya */ cae: Record<'obelisco' | 'torre' | 'rosada' | 'colon' | 'illia', Sectores>;
   /** carteles con texto propio de la zona */ letreros: Letreros;
   /** mesas y puestos que se llevan por delante */ rompe: Rompibles;
   /** lo que la carrera le cuenta al lugar y al revés */ enlace: Enlace;
@@ -33,7 +34,7 @@ export interface Obra {
 export interface Enlace { ultima: boolean; sonar(nombre: string, x: number, y: number, z: number, fuerza: number): void }
 export type Animacion = (dt: number, cam: THREE.Camera) => void;
 /** huellas del mapa (campo k) que ya tienen modelo propio: el resto sigue saliendo como edificio común */
-export const HECHOS = new Set<string>([...A1, ...A2, ...A3, ...A4, ...A5, ...A6, ...A7, ...A8, ...A9, ...A10]);
+export const HECHOS = new Set<string>([...A1, ...A2, ...A3, ...A4, ...A5, ...A6, ...A7, ...A8, ...A9, ...A10, ...CO]);
 export function construirNueve(base: Omit<Obra, 'letreros'>): Animacion | null {
   const o: Obra = { ...base, letreros: new Letreros(base.bajo) }, o2: Obra = { ...base, letreros: new Letreros(base.bajo) } /* segunda lámina de carteles: la primera ya está llena */, o3: Obra = { ...base, letreros: new Letreros(base.bajo) } /* y tercera, para el Congreso */, A: (Animacion | null | void)[] = [avenida(o), colon(o), sanMartin(o), peatonal(o), mayo(o), retiro(o2), florida(o2), vereda(o2), congreso(o3)]; o.letreros.construir(o.U, o.grupo); o2.letreros.construir(o.U, o.grupo); o3.letreros.construir(o.U, o.grupo);
   const v = A.filter((a): a is Animacion => !!a); return v.length ? (dt, cam) => { for (const f of v) f(dt, cam); } : null;

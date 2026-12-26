@@ -4,7 +4,7 @@ import { CIRCUITOS } from '../datos/circuitos';
 
 export const ZONAS: Record<IdZona, string> = {
   puerto_madero: 'Puerto Madero', aeroparque: 'Aeroparque', mercado_central: 'Mercado Central', parque_ciudad: 'Parque de la Ciudad',
-  villa_31: 'Villa 31', caballito: 'Caballito', nueve_julio: '9 de Julio',
+  villa_31: 'Villa 31', caballito: 'Caballito', nueve_julio: '9 de Julio', costanera: 'Costanera y Palermo',
 };
 export const MODOS: Record<Modo, { nombre: string; corto: string; regla: string }> = {
   carrera: { nombre: 'Carrera', corto: 'Carrera', regla: 'Gana el primero en completar las vueltas.' },
@@ -13,6 +13,8 @@ export const MODOS: Record<Modo, { nombre: string; corto: string; regla: string 
 };
 export const HORARIOS: Record<Horario, string> = { amanecer: 'Amanecer', dia: 'Mediodía', atardecer: 'Atardecer', noche: 'Noche' };
 
+/** vueltas de siempre en cada circuito: la Costanera mide el doble que las otras, así que va a una sola */
+export const vueltasDe = (circuito: string | null) => (circuito === 'costanera_lagos' ? 1 : 2);
 export interface Evento { zona: IdZona; circuito: string | null; modo: Modo; vueltas: number; horario: Horario; dificultad: number }
 export interface Temporada { nombre: string; bajada: string; eventos: Evento[] }
 
@@ -34,5 +36,5 @@ const GRILLA = [
 const primero = (z: IdZona) => Object.values(CIRCUITOS).find((c) => c.zona === z)?.id ?? null;
 export const TEMPORADAS: Temporada[] = GRILLA.map((g, t) => ({
   nombre: NOMBRES[t][0], bajada: NOMBRES[t][1],
-  eventos: g.split(' ').map((c, i) => { const zona = Z[c[0]]; return { zona, circuito: primero(zona), modo: M[c[1]], vueltas: M[c[1]] === 'carrera' ? (t === 0 && i === 0 ? 1 : t >= 6 && i === 7 ? 3 : 2) : 1, horario: H[c[2]], dificultad: Math.min(1, 0.18 + t * 0.065 + i * 0.013) }; }),
+  eventos: g.split(' ').map((c, i) => { const zona = Z[c[0]]; return { zona, circuito: primero(zona), modo: M[c[1]], vueltas: M[c[1]] === 'carrera' ? (t === 0 && i === 0 ? 1 : t >= 6 && i === 7 ? vueltasDe(primero(zona)) + 1 : vueltasDe(primero(zona))) : 1, horario: H[c[2]], dificultad: Math.min(1, 0.18 + t * 0.065 + i * 0.013) }; }),
 }));

@@ -12,4 +12,6 @@ export const PLANOS: Record<string, PlanoSuper> = {
   torre_ing: { desde: 0.12, hasta: 3.45, fovDe: 56, fov: 70, de: [652, 3, -1212], a: [636, 4.5, -1226], miraDe: [706, 26, -1204], miraA: [682, 20, -1246] },
   // las cargas corren por la fachada; la cámara retrocede por el eje de la plaza mientras se hunde el cuerpo central
   rosada: { desde: 0.12, hasta: 3.35, fovDe: 50, fov: 64, de: [938, 3.6, 548], a: [914, 5, 545], miraDe: [988, 10, 558], miraA: [986, 9, 558] },
+  // desde la calle de la 31, retrocediendo: saltan los pilares y las dos calzadas se vienen abajo de a pedazos hasta quedar de rampa (golpea a los 3,3 s)
+  autopista: { desde: 0.12, hasta: 3.1, fovDe: 58, fov: 68, de: [2061, 2.2, 1914], a: [2082, 4, 1941], miraDe: [2030, 10, 1892], miraA: [2034, 5, 1896] },
 };
