@@ -168,7 +168,8 @@ export interface Detonable {
 export interface Sacudida { x: number; y: number; z: number; fuerza: number }
 
 // ---------- Carrera ----------
-export type Modo = 'carrera' | 'tramo' | 'eliminacion';
+/** 'libre': recorrido sin rivales, vueltas ni meta y con la barra siempre llena. Sólo de prueba y nunca en línea (interfaz/temporadas.ts: `libreHabilitado`) */
+export type Modo = 'carrera' | 'tramo' | 'eliminacion' | 'libre';
 export interface ConfigCarrera {
   circuito: string; modo: Modo; vueltas: number; horario: Horario;
   auto: string; color: number; /** código de aspecto (pilotos/aspectos.ts) */ piloto: string; /** nombre del piloto elegido, para el podio */ nombrePiloto?: string;

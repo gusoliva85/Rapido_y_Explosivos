@@ -10,11 +10,12 @@ export interface Lectura extends Entrada { detonar: boolean; super: boolean; mir
 
 const JUEGO = new Set(['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space', 'KeyE', 'ShiftLeft', 'ShiftRight', 'KeyQ', 'KeyC', 'Escape', 'KeyP']);
 const lim = (v: number, a: number, b: number) => (v < a ? a : v > b ? b : v);
-const BOTON = { A: 0, B: 1, X: 2, Y: 3, LB: 4, RB: 5, LT: 6, RT: 7, START: 9, IZQ: 14, DER: 15 };
+const BOTON = { A: 0, B: 1, X: 2, Y: 3, LB: 4, RB: 5, LT: 6, RT: 7, START: 9, IZQ: 14, DER: 15, ARRIBA: 12 };
 
 export class Controles {
   dispositivo: Dispositivo = esTactil() ? 'tactil' : 'teclado';
   alCambiarDispositivo?: (d: Dispositivo) => void;
+  /** cruceta arriba: abrir o cerrar el micrófono (en el teclado, la M: main.ts) */ alMicro?: () => void;
   private l: Lectura = { acelerar: 0, frenar: 0, direccion: 0, derrape: false, detonar: false, super: false, mirarAtras: false, pausa: false };
   private teclas = new Set<string>(); private flanco = { detonar: false, super: false, pausa: false };
   private dirTeclas = 0; private ultima = 0; private activo = false;
@@ -78,7 +79,7 @@ export class Controles {
     if (this.dispositivo === 'gamepad') {
       const d = (v(BOTON.DER) > 0.5 ? 1 : 0) - (v(BOTON.IZQ) > 0.5 ? 1 : 0), dir = d || x; if (Math.abs(dir) > Math.abs(l.direccion)) l.direccion = dir;
       l.acelerar = Math.max(l.acelerar, v(BOTON.RT)); l.frenar = Math.max(l.frenar, v(BOTON.LT)); l.derrape ||= v(BOTON.A) > 0.5 || v(BOTON.RB) > 0.5; l.mirarAtras ||= v(BOTON.B) > 0.5 || v(BOTON.LB) > 0.5;
-      if (!cebar) { l.detonar ||= v(BOTON.X) > 0.5 && !a[BOTON.X]; l.super ||= v(BOTON.Y) > 0.5 && !a[BOTON.Y]; l.pausa ||= v(BOTON.START) > 0.5 && !a[BOTON.START]; }
+      if (!cebar) { l.detonar ||= v(BOTON.X) > 0.5 && !a[BOTON.X]; l.super ||= v(BOTON.Y) > 0.5 && !a[BOTON.Y]; l.pausa ||= v(BOTON.START) > 0.5 && !a[BOTON.START]; if (v(BOTON.ARRIBA) > 0.5 && !a[BOTON.ARRIBA]) this.alMicro?.(); }
     }
     for (let i = 0; i < B.length && i < a.length; i++) a[i] = B[i].pressed ? 1 : 0;
   }

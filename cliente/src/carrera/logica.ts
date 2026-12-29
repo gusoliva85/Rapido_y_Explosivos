@@ -62,8 +62,8 @@ export const TIRO_MIN = 110, TIRO_MAX = 430;
 export function metrosAlDesvio(pista: Pista, d: Detonable, e: EstadoAuto) {
   const v0 = Math.max(22, Math.hypot(e.vx, e.vz)), v = Math.min(75, v0 + (d.trasCurva ? Math.max(4, (58 - v0) * 0.3) : 4)); /* cae a la salida de una curva: el que viene lento la va a pasar acelerando */ return pista.delta(e.sPrincipal, pista.ruta(d.def.abreRuta!).desde) - v * (d.golpeEn ?? d.cambiaRutaEn ?? d.duracion * 0.6);
 }
-export function superALaVista(pista: Pista, d: Detonable, e: EstadoAuto, min = 30, max = 130) {
-  if (e.destruido > 0 || e.ruta !== 'principal') return false; const q = metrosAlDesvio(pista, d, e); [min, max] = d.def.vista ?? [min, max]; if (q < min || q > max) return false;
+export function superALaVista(pista: Pista, d: Detonable, e: EstadoAuto, min = 30, max = 130, /** vale también viniendo por una ruta que abrió otra SÚPER */ porRutas = false) {
+  if (e.destruido > 0 || (e.ruta !== 'principal' && !(porRutas && e.ruta !== d.def.abreRuta))) return false; const q = metrosAlDesvio(pista, d, e); [min, max] = d.def.vista ?? [min, max]; if (q < min || q > max) return false;
   const a = pista.delta(e.sPrincipal, pista.ruta(d.def.abreRuta!).desde); return !pista.cortes.some((c) => { const x = pista.delta(e.sPrincipal, c.desde); return x > -5 && x < a; });
 }
 /** para los pilotos de la máquina, con todas las personas en carrera */
@@ -134,7 +134,9 @@ export class LogicaCarrera {
     const c: Corredor = { id, nombre, jugador, remoto, def, color, e, ia, entrada: { acelerar: 0, frenar: 0, direccion: 0, derrape: false }, eventos: [], energia: 0, superUsada: false, progreso: -atras, sPrev: e.sPrincipal, vuelta: 1, tiempoVuelta: 0, mejorVuelta: 0, termino: 0, eliminado: false, puesto: lugar + 1, destrozos: 0, bloqueoDet: 8, caido: false, contramano: 0, acum: {}, acciones: accionesNuevas() };
     this.corredores.push(c); this.orden.push(c); this.estados.push(e); return c;
   }
-  largar() { this.fase = 'cuenta'; this.reloj = 0; }
+  largar() { this.fase = this.libre ? 'corriendo' : 'cuenta'; this.reloj = 0; }
+  /** recorrido libre: sin apuro, sin meta y con los poderes siempre listos */
+  get libre() { return this.cfg.modo === 'libre'; }
   /** las personas que siguen corriendo: el jugador y, en línea, los demás que no maneja la máquina */
   personas(): EstadoAuto[] { return this.corredores.filter((c) => (c.jugador || (c.remoto && !c.bot)) && !c.eliminado && !c.termino).map((c) => c.e); }
   /** ¿alguna persona está pasando ahora por una trampa común, o por lo que quedó tirado? El video no le puede tapar justo eso */
@@ -150,7 +152,8 @@ export class LogicaCarrera {
       const n = Math.ceil(CUENTA - this.reloj); if (n !== this.ultCuenta && n <= 3) { this.ultCuenta = n; this.sal.cuenta?.(Math.max(0, n)); }
       if (this.reloj >= CUENTA) { this.fase = 'corriendo'; if (this.arbitro) dt = this.reloj - CUENTA; /* todos cuentan desde el mismo instante */ } else return;
     }
-    this.tiempo += dt; // sigue corriendo tras la llegada del jugador: los demás completan con su tiempo real
+    this.tiempo += dt; if (this.libre) { const j = this.jugador; j.energia = ENERGIA_MAX; j.superUsada = false; }
+    // sigue corriendo tras la llegada del jugador: los demás completan con su tiempo real
     if (this.corredores.some((c) => c.remoto)) { const p = this.personas(); for (const c of this.corredores) if (c.ia) c.ia.humanos = p; }
     for (const c of this.corredores) {
       if (c.eliminado || c.remoto) continue;
@@ -228,12 +231,12 @@ export class LogicaCarrera {
   ofertaDe(c: Corredor, nivel?: 1 | 2): Oferta | null {
     let mejor: Oferta | null = null, puntaje = -Infinity; if (c.e.destruido > 0 || c.eliminado) return null; // hecho pedazos no se le ofrece nada: el botón no haría caso
     for (const d of this.detonables) {
-      if (d.usado || (nivel && d.def.nivel !== nivel)) continue; if (!this.alcanza(c, d)) continue;
+      if (d.usado || (nivel && d.def.nivel !== nivel)) continue; if (!this.alcanza(c, d)) continue; if (this.libre && d.def.nivel === 2 && this.activas.some((a) => a.d.def.nivel === 2)) continue; // recién tiró una: la próxima se ofrece cuando termina
       const dist = this.falta(c.e, d);
       if (d.def.nivel === 2 && d.def.abreRuta) { // se ofrece con tiempo para VERLA y llegar al desvío cuando ya se abrió
-        if (this.pasadaLaMeta(c, d) || !superALaVista(this.pista, d, c.e, 25, 200)) continue; // y con el golpe todavía adelante cuando termina el video
-      } else if (d.def.tipo === 'abre_atajo' && (dist < 135 || dist > TIRO_MAX)) continue;
-      const v = d.def.nivel === 1 && d.def.tipo !== 'abre_atajo' ? this.victima(c, d) : null; if (d.def.nivel === 1 && d.def.tipo !== 'abre_atajo' && !v) continue;
+        if (this.pasadaLaMeta(c, d) || !superALaVista(this.pista, d, c.e, 25, 200, this.libre)) continue; // y con el golpe todavía adelante cuando termina el video
+      } else if ((d.def.tipo === 'abre_atajo' || this.libre) && (dist < 135 || dist > TIRO_MAX)) continue;
+      const v = d.def.nivel === 1 && d.def.tipo !== 'abre_atajo' ? this.victima(c, d) : null; if (d.def.nivel === 1 && d.def.tipo !== 'abre_atajo' && !v && !this.libre /* solo en la pista: se ofrecen igual, para ver cómo explota cada una */) continue;
       let rivales = 0; for (const r of this.corredores) if (r !== c && !r.eliminado && Math.abs(this.falta(r.e, d) - Math.hypot(r.e.vx, r.e.vz) * 0.9) < 55) rivales++;
       const p = rivales * 100 + (d.def.nivel === 2 ? 50 : 0) - dist * 0.2 + (v ? 60 + (!v.tarde ? 200 : 0) + (d === this.ofrecida.get(c) ? 150 : 0) : 0); if (p > puntaje) { puntaje = p; mejor = { d, a: v?.a ?? null, queda: v?.queda ?? 1, tarde: v?.tarde ?? false, justo: !!v && !v.tarde && v.antes === 0 }; }
     }

@@ -1,6 +1,7 @@
 // Servidor de Rápido y Explosiones: WebSocket en /ws, salud en /api/salud y, en producción, el juego compilado (dist/).
 // node servidor/index.mjs [--produccion]   ·   PUERTO=8180 por defecto
 // En internet (docs/PUBLICAR.md): PORT lo da el alojamiento · RYE_PROXY=1 si hay un intermediario adelante, para saber la IP de cada uno
+//   RYE_TURN_ID y RYE_TURN_CLAVE: puente de Cloudflare para la voz de quien no puede conectarse directo (optativo)
 //   RYE_ORIGENES=https://mi-juego.vercel.app,https://mi-juego-*.vercel.app  páginas que pueden usar este servidor (vacío = cualquiera) · RYE_MAX_SALAS · RYE_SALAS_POR_IP
 import { createServer } from 'node:http';
 import { fileURLToPath } from 'node:url';
@@ -14,7 +15,7 @@ import { VERSION, TIPO_ESTADOS } from '../cliente/src/red/codec.ts';
 const PUERTO = Number(process.env.PUERTO || process.env.PORT) || 8180, dist = fileURLToPath(new URL('../dist/', import.meta.url));
 const produccion = process.argv.includes('--produccion') || process.env.NODE_ENV === 'production';
 const casa = new Casa(), servir = produccion ? crearEstaticos(dist) : null, porIP = new Map();
-const MAX_BYTES = 4096, MAX_CONEXIONES = () => REGLAS.maxSalas * 8 + 200;
+const MAX_BYTES = 8192 /* la presentación de la voz entre dos navegadores pasa los 4 KB */, MAX_CONEXIONES = () => REGLAS.maxSalas * 8 + 200;
 const ORIGENES = (process.env.RYE_ORIGENES ?? '').split(',').map((o) => o.trim().replace(/\/+$/, '')).filter(Boolean).map((o) => new RegExp(`^${o.replace(/[.+?^${}()|[\]\\]/g, '\\$&').replaceAll('*', '[a-z0-9-]*')}$`, 'i'));
 const PROXY = process.env.RYE_PROXY === '1', deCasa = (ip) => /^(::1|127\.|10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.|f[cd])/i.test(ip);
 const ipDe = (req) => { const c = PROXY ? req.headers['cf-connecting-ip'] ?? String(req.headers['x-forwarded-for'] ?? '').split(',')[0].trim() : ''; return (c || req.socket.remoteAddress || '?').replace(/^::ffff:/, ''); };

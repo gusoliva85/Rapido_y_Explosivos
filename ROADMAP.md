@@ -110,6 +110,9 @@ Estados: `[ ]` pendiente · `[~]` en curso · `[x]` hecho y verificado. Al cierr
 - [x] Probado con dos navegadores por los menús (carrera en los dos mapas, eliminación en Puerto Madero) y con tres máquinas sin gráficos y demora de red simulada
 - [ ] Probar con dos aparatos distintos y con un celular real
 - [x] Preparado para publicar: juego en Vercel y salas en Render, tope de salas, código propio, lista de salas prendidas (`docs/PUBLICAR.md`)
+- [x] Crear partida (pública o privada) y buscar partida; voz entre jugadores; recorrido libre (28/12)
+- [ ] Subirlo: pasos en `docs/GUIA_PUBLICAR.md`
+- [ ] Partidas para amigos
 - [ ] Crear las cuentas, subirlo y jugar desde casas distintas
 - [ ] Pendiente viejo, no es de lo online: en 1 de 28 carreras simuladas de Puerto Madero el puesto cambia 7 veces en un segundo (tope 6)
 - [ ] **PARADA**

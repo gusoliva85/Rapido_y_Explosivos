@@ -5,7 +5,9 @@ import type { MuestraRed } from './codec.ts';
 export type { MuestraRed } from './codec.ts';
 
 export interface ConfigSala { circuito: string; modo: Modo; vueltas: number; horario: Horario; dificultad: number; /** completar hasta 8 con bots */ bots: boolean }
-export interface JugadorSala { id: string; nombre: string; auto: string; color: number; piloto: string; listo: boolean; conectado: boolean }
+export interface JugadorSala { id: string; nombre: string; auto: string; color: number; piloto: string; listo: boolean; conectado: boolean; /** 0 sin voz, 1 escucha, 2 micrófono abierto (red/voz.ts) */ voz?: 0 | 1 | 2 }
+/** lo que se dicen dos navegadores para conectarse la voz; el servidor lo pasa sin mirarlo */
+export interface Senal { k: number; sdp?: { type: 'offer' | 'answer'; sdp: string }; cand?: RTCIceCandidateInit[]; /** el que espera la llamada pide que lo llamen */ pedir?: boolean }
 export interface EstadoSala { codigo: string; publica: boolean; estado: 'espera' | 'cargando' | 'carrera'; config: ConfigSala; anfitrion: string; /** hora de servidor en que larga sola (0 = no) */ cuentaEn: number; max: number; jugadores: JugadorSala[] }
 export interface SalaPublica { codigo: string; anfitrion: string; jugadores: number; max: number; config: ConfigSala }
 /** una sala prendida, como la ve cualquiera en la pantalla Online; `codigo` null = hace falta el código */
@@ -44,6 +46,7 @@ export interface EventosRed {
   caida: { id: string; slot: number; hasta: number }; regreso: { id: string; slot: number }; abandono: { slot: number };
   /** una trampa mía reventó a alguien que maneja otra máquina */ destrozo: { slot: number; autor: number };
   /** esa trampa vuelve a estar lista */ rearmada: { id: string };
+  /** voz: mensaje de otra persona de la sala, y servidores para conectarse */ senal: { de: string; datos: Senal }; hielo: { servidores: RTCIceServer[] };
 }
 
 const HISTORIA = 16, CADA = 48;
@@ -120,6 +123,9 @@ export class Red {
   /** sólo anfitrión */ configurar(config: Partial<ConfigSala>, publica?: boolean) { this.mandar({ tipo: 'config', config, publica }); }
   /** sólo anfitrión: larga ya. `bots` = aspecto de los que completan la grilla */ iniciar(bots: BotDef[] = []) { this.mandar({ tipo: 'iniciar', bots: bots.slice(0, 7) }); }
   /** Avisar cuando el mundo terminó de cargar; al estar todos llega `largada`. */ cargado() { this.mandar({ tipo: 'cargado' }); }
+  /** voz: si escucho y si tengo el micrófono abierto */ voz(nivel: 0 | 1 | 2) { if (this.estado === 'abierta') this.mandar({ tipo: 'voz', nivel }); }
+  senal(para: string, datos: Senal) { if (this.estado === 'abierta') this.mandar({ tipo: 'senal', para, datos }); }
+  pedirHielo() { if (this.estado === 'abierta') this.mandar({ tipo: 'hielo' }); }
   get soyAnfitrion() { return !!this.sala && this.sala.anfitrion === this.id; }
   get miSlot() { return this.carrera?.slot ?? -1; }
 
@@ -206,7 +212,7 @@ export class Red {
       case 'largada': this.largadaEn = m.en; return this.emitir('largada', { en: m.en });
       case 'anfitrion': if (this.sala) this.sala.anfitrion = m.id; return this.emitir('anfitrion', m);
       case 'resultados': this.emitir('resultados', m); this.carrera = null; return;
-      case 'detonacion': case 'detonacion_no': case 'eliminado': case 'llegada': case 'cierre': case 'caida': case 'regreso': case 'abandono': case 'destrozo': case 'rearmada': return this.emitir(m.tipo as 'detonacion', m);
+      case 'detonacion': case 'detonacion_no': case 'eliminado': case 'llegada': case 'cierre': case 'caida': case 'regreso': case 'abandono': case 'destrozo': case 'rearmada': case 'senal': case 'hielo': return this.emitir(m.tipo as 'detonacion', m);
     }
   }
 }

@@ -3,7 +3,8 @@ import type { Modo, Horario, NivelCalidad, ResultadoCarrera } from '../nucleo/ti
 
 export interface Opciones {
   calidad: 'auto' | NivelCalidad;
-  volGeneral: number; volMusica: number; volEfectos: number; // 0..1
+  volGeneral: number; volMusica: number; volEfectos: number; volVoces: number; // 0..1
+  /** en línea: escuchar a los demás y poder hablarles */ voz: boolean;
   /** tema de las carreras (audio/musica.ts) o 'ninguna' */
   musica: 'adrenalina' | 'suspenso' | 'pulso' | 'epica' | 'ninguna';
   sensibilidad: number; // 0..1 (0,5 = normal)
@@ -32,7 +33,7 @@ interface Guardado { version: number; opciones: Opciones; progreso: Progreso }
 const CLAVE = 'rapido-y-explosiones', VERSION = 2;
 const base = (): Guardado => ({
   version: VERSION,
-  opciones: { calidad: 'auto', volGeneral: 0.9, volMusica: 0.6, volEfectos: 1, musica: 'adrenalina', sensibilidad: 0.5, vibracion: true, ladoDireccion: 'izquierda', direccionTactil: 'deslizador', aceleradorAuto: true, manejo: 'nuevo' },
+  opciones: { calidad: 'auto', volGeneral: 0.9, volMusica: 0.6, volEfectos: 1, volVoces: 1, voz: true, musica: 'adrenalina', sensibilidad: 0.5, vibracion: true, ladoDireccion: 'izquierda', direccionTactil: 'deslizador', aceleradorAuto: true, manejo: 'nuevo' },
   progreso: { creditos: 0, auto: '', color: -1, piloto: 'base', aspectos: '', apodo: 'Vos', eventos: {}, records: {}, vioAyuda: false, rapida: { circuito: 'puerto_madero_diques', modo: 'carrera', vueltas: 2, horario: 'atardecer', dificultad: 0.5, rivales: 7 } },
 });
 /** Pasos de una versión a la siguiente: MIGRAR[n] lleva de n a n+1. */

@@ -67,7 +67,7 @@ export class Partida {
       fin: () => this.fin(),
     }));
     // parrilla: rivales de nivel parecido al auto elegido; el jugador larga último
-    const mio = autoPorId(this.cfg.auto), n = Math.min(7, this.cfg.rivales), cerca = autosRivales(AUTOS, mio, 7);
+    const mio = autoPorId(this.cfg.auto), n = L.libre ? 0 : Math.min(7, this.cfg.rivales), cerca = autosRivales(AUTOS, mio, 7);
     const lugar = this.cfg.modo === 'eliminacion' ? n >> 1 : n; // en eliminación larga en el medio: último sería quedar afuera enseguida
     let yo: Corredor;
     if (this.enlace) { this.enlace.poblar(L, mio); yo = L.jugador; this.ia = new PilotoIA(mio, 0.7, this.enlace.prep.semilla % 1e6); this.enlace.ganchos = { estado: (t) => this.hud.esperando(t), resultados: () => this.cerrarEnLinea() }; this.enlace.avanzar = (s) => { this.fx.actualizar(s, this.ctx.camara); this.mundo.actualizar(s, this.ctx.camara); }; if (this.enlace.resultado) throw new Error('la carrera terminó mientras cargaba'); }
@@ -214,7 +214,7 @@ export class Partida {
     const o = of?.d;
     const L = this.logica, j = L.jugador, h = this.eh; let vivos = 0; for (const c of L.corredores) if (!c.eliminado) vivos++;
     h.velocidad = kmhVisible(v); h.energia = j.energia; h.superUsada = j.superUsada; h.puesto = j.puesto; h.total = L.corredores.length; h.vuelta = Math.min(j.vuelta, this.cfg.modo === 'carrera' ? this.cfg.vueltas : 99); h.vueltas = this.cfg.modo === 'carrera' ? this.cfg.vueltas : 0; h.tiempo = L.tiempo; h.modo = this.cfg.modo;
-    h.cuentaEliminacion = L.proximaElim; h.enPeligro = this.cfg.modo === 'eliminacion' && L.fase === 'corriendo' && j.puesto === vivos; h.progreso = isFinite(L.meta) ? Math.max(0, Math.min(1, j.progreso / L.meta)) : 0; h.contramano = j.contramano > 0.8; h.rebufo = j.e.rebufo; h.derrape = j.e.derrapando; h.acciones = j.acciones;
+    h.cuentaEliminacion = L.proximaElim; h.enPeligro = this.cfg.modo === 'eliminacion' && L.fase === 'corriendo' && j.puesto === vivos; h.progreso = isFinite(L.meta) ? Math.max(0, Math.min(1, j.progreso / L.meta)) : 0; h.contramano = j.contramano > 0.8 && !L.libre; h.rebufo = j.e.rebufo; h.derrape = j.e.derrapando; h.acciones = j.acciones;
     const p = this.aPantalla(j.e.x - Math.sin(j.e.rumbo) * 2.3, j.e.y, j.e.z - Math.cos(j.e.rumbo) * 2.3); h.autoX = p.x * 0.5 + 0.5; h.autoY = 0.5 - p.y * 0.5;
     if (o) { const m = this.pista.carril(o.def.ruta).muestra(o.s), q = this.aPantalla((o.def.x + m.x) / 2, m.y + 5, (o.def.z + m.z) / 2); this.obj.nombre = o.def.nombre; this.obj.nivel = o.def.nivel; this.obj.a = of?.a?.nombre; this.obj.queda = of?.a ? of.queda : undefined; this.obj.tarde = !!of?.tarde; this.obj.justo = !!of?.justo; this.obj.x = Math.max(0.08, Math.min(0.92, q.x * 0.5 + 0.5)); this.obj.y = Math.max(0.14, Math.min(0.6, 0.5 - q.y * 0.5)); this.obj.distancia = L.falta(j.e, o); h.objetivo = this.obj; } else h.objetivo = null;
     if (L.tiempo - this.tRap > 0.25 || j.puesto !== this.puestoAnt || !h.posiciones.length) { this.tRap = L.tiempo; this.puestoAnt = j.puesto; h.posiciones = L.filas(); }

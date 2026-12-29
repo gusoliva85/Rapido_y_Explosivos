@@ -7,6 +7,7 @@ import { Acciones } from './acciones';
 import { Minimapa } from './minimapa';
 import { guardado } from './guardado';
 import { LUGARES, type Lado } from './lugares';
+import { MICRO } from './adornos';
 import './base.css';
 import './hud.css';
 
@@ -49,8 +50,8 @@ export class Hud {
     <div class="h-tramo" data-n="tramo" hidden><u data-n="tramoB"></u><span class="a tr">Largada</span><span class="b tr" data-n="tramoN"></span></div>
     <div class="h-contra" data-n="contra" hidden><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="48" fill="#fbf1dc"/><circle cx="50" cy="50" r="43" fill="#d8231a"/><path fill="#fbf1dc" d="M18 41h64v18H18z"/></svg><div><b class="tr">CONTRAMANO</b><i class="tr">Pegá la vuelta</i></div></div>
     <div class="h-aviso" data-n="aviso"><div><span></span><em></em></div></div><div class="h-placa" data-n="placa"><div class="um">ÚLTIMO MOMENTO</div><div class="tx"><b data-n="placaT"></b><i data-n="placaS"></i></div></div>
-    <div class="h-ayuda" data-n="ayuda" hidden></div><div class="h-nombres" data-n="nombres"></div><button class="h-espera" data-n="espera" tabindex="-1" hidden></button><div class="h-cuenta" data-n="cuenta"><b></b></div><div class="h-fin" data-n="fin" hidden><b></b></div>`;
-    raiz.append(r); for (const e of r.querySelectorAll<HTMLElement>('[data-n]')) this.n[e.dataset.n!] = e; this.n.espera.addEventListener('click', () => this.alTocarEspera?.());
+    <div class="h-ayuda" data-n="ayuda" hidden></div><div class="h-nombres" data-n="nombres"></div><div class="h-voz" data-n="voz" hidden><button data-n="vozB" tabindex="-1" aria-label="Micrófono"></button><p data-n="vozQ"></p></div><button class="h-espera" data-n="espera" tabindex="-1" hidden></button><div class="h-cuenta" data-n="cuenta"><b></b></div><div class="h-fin" data-n="fin" hidden><b></b></div>`;
+    raiz.append(r); for (const e of r.querySelectorAll<HTMLElement>('[data-n]')) this.n[e.dataset.n!] = e; this.n.espera.addEventListener('click', () => this.alTocarEspera?.()); this.n.vozB.addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); this.alTocarMicro?.(); });
     this.n.obj.addEventListener('pointerdown', (ev) => { ev.preventDefault(); if (this.u.objNivel) this.alTocarObjetivo?.(this.u.objNivel as 1 | 2); });
     this.seg = [...r.querySelectorAll('.h-arco>g')].map((g) => ({ g, e: g.querySelector('.e') as SVGPathElement, n: g.querySelector('.n') as SVGPathElement, b: g.querySelector('.brillo') as SVGPathElement, v: 0, nv: '' }));
     this.acc = new Acciones(this.n.auto, punta); this.acc.alLlegar = (v) => { this.seg[Math.min(2, Math.floor(v))].b.animate([{ opacity: 0 }, { opacity: 1, offset: 0.08 }, { opacity: 0.35, offset: 0.2 }, { opacity: 0.95, offset: 0.3 }, { opacity: 0 }], { duration: 750, easing: 'ease-out' }); this.alLlegar?.(v); }; this.mapa = new Minimapa(this.n.mapa as unknown as HTMLCanvasElement);
@@ -86,6 +87,7 @@ export class Hud {
     const vel = Math.max(0, Math.round(e.velocidad)); if (this.cambia('velN', vel)) N.vel.textContent = String(vel);
     if (u.puestoN !== e.puesto) { const antes = u.puestoN as number | undefined; u.puestoN = e.puesto; N.puesto.textContent = String(e.puesto); if (antes !== undefined) this.cambioPuesto(e.puesto < antes); }
     if (this.cambia('totalN', e.total)) N.total.textContent = `/${e.total}`;
+    if (this.cambia('libre', e.modo === 'libre')) this.r.classList.toggle('libre', e.modo === 'libre');
     const conVueltas = e.modo === 'carrera'; this.ver('cajaVuelta', conVueltas); if (conVueltas && (this.cambia('vn', e.vuelta) || u.vt !== e.vueltas)) { u.vt = e.vueltas; N.vuelta.textContent = `${Math.min(e.vuelta, e.vueltas)}/${e.vueltas}`; }
     if (this.cambia('decima', Math.floor(e.tiempo * 10))) N.tiempo.textContent = reloj(e.tiempo);
     // ---- objetivo
@@ -202,7 +204,13 @@ export class Hud {
   soltarFin() { this.n.fin.hidden = true; }
   /** en línea: qué se está esperando (null = nada). Al tocarlo se abre el menú */
   esperando(texto: string | null) { const e = this.n.espera; e.hidden = !texto; if (texto) e.textContent = texto; }
-  alTocarEspera?: () => void;
+  alTocarEspera?: () => void; alTocarMicro?: () => void;
+  /** en línea: mi micrófono y quiénes están hablando. null = sin voz */
+  voz(v: { abierto: boolean; hablo: boolean; quienes: readonly string[]; aviso?: string } | null) {
+    const N = this.n; N.voz.hidden = !v; if (!v) return; const k = `${v.abierto}${this.disp}`; if (this.vozK !== k) { this.vozK = k; N.vozB.innerHTML = `${MICRO(!v.abierto)}<kbd>${{ teclado: 'M', gamepad: '↑', tactil: '' }[this.disp]}</kbd>`; N.vozB.classList.toggle('si', v.abierto); }
+    N.vozB.classList.toggle('habla', v.hablo); const t = v.aviso || v.quienes.join(', '); if (N.vozQ.textContent !== t) N.vozQ.textContent = t;
+  }
+  private vozK = '';
   /** en línea: nombre de cada persona arriba de su auto (x, y en 0..1; `d` en metros) */
   nombres(l: readonly { nombre: string; x: number; y: number; d: number }[]) {
     const c = this.n.nombres; while (c.children.length < l.length) c.append(document.createElement('b'));

@@ -40,7 +40,7 @@ try {
 
   console.log('Mensajes basura');
   const crudo = () => new Promise((ok) => { const w = new WS(URL_WS); w.on('error', () => {}); w.on('open', () => ok(w)); }), cierre = (w) => new Promise((ok) => { w.on('close', (c) => ok(c)); setTimeout(() => ok(0), 3000); });
-  { const w = await crudo(), c = cierre(w); w.send('x'.repeat(5000)); probar('mensaje gigante corta la conexión', (await c) === 1009); }
+  { const w = await crudo(), c = cierre(w); w.send('x'.repeat(9000)); probar('mensaje gigante corta la conexión', (await c) === 1009); }
   { const w = await crudo(), c = cierre(w); w.send(JSON.stringify({ tipo: 'hola', version: 1 })); const B = ['{', 'null', '[]', '1', '{"tipo":5}', '{"tipo":"__proto__"}', '{"tipo":"crear","config":{"circuito":"__proto__","modo":[],"vueltas":1e99}}', '{"tipo":"iniciar","bots":{"length":1e9}}', '{"tipo":"detonar","id":{}}', '{"tipo":"cargado"}'];
     for (let k = 0; k < 400; k++) { if (w.readyState !== 1) break; w.send(k % 3 ? B[k % B.length] : Buffer.from(Array.from({ length: 60 }, () => (Math.random() * 256) | 0))); if (k % 40 === 0) await dormir(10); } probar('inundación de basura corta la conexión', (await c) === 1008); }
   { const s = await fetch(`http://localhost:${PUERTO}/api/salud`).then((r) => r.json()); probar('el servidor sigue sano', s.ok); }

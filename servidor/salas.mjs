@@ -13,6 +13,13 @@ export const REGLAS = {
 };
 for (const [k, v] of [['maxSalas', 'RYE_MAX_SALAS'], ['salasPorIP', 'RYE_SALAS_POR_IP']]) { const n = Number(process.env[v]); if (Number.isInteger(n) && n > 0) REGLAS[k] = n; }
 if (process.env.RYE_REGLAS) Object.assign(REGLAS, JSON.parse(process.env.RYE_REGLAS)); // sólo para pruebas
+// Voz: el sonido va directo entre los navegadores. Si se cargó un puente de Cloudflare, se reparten credenciales que vencen; la clave nunca sale de acá.
+const PUENTE = { id: process.env.RYE_TURN_ID ?? '', clave: process.env.RYE_TURN_CLAVE ?? '', hasta: 0, lista: Promise.resolve([]) };
+function servidoresDeVoz() {
+  if (!PUENTE.id || !PUENTE.clave) return PUENTE.lista; if (Date.now() < PUENTE.hasta) return PUENTE.lista; PUENTE.hasta = Date.now() + 4 * 3600000; // duran 8 h y se renuevan cada 4
+  return (PUENTE.lista = fetch(`https://rtc.live.cloudflare.com/v1/turn/keys/${encodeURIComponent(PUENTE.id)}/credentials/generate-ice-servers`, { method: 'POST', headers: { authorization: `Bearer ${PUENTE.clave}`, 'content-type': 'application/json' }, body: '{"ttl":28800}', signal: AbortSignal.timeout(2000) })
+    .then(async (r) => { if (!r.ok) throw new Error(`respondió ${r.status}`); const { iceServers } = await r.json(); return Array.isArray(iceServers) ? iceServers : []; }).catch((e) => { console.error('[voz] el puente no anda:', e.message); PUENTE.hasta = Date.now() + 60000; return []; }));
+}
 const LETRAS = 'BCDFGHJKMNPQRSTWXYZ'; // sin vocales (no arma palabras), sin I/L/O ni V (se confunde con B al dictarla)
 const MODOS = ['carrera', 'tramo', 'eliminacion'], HORARIOS = ['amanecer', 'dia', 'atardecer', 'noche'];
 const BOTS = ['Tano', 'La Colo', 'Chelo', 'Pipa', 'Negra Sosa', 'Turco', 'Rulo', 'Mirta', 'Cachito', 'La Rusa']; // los mismos rivales de la carrera de un jugador
@@ -59,7 +66,7 @@ const codigoSano = (v) => { const c = typeof v === 'string' ? v.trim().toUpperCa
 
 export class Jugador {
   /** `ip` = null en la red de la casa: ahí no hay topes por conexión */
-  constructor(ws, nombre, ip = null) { this.ip = ip; this.id = randomBytes(4).toString('hex'); this.token = randomBytes(18).toString('base64url'); this.ws = ws; this.nombre = nombre; this.sala = null; this.slot = -1; this.listo = false; this.cargado = false; this.auto = AUTOS[0].id; this.color = AUTOS[0].colores[0]; this.piloto = 'base'; this.caidoEn = 0; this.oculto = false; }
+  constructor(ws, nombre, ip = null) { this.ip = ip; this.id = randomBytes(4).toString('hex'); this.token = randomBytes(18).toString('base64url'); this.ws = ws; this.nombre = nombre; this.sala = null; this.slot = -1; this.listo = false; this.cargado = false; this.auto = AUTOS[0].id; this.color = AUTOS[0].colores[0]; this.piloto = 'base'; this.caidoEn = 0; this.oculto = false; /** 0 sin voz, 1 escucha, 2 micrófono abierto */ this.voz = 0; }
   get conectado() { return this.ws !== null; }
   enviar(o) { this.crudo(JSON.stringify(o)); }
   crudo(b) { const w = this.ws; if (w && w.readyState === 1 && w.bufferedAmount < 262144) w.send(b); }
@@ -70,7 +77,7 @@ class Sala {
   difundir(o, menos) { const t = JSON.stringify(o); for (const j of this.jugadores) if (j !== menos) j.crudo(t); }
   resumen() {
     return { tipo: 'sala', codigo: this.codigo, publica: this.publica, estado: this.estado, config: this.config, anfitrion: this.anfitrion?.id ?? '', cuentaEn: this.cuentaEn, max: 8,
-      jugadores: this.jugadores.map((j) => ({ id: j.id, nombre: j.nombre, auto: j.auto, color: j.color, piloto: j.piloto, listo: j.listo, conectado: j.conectado })) };
+      jugadores: this.jugadores.map((j) => ({ id: j.id, nombre: j.nombre, auto: j.auto, color: j.color, piloto: j.piloto, listo: j.listo, conectado: j.conectado, voz: j.voz })) };
   }
   avisar() { this.usadaEn = ahora(); this.difundir(this.resumen()); }
 
@@ -298,10 +305,14 @@ export class Casa {
         const libre = [...this.salas.values()].filter((o) => o.publica && o.estado === 'espera' && o.jugadores.length < 8).sort((a, b) => b.jugadores.length - a.jugadores.length)[0];
         if (libre) libre.entrar(j); else this.crear(j, { publica: true, config: m.config }); return;
       }
+      case 'voz': { const n = entero(m.nivel, 0, 2, 0); if (n === j.voz) return; j.voz = n; if (s) s.avisar(); return; }
       case 'salir': if (s) { s.salir(j); j.enviar({ tipo: 'fuera', motivo: 'saliste' }); } return;
     }
-    if (!s) return err('sin_sala');
+    if (!s) return m.tipo === 'senal' || m.tipo === 'hielo' ? undefined /* llegó tarde: ya había salido */ : err('sin_sala');
     switch (m.tipo) {
+      // la voz de dos personas de la misma sala: se pasa el mensaje, sólo si las dos la quieren
+      case 'senal': { const o = s.jugadores.find((x) => x.id === m.para); if (o && o !== j && o.conectado && o.voz && j.voz && esObj(m.datos)) o.enviar({ tipo: 'senal', de: j.id, datos: m.datos }); return; }
+      case 'hielo': return void servidoresDeVoz().then((servidores) => j.enviar({ tipo: 'hielo', servidores }));
       case 'listo': if (s.estado !== 'espera') return; j.listo = m.listo === true; s.revisarListos(); return s.avisar();
       case 'auto': if (s.estado !== 'espera') return; j.auto = idSano(m.auto, j.auto); j.color = entero(m.color, 0, 0xffffff, j.color); j.piloto = idSano(m.piloto, j.piloto); return s.avisar();
       case 'config': if (!manda) return err('no_sos_anfitrion'); if (s.estado !== 'espera') return err('en_carrera'); s.config = validarConfig(m.config, s.config); if (typeof m.publica === 'boolean') s.publica = m.publica; for (const o of s.jugadores) if (o !== j) o.listo = false; s.revisarListos(); return s.avisar();

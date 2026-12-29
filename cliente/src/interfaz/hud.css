@@ -106,3 +106,10 @@
 .h-nombres{position:absolute;inset:0;pointer-events:none;z-index:-1}.h-nombres b{position:absolute;left:0;top:0;font-size:1.5em;font-weight:900;white-space:nowrap;padding:.12em .5em .16em;background:var(--celeste);color:var(--tinta);clip-path:polygon(.3em 0,100% 0,calc(100% - .3em) 100%,0 100%);will-change:transform,opacity;opacity:0}
 .h-espera{position:absolute;left:50%;bottom:calc(var(--sb,0px) + 1.1em);transform:translateX(-50%);border:0;background:var(--tinta);color:var(--hueso);font:800 1.5em var(--xc);padding:.45em 1.1em .5em;white-space:nowrap;pointer-events:auto;cursor:pointer}.h-espera[hidden]{display:none}.hud:not(.termino) .h-espera{bottom:auto;top:calc(var(--st,0px) + 21%)}
 .hud.termino:has(.h-espera:not([hidden])) .h-auto{visibility:hidden}
+/* recorrido libre: no hay puestos ni reloj que mirar */
+.hud.libre :is(.h-puesto,.h-tabla,.h-tiempo){display:none}
+/* voz: mi micrófono y quién habla, debajo de la tabla */
+.h-voz{position:absolute;left:calc(var(--sl) + 1.5em);top:calc(var(--st) + 16.6em);display:flex;align-items:center;gap:.5em}.h-voz[hidden]{display:none}.h-voz button{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:.35em;padding:.3em .5em;background:rgba(12,18,24,.62);cursor:pointer;pointer-events:auto;touch-action:none}.h-voz svg{width:1.5em;height:1.5em}.h-voz kbd{font:900 1.05em var(--xc)}.h-voz kbd:empty{display:none}
+.h-voz button.si{background:var(--hueso);color:var(--tinta)}.h-voz button.habla{background:var(--celeste);color:var(--tinta)}.h-voz p{margin:0;font-size:1.25em;font-weight:900;color:var(--celeste);text-shadow:0 0 .2em var(--tinta),0 0 .2em var(--tinta);max-width:24em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* con el dedo: arriba, al lado de la tabla (abajo la zona de dirección taparía el toque) */
+.hud.tactil-si .h-voz{left:calc(var(--sl) + 13.5em);top:calc(var(--st) + 3.2em)}.hud.tactil-si .h-voz button{width:44px;height:44px;justify-content:center;padding:0}:has(>.tactil.zurdo:not([hidden]))>.hud.tactil-si .h-voz{left:calc(var(--sl) + 1.5em);top:calc(var(--st) + 4em)}

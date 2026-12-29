@@ -23,10 +23,13 @@ WebSocket en `/ws` (en desarrollo, Vite lo redirige de 5180 a 8180). Control en 
 | `cargado` | | terminó de cargar el mundo |
 | `detonar` | `id, slot, energia, blanco?, destino?` | `slot` propio, o de un bot si es anfitrión. Quien la pide decide a quién va y cómo le va (`pleno`, `esquiva`, `tarde`): así todos ven lo mismo |
 | `destrozo` | `slot, autor` | lo avisa la máquina del que explotó; el servidor le anota el destrozo al autor |
+| `voz` | `nivel` | 0 sin voz, 1 escucha, 2 micrófono abierto; se ve en `sala.jugadores[].voz` |
+| `senal` | `para, datos` | presentación de la voz entre dos personas de la sala: el servidor la pasa sin mirarla, sólo si las dos tienen voz |
+| `hielo` | | pide los servidores para conectar la voz |
 | `oculto` | `oculto` | pestaña en segundo plano: si era anfitrión, los bots pasan a otro |
 
 ## Servidor → cliente
-`bienvenida, pong, error {codigo}, sala, salas, fuera, preparar, largada {en}, detonacion {id, slot, nivel, t, energia, vez, blanco?, destino?}, detonacion_no {id, slot, motivo}, rearmada {id}, destrozo {slot, autor}, eliminado {slot, puesto, quedan, t, proxima}, llegada {slot, tiempo, puesto}, cierre {en}, resultados {filas}, anfitrion {id, slot}, caida {id, slot, hasta}, regreso {id, slot}, abandono {slot}`. Los tipos exactos están en `EventosRed` (`red.ts`).
+`bienvenida, pong, error {codigo}, sala, salas, fuera, preparar, largada {en}, detonacion {id, slot, nivel, t, energia, vez, blanco?, destino?}, detonacion_no {id, slot, motivo}, rearmada {id}, destrozo {slot, autor}, eliminado {slot, puesto, quedan, t, proxima}, llegada {slot, tiempo, puesto}, cierre {en}, resultados {filas}, anfitrion {id, slot}, caida {id, slot, hasta}, regreso {id, slot}, abandono {slot}, senal {de, datos}, hielo {servidores}`. Los tipos exactos están en `EventosRed` (`red.ts`).
 
 Secuencia: `iniciar` → `preparar` → cada uno carga y manda `cargado` (tope 60 s) → `largada` (4 s de cuenta) → estados → `llegada`… → `cierre` (30 s desde el primero) → `resultados` → la sala vuelve a `espera`.
 
@@ -53,7 +56,13 @@ Con 8 autos: unos 6,5 KB/s de bajada por jugador.
 - **Eliminación**: cada 20 s sale el de menor progreso.
 
 ## Límites
-Mensaje de hasta 4 KB, 20 textos/s y 30 binarios/s (con ráfaga), 64 conexiones por IP, 6 salas (`RYE_MAX_SALAS`), 2 por IP (`RYE_SALAS_POR_IP`; en la red de la casa no cuenta), 15 minutos sin uso y la sala se cierra (`fuera {motivo: 'dormida'}`), 60 faltas = desconexión (1008). Reconexión: 15 s guardando el lugar; después, `abandono`.
+Mensaje de hasta 8 KB, 20 textos/s y 30 binarios/s (con ráfaga), 64 conexiones por IP, 6 salas (`RYE_MAX_SALAS`), 2 por IP (`RYE_SALAS_POR_IP`; en la red de la casa no cuenta), 15 minutos sin uso y la sala se cierra (`fuera {motivo: 'dormida'}`), 60 faltas = desconexión (1008). Reconexión: 15 s guardando el lugar; después, `abandono`.
+
+## Voz
+`cliente/src/red/voz.ts`. El sonido va directo entre navegadores (WebRTC): por el servidor pasan sólo los mensajes para presentarse.
+- Dos personas se conectan cuando las dos tienen voz y al menos una abrió el micrófono. Llama la del `id` menor. Quien no tiene micrófono escucha igual.
+- Cada llamada lleva un número (`k`): lo que llega de una anterior se descarta. Si algo se pierde, se reintenta 4 veces.
+- `hielo` devuelve lista vacía salvo que el servidor tenga `RYE_TURN_ID` y `RYE_TURN_CLAVE` (puente de Cloudflare); vacía = se usan servidores públicos.
 
 ## Lista de salas y servidor aparte
 - `GET /api/salas` → `{activas, max, salas: [{codigo, publica, estado, anfitrion, jugadores, max, config}]}`: todas las prendidas. En las que son con código, `codigo` va en `null`. La pantalla Online la pide cada 5 s.

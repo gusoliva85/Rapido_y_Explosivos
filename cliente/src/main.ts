@@ -14,6 +14,7 @@ import { Vitrina } from './carrera/vitrina';
 import { AUTOS } from './autos/catalogo';
 import { Red, type ConfigSala, type Preparacion, type Tablero } from './red/red';
 import { Enlace } from './red/enlace';
+import { Voz } from './red/voz';
 import { pilotoGuardado } from './pilotos/aspectos';
 
 const q = new URLSearchParams(location.search), raiz = document.getElementById('interfaz')!, lienzo = document.getElementById('lienzo') as HTMLCanvasElement;
@@ -27,21 +28,23 @@ const res = new ResolucionDinamica(() => ajustar());
 function ajustar() { camara.aspect = innerWidth / innerHeight; camara.updateProjectionMatrix(); const e = ctx.calidad.escala; render.setDrawingBufferSize(innerWidth, innerHeight, (vitrina?.visible || partida?.mostrandoPodio) && ctx.calidad.nivel !== 'bajo' ? Math.max(1.5, e) : e * res.factor); /* el garage no tiene suavizado: va con más puntos */ partida?.redimensionar(); }
 function aplicarCalidad() { ctx.calidad = calidadDe(nivel()); render.shadowMap.enabled = ctx.calidad.sombras > 0; render.shadowMap.type = THREE.PCFShadowMap; camara.far = 4000; ajustar(); }
 
+const NADIE: ReadonlySet<string> = new Set(); let voz: Voz | null = null;
 const audio = new Audio(), hud = new Hud(raiz), con = new Controles(raiz);
 const volumen = () => { const o = guardado.opciones; audio.volumen({ general: o.volGeneral, musica: o.volMusica, efectos: o.volEfectos }); audio.elegirMusica(o.musica); };
 const menus = new Menus(raiz, {
   online: {
-    crear: (publica, apodo, codigo) => void conRed(apodo, (r) => { const f = guardado.progreso.rapida; r.crearSala(publica, { circuito: f.circuito, modo: f.modo, vueltas: f.vueltas, horario: f.horario, dificultad: f.dificultad, bots: true }, codigo); }),
+    crear: (publica, apodo, codigo) => void conRed(apodo, (r) => { const f = guardado.progreso.rapida; r.crearSala(publica, { circuito: f.circuito, modo: f.modo === 'libre' ? 'carrera' : f.modo, vueltas: f.vueltas, horario: f.horario, dificultad: f.dificultad, bots: true }, codigo); }),
     unirse: (codigo, apodo) => void conRed(apodo, (r) => r.unirse(codigo)),
     listo: (si) => red?.listo(si), iniciar: () => red?.iniciar(), configurar: (c: Partial<ConfigSala>, publica) => red?.configurar(c, publica), salir: () => red?.salirDeSala(),
     elegirAuto: () => mandarAuto(), elegirPiloto: () => mandarAuto(), invitacion: (codigo) => `${origen}/?sala=${codigo}`,
+    voz: { get activa() { return guardado.opciones.voz; }, get micro() { return voz?.micro ?? 'cerrado'; }, get error() { return voz?.error ?? ''; }, get hablando() { return voz?.hablando ?? NADIE; }, get callados() { return voz?.callados ?? NADIE; }, alternar: () => void voz?.alternar(), callar: (id) => voz?.callar(id) },
   },
   correr: (cfg) => void correr(cfg), sonar: (n) => audio.efecto(n),
   alElegirAuto: (id, color) => { vitrina ??= new Vitrina(ctx); void vitrina.mostrar(id, color); },
   alElegirPiloto: (codigo, apodo, vista, nuevo) => { vitrina ??= new Vitrina(ctx); void vitrina.mostrarPiloto(codigo, apodo, vista, nuevo); },
   alCambiarPantalla: (p) => { mirarSalas(p === 'online'); if (partida?.terminada && p && p !== 'resultados' && p !== 'carga') { soltarPartida(); menus.escena3d(false); } /* de los resultados a los menús: la carrera de fondo se apaga */ if (partida) return; const g = p === 'garage' || p === 'piloto'; if (g) vitrina ??= new Vitrina(ctx); vitrina?.activar(g); vitrina?.modoPiloto(p === 'piloto'); ajustar(); menus.escena3d(g); if (p) audio.musica('menu'); },
 });
-con.alCambiarDispositivo = (d) => hud.dispositivo(d); hud.dispositivo(con.dispositivo); hud.alTocarObjetivo = (n) => con.pedir(n);
+con.alCambiarDispositivo = (d) => { hud.dispositivo(d); pintarVoz(); }; hud.dispositivo(con.dispositivo); hud.alTocarObjetivo = (n) => con.pedir(n);
 
 // ---------- en línea
 /** dónde están las salas: en la misma dirección que el juego, o en un servidor aparte (VITE_SERVIDOR al compilar, docs/PUBLICAR.md) */
@@ -59,13 +62,19 @@ async function buscarOrigen() { if (APARTE || !/^(localhost|127\.|\[::1\])/.test
 let autoDicho = '';
 function mandarAuto() { if (!red?.sala || red.sala.estado !== 'espera') return; const g = guardado.progreso, a = AUTOS.find((x) => x.id === g.auto) ?? AUTOS[0], color = a.colores.includes(g.color) ? g.color : a.colores[0], piloto = pilotoGuardado(g.piloto, g.aspectos).codigo, k = `${red.sala.codigo} ${a.id} ${color} ${piloto}`; if (k === autoDicho) return; autoDicho = k; red.elegirAuto(a.id, color, piloto); }
 function armarRed() {
-  const r = new Red(URL_RED);
-  r.en('sala', (s) => { menus.sala(s, r.id); mandarAuto(); }); r.en('error', (e) => { if (partida || cargando) console.warn('[red]', e.texto); else menus.avisoOnline(e.texto); });
+  const r = new Red(URL_RED), v = (voz = new Voz(r, () => ({ activa: guardado.opciones.voz, volumen: guardado.opciones.volVoces })));
+  v.alCambiar = () => { menus.vozCambio(); pintarVoz(); }; v.alHablar = () => { menus.vozHabla(); pintarVoz(); };
+  r.en('sala', (s) => { v.actualizar(s); menus.sala(s, r.id); mandarAuto(); pintarVoz(); }); r.en('error', (e) => { if (partida || cargando) console.warn('[red]', e.texto); else menus.avisoOnline(e.texto); });
   r.en('preparar', (p) => { if (p.reanudado && enlace && enlace.prep.semilla === p.semilla) return; /* volvió de un corte: el enlace se pone al día solo */ if (p.slot < 0) return; void correrEnLinea(p); });
-  r.en('fuera', ({ motivo }) => { autoDicho = ''; menus.sala(null); if (motivo !== 'saliste') cortar(motivo === 'dormida' ? 'La sala se cerró porque nadie la usó por un buen rato.' : 'La sala se cerró.'); });
-  r.en('desconectado', ({ motivo }) => { autoDicho = ''; menus.sala(null); if (motivo !== 'saliste') cortar(motivo); });
+  r.en('fuera', ({ motivo }) => { autoDicho = ''; v.actualizar(null); pintarVoz(); menus.sala(null); if (motivo !== 'saliste') cortar(motivo === 'dormida' ? 'La sala se cerró porque nadie la usó por un buen rato.' : 'La sala se cerró.'); });
+  r.en('desconectado', ({ motivo }) => { autoDicho = ''; v.actualizar(null); pintarVoz(); menus.sala(null); if (motivo !== 'saliste') cortar(motivo); });
   return r;
 }
+/** en carrera: mi micrófono y los nombres de los que hablan. Si no hay nadie más en la sala, no se muestra */
+function pintarVoz() { const s = red?.sala, v = voz; if (!s || !v || !guardado.opciones.voz || s.jugadores.length < 2) return hud.voz(null); hud.voz({ abierto: v.micro === 'abierto', hablo: v.hablando.has(red!.id), quienes: s.jugadores.filter((j) => j.id !== red!.id && v.hablando.has(j.id)).map((j) => j.nombre), aviso: v.error }); }
+const alternarMicro = () => { if (red?.sala && guardado.opciones.voz) void voz?.alternar(); };
+hud.alTocarMicro = con.alMicro = alternarMicro;
+addEventListener('keydown', (e) => { if (e.code === 'KeyM' && !e.repeat && !e.ctrlKey && !e.altKey && !e.metaKey && (e.target as HTMLElement)?.tagName !== 'INPUT') alternarMicro(); }, true);
 /** se perdió la carrera en línea: vuelve a la pantalla Online con el motivo */
 function cortar(motivo: string) { const corria = enlace && (cargando || (partida && !partida.mostrandoPodio && menus.abierto !== 'resultados')); if (!corria) return menus.avisoOnline(motivo); enlace?.liberar(); if (cargando) { cortado = motivo; return; } dejarDePausar(); soltarPartida(); menus.escena3d(false); menus.abrirOnline(); menus.avisoOnline(motivo); audio.musica('menu'); }
 let cortado = '';
@@ -110,11 +119,11 @@ function cuadro(ahora: number) {
   requestAnimationFrame(cuadro); const ms = ahora - ultimo, dt = Math.min(0.05, Math.max(0, ms / 1000)); ultimo = ahora; if (cargando) return;
   if (partida) { if (!partida.pausada && !partida.mostrandoPodio) res.cuadro(ms, dt); /* antes de dibujar: cambiar el tamaño borra el lienzo */ partida.cuadro(dt); } else if (vitrina?.visible) vitrina.cuadro(dt);
 }
-addEventListener('resize', () => { ajustar(); if (!enlace && matchMedia('(orientation:portrait) and (pointer:coarse)').matches) pausar(); /* el cartel de girar el teléfono tapa todo */ }); guardado.alCambiar(() => { volumen(); if (!partida && calidadDe(nivel()).nivel !== ctx.calidad.nivel) aplicarCalidad(); });
+addEventListener('resize', () => { ajustar(); if (!enlace && matchMedia('(orientation:portrait) and (pointer:coarse)').matches) pausar(); /* el cartel de girar el teléfono tapa todo */ }); guardado.alCambiar(() => { volumen(); voz?.opciones(); pintarVoz(); if (!partida && calidadDe(nivel()).nivel !== ctx.calidad.nivel) aplicarCalidad(); });
 for (const ev of ['pointerdown', 'keydown', 'touchend'] as const) addEventListener(ev, () => audio.iniciar(), { once: true });
 iniciarPWA(); aplicarCalidad(); volumen();
 (window as any).__otra = () => { if (ultimaCfg) void correr(ultimaCfg); };
-(window as any).__juego = { ctx, get partida() { return partida; }, menus, res, THREE };
+(window as any).__juego = { ctx, get partida() { return partida; }, get voz() { return voz; }, menus, res, THREE };
 if (q.has('correr')) { // acceso directo para pruebas: ?correr&modo=&horario=&auto=&ia&adelantar=segundos&calidad=&energia=3 (sólo sin red)
   const a = AUTOS.find((x) => x.id === q.get('auto')) ?? AUTOS[0];
   menus.abrir('titulo'); void correr({ circuito: q.get('circuito') || 'puerto_madero_diques', modo: (q.get('modo') as any) || 'carrera', vueltas: +(q.get('vueltas') || 2), horario: (q.get('horario') as any) || 'atardecer', auto: a.id, color: a.colores[0], piloto: 'base', rivales: +(q.get('rivales') || 7), dificultad: 0.5 });

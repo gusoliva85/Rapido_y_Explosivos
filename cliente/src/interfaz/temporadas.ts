@@ -10,7 +10,17 @@ export const MODOS: Record<Modo, { nombre: string; corto: string; regla: string 
   carrera: { nombre: 'Carrera', corto: 'Carrera', regla: 'Gana el primero en completar las vueltas.' },
   tramo: { nombre: 'Punto a punto', corto: 'Tramo', regla: 'De A a B, una sola pasada. No hay revancha.' },
   eliminacion: { nombre: 'Eliminación', corto: 'Elimina', regla: 'Cada 20 segundos vuela el último.' },
+  libre: { nombre: 'Recorrido libre', corto: 'Libre', regla: 'Vos solo, sin tiempo, sin meta y con la barra siempre llena. Para mirar la pista tranquilo.' },
 };
+/** El recorrido libre es de prueba: aparece jugando en la compu o en la red de la casa. En la página publicada no se ve, salvo en el navegador que haya entrado una vez con `?libre` (con `?libre=no` se vuelve a esconder). */
+export const libreHabilitado = (() => {
+  const CLAVE = 'rye.libre', q = new URLSearchParams(location.search).get('libre'); try { if (q === 'no') localStorage.removeItem(CLAVE); else if (q !== null) localStorage.setItem(CLAVE, '1'); if (localStorage.getItem(CLAVE)) return true; } catch { if (q !== null && q !== 'no') return true; }
+  return /^(localhost|127\.|\[::1\]|10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/.test(location.hostname);
+})();
+/** los que se pueden correr en línea */
+export const MODOS_EN_LINEA = (Object.keys(MODOS) as Modo[]).filter((m) => m !== 'libre');
+/** los de la carrera rápida */
+export const MODOS_RAPIDA = libreHabilitado ? [...MODOS_EN_LINEA, 'libre' as Modo] : MODOS_EN_LINEA;
 export const HORARIOS: Record<Horario, string> = { amanecer: 'Amanecer', dia: 'Mediodía', atardecer: 'Atardecer', noche: 'Noche' };
 
 /** vueltas de siempre en cada circuito: la Costanera mide el doble que las otras, así que va a una sola */

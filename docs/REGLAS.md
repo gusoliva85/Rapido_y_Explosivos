@@ -136,3 +136,8 @@ Lo que ya le gusta y no se toca: el video de la caída ("está perfecto, muy par
 93. **Siempre se puede volver atrás**: el manejo anterior queda guardado en `respaldo/manejo-v1` y se elige en Opciones → Manejo → Física de los autos → «Clásica». No borrar ninguno de los dos hasta que Gustavo decida.
 94. **Criterio de muerte** (reemplaza a la 10 y a la parte de «sin explotar» de la 26, solo en el manejo nuevo): te destruís según el golpe que recibís. De punta y fuerte, sí; de costado o raspando, casi nunca; si venías derrapando, se perdona más. Vale contra paredes y contra restos quietos. Los rivales también se rompen, pero aguantan más; y durante el video de una SÚPER el piloto automático no te puede estrellar.
 95. **Cada auto se maneja distinto**: los livianos ganan por trazada, los de cola larga viven de costado, los pesados empujan, aguantan y se hamacan.
+
+## Pedido para publicar (28/12)
+96. **Recorrido libre**: solo, sin vueltas, tiempo ni meta, con la barra siempre llena, para mirar la pista tranquilo. Por ahora es sólo para Gustavo: en la página publicada no se ve (`?libre` lo muestra). «Si es mucho lío, no es necesario».
+97. **Online: crear o buscar partida.** Crear: pública o privada (con código). Buscar: la lista de las que esperan gente, o entrar con el código de una invitación. Partidas **para amigos**: más adelante.
+98. **Micrófono abierto entre los que juegan**, y quien no tiene micrófono escucha igual. No es imprescindible (en la compu se puede usar Discord): nunca tiene que complicar el juego. Arranca cerrado y se puede silenciar a cada uno.

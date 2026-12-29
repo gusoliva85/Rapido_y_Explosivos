@@ -103,3 +103,8 @@
 .m-lema .m-listo:not(:focus){background:var(--hueso)!important;color:var(--rojo)}
 @media (max-height:500px){.m-toques{-webkit-mask-image:linear-gradient(#000 82%,transparent);mask-image:linear-gradient(#000 82%,transparent);padding-bottom:3.4em}}
 .m-lobby{grid-template-rows:minmax(0,1fr) auto}.m-lobby ol{max-height:100%;overflow-y:auto;scrollbar-width:thin}@media (max-height:500px){.m-lobby{gap:.6em 2em}.m-lobby li{height:2.2em}.m-lobby section .m-direccion{margin:.1em 0 .3em}.menus[data-p=online] .m-cab{margin-bottom:.4em}.m-lobby .m-largar{font-size:2em}.m-red h2{margin-top:.2em}}
+/* voz: el botón de cada uno en la sala; el que habla se prende */
+.m-lobby li{grid-template-columns:1fr 1.1fr 5em 2.6em}.m-lobby li.libre{grid-template-columns:1fr}.m-voz{display:grid!important;place-items:center;justify-self:end;width:2.4em;height:2.4em}.m-voz svg{width:1.55em;height:1.55em}.m-voz.no{opacity:.38}.m-voz:focus{background:var(--hueso);color:var(--tinta);outline:0}
+.m-lobby li.habla{box-shadow:inset .45em 0 0 var(--celeste)}.m-lobby li.habla .m-voz{color:var(--celeste);opacity:1}.m-lobby li.habla .m-voz:focus{color:var(--tinta)}
+.m-micro svg{width:1.1em;height:1.1em;vertical-align:-.18em;margin-right:.4em}.m-micro.si{background:var(--celeste)!important;color:var(--tinta)}
+.m-aclara{font-size:1.05em;margin-top:.5em!important;max-width:27em}@media (max-height:500px){.m-aclara{display:none}}
