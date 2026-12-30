@@ -3,6 +3,7 @@ import type { Pista, Ruta } from '../nucleo/pista';
 import { dentro, distPol, lim } from './geo';
 import { madero, nueve, Z, type Tema } from './zona';
 import { barranca } from './nueve/barranca';
+import { PUENTECITO } from './reserva_paseo';
 
 export type { Tema };
 /** ancho del borde de la torre que cae y de la cámara que la filma: ahí no se levanta nada */
@@ -35,11 +36,11 @@ export const frenteYPF = (x: number, z: number) => madero() && ((x > -45 && x < 
 export const frenteLuna = (x: number, z: number) => madero() && x > -690 && x < -560 && z > -900 && z < -690;
 export const vistaCarguero = (x: number, z: number) => madero() && x > -240 && x < -60 && z > 610 && z < 960;
 
-export interface Recorrido { temas: { s: number; t: Tema }[]; tierra: [number, number]; madera: [number, number]; losa: [number, number]; baldosa: [number, number][]; suelos: [number, number, 4 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15, string][] }
+export interface Recorrido { temas: { s: number; t: Tema }[]; tierra: [number, number]; madera: [number, number][]; losa: [number, number]; baldosa: [number, number][]; suelos: [number, number, 4 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15, string][] }
 let actual: Recorrido | null = null, dueña: Pista | null = null;
 export function leer(pista: Pista): Recorrido {
   if (actual && dueña === pista) return actual; const S = (x: number, z: number) => pista.sDe(x, z);
-  const pm = madero(), NO: [number, number] = [-1, -1]; dueña = pista; return (actual = { suelos: Z.suelos.map(([a, b, t, q]) => [S(...a), S(...b), t, q]), baldosa: Z.baldosa.map(([a, b]) => [S(...a), S(...b)]), temas: Z.inicios.map(([x, z, t]) => ({ s: S(x, z), t })).sort((a, b) => a.s - b.s), tierra: pm ? [S(503, 138), S(684, 744)] : NO, madera: pm ? [S(392, 170), S(503, 138)] : NO, losa: pm ? [S(-100, -156), S(-332, -134)] : NO });
+  const pm = madero(), NO: [number, number] = [-1, -1]; dueña = pista; return (actual = { suelos: Z.suelos.map(([a, b, t, q]) => [S(...a), S(...b), t, q]), baldosa: Z.baldosa.map(([a, b]) => [S(...a), S(...b)]), temas: Z.inicios.map(([x, z, t]) => ({ s: S(x, z), t })).sort((a, b) => a.s - b.s), tierra: pm ? [S(503, 138), S(684, 744)] : NO, madera: pm ? [[S(392, 170), S(503, 138)], [S(...PUENTECITO[0]), S(...PUENTECITO[1])]] : [], losa: pm ? [S(-100, -156), S(-332, -134)] : NO });
 }
 export function temaEn(s: number): Tema { const T = actual!.temas; for (let i = T.length - 1; i >= 0; i--) if (s >= T[i].s) return T[i].t; return T[T.length - 1].t; }
 /** borde propio del lugar en la principal, o nada */
@@ -49,9 +50,9 @@ export function miradorEn(pista: Pista, s: number) { if (mir?.p !== pista) mir =
 export function bordeEn(s: number) { for (const [a, b, , q] of actual!.suelos) if (s >= a && s < b) return q; return ''; }
 /** 0 asfalto, 4 tierra, 5 madera, 6 losa clara, 8 baldosa de peatonal, 9 polvo de ladrillo, 10 andén con rieles, 11 mármol */
 export function piso(pista: Pista, r: Ruta, i: number): 0 | 4 | 5 | 6 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 {
-  if (r.id === 'sendero') return 4; if (r.id === 'subte') { const k = i % r.n, x = r.x[k], z = r.z[k]; return x < -246 && z > -392 && (z > -272 || z < -291) ? 9 : 0; } /* cruza Plaza Lavalle por los senderos */ if (r.id === 'vereda') return 8; const R = leer(pista), s = (i % r.n) * (r.largo / (r.cerrada ? r.n : r.n - 1)); if (r.id === 'avion' && s < 1000) return 15; /* plataforma y pista de aterrizaje: el piso ya está */ if (r !== pista.principal) return 0;
+  if (r.id === 'sendero') return 4; if (r.id === 'subte') return 0; if (r.id === 'vereda') return 8; const R = leer(pista), s = (i % r.n) * (r.largo / (r.cerrada ? r.n : r.n - 1)); if (r.id === 'avion' && s < 1000) return 15; /* plataforma y pista de aterrizaje: el piso ya está */ if (r !== pista.principal) return 0;
   for (const [a, b, t] of R.suelos) if (s >= a && s < b) return t;
-  const en = (a: [number, number]) => s >= a[0] && s < a[1]; return en(R.tierra) ? 4 : en(R.madera) ? 5 : en(R.losa) ? 6 : R.baldosa.some(en) ? 8 : 0;
+  const en = (a: [number, number]) => s >= a[0] && s < a[1]; return R.madera.some(en) ? 5 : en(R.tierra) ? 4 : en(R.losa) ? 6 : R.baldosa.some(en) ? 8 : 0;
 }
 
 /** Relieve de la Reserva: acompaña la altura de la pista y se arruga en médanos lejos de ella */

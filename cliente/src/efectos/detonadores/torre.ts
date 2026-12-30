@@ -66,7 +66,7 @@ export class Torre extends Base {
     this.en(TC + 0.28, () => { const [X, , Z] = q(18, 0, 44); F.explosion(X, 2, Z, 1.6, { semilla: 352, mudo: true, escombros: 20 }); F.derrumbe(X, 0, Z, 12, 16, 15, 7, 8); });
     this.en(TC + 0.95, () => { const [X, , Z] = q(24, 0, 42); F.derrumbe(X, 0, Z, 13, 20, 15, 8, 9); F.rafaga(X, 3, Z, 140, 26, 1.4); F.sonar('golpe', X, 3, Z, 1.6); F.sacudir(X, 0, Z, 1.5); });
     for (let i = 0; i < 3; i++) this.en(TC + 1.4 + i * 0.5, () => { const [X, , Z] = q(-14 + i * 16, 0, 40 + i * 5); F.explosion(X, 3, Z, 0.8, { semilla: 360 + i, humo: 0.4, marca: false }); });
-    this.peligroCalle(0, 0, 88, TC - 0.05, TC + 0.3, 'letal', 1); /* el derrumbe se lleva a todos los que andan por ahí */ this.peligroCalle(0, 0, 21, TC - 0.05, TC + 0.7, 'letal', 1); for (const s of [-1, 1]) this.peligroCalle(s * 26, 0, 15, TC + 0.05, TC + 0.7, 'letal', 1); this.peligroCalle(0, 0, 125, TC, TC + 0.9, 'onda', 18); this.peligros.push({ x: def.x, z: def.z, radio: 24, desde: 0, hasta: 2.2, tipo: 'letal', fuerza: 1 });
+    this.impactar(this.ox, this.oz, TC); this.peligroCalle(0, 0, 21, TC - 0.05, TC + 0.7, 'letal', 1); for (const s of [-1, 1]) this.peligroCalle(s * 26, 0, 15, TC + 0.05, TC + 0.7, 'letal', 1); this.peligros.push({ x: def.x, z: def.z, radio: 24, desde: 0, hasta: 2.2, tipo: 'letal', fuerza: 1 });
   }
   /** La torre acostada: quedó cruzada sobre la avenida y sobre la trinchera del Bajo. Se pasa por ABAJO, así que se le ven las losas paradas y la fachada rota; y la calzada partida que baja hasta la autopista.
    *  Coordenadas del grupo: z a lo largo (de la base a la punta), x a lo ancho, y arriba. */

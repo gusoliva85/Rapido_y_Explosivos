@@ -70,7 +70,7 @@ export const PARS = `precision highp sampler2DArray;
 uniform sampler2DArray tSup,tSupN,tFach,tFachN; uniform sampler2D tRuido,tPlano,tLuz,tSombraL; uniform mat4 mSombraL; uniform vec4 uPlano; uniform float uTunel,uSombraL,uTiempo,uFarol,uVentana,uHumedad; uniform vec3 uColFarol,uSolV,uSolC,uAmbA,uAmbB;
 varying vec3 vMundo; varying vec3 vNorM;
 // adentro del túnel no llega el cielo: 0 afuera, 1 bien adentro
-float enTunel(vec3 p){ if(uTunel<.5||p.y>-.7) return 0.; if(uTunel>1.5) return smoothstep(44.,16.,p.z)*smoothstep(-548.,-515.,p.z); return smoothstep(284.,312.,p.z)*(1.-step(-40.,p.x)*smoothstep(474.,446.,p.z)); }
+float enTunel(vec3 p){ if(uTunel<.5||p.y>-.7) return 0.; if(uTunel>1.5) return smoothstep(44.,16.,p.z)*smoothstep(-548.,-515.,p.z)*(1.-step(p.z,-196.)*smoothstep(-284.,-272.,p.x)); /* el cráter de Libertad está a cielo abierto */ return smoothstep(284.,312.,p.z)*(1.-step(-40.,p.x)*smoothstep(474.,446.,p.z)); }
 float azg(vec2 p){ vec3 q=fract(vec3(p.xyx)*.1031); q+=dot(q,q.yzx+33.33); return fract((q.x+q.y)*q.z); }
 float sombraLejos(vec3 p){ if(uSombraL<.5) return 1.; vec3 c=(mSombraL*vec4(p,1.)).xyz; if(any(greaterThan(abs(c.xy-.5),vec2(.495)))) return 1.; vec2 t=1./vec2(textureSize(tSombraL,0)); float s=0.; vec2 f=fract(c.xy/t-.5); vec2 b=(floor(c.xy/t-.5)+.5)*t; float z=c.z-.0011;
  float a=step(z,texture2D(tSombraL,b).r),d=step(z,texture2D(tSombraL,b+vec2(t.x,0.)).r),e=step(z,texture2D(tSombraL,b+vec2(0.,t.y)).r),g=step(z,texture2D(tSombraL,b+t).r); return mix(mix(a,d,f.x),mix(e,g,f.x),f.y); }

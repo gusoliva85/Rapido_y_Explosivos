@@ -1,5 +1,5 @@
 // Qué se puede llevar puesto y cuánto cuesta. Módulo puro, sin THREE: también lo leen las pruebas en Node.
-export type TipoRompible = 'mesa' | 'flores' | 'diarios' | 'cajones' | 'pizarra';
+export type TipoRompible = 'mesa' | 'flores' | 'diarios' | 'cajones' | 'pizarra' | 'sillon' | 'mesita' | 'libros' | 'banco' | 'valija' | 'cesto' | 'molinete';
 /** a, b: medio ancho y medio fondo (m) de lo que se choca · frena: parte de la velocidad que se pierde al llevárselo · ruido: efecto de sonido y fuerza */
 export const ROMPIBLES: Record<TipoRompible, { a: number; b: number; frena: number; ruido: [string, number] }> = {
   mesa: { a: 1.15, b: 1.15, frena: 0.045, ruido: ['vidrio', 1] },
@@ -7,6 +7,15 @@ export const ROMPIBLES: Record<TipoRompible, { a: number; b: number; frena: numb
   diarios: { a: 1.4, b: 0.75, frena: 0.06, ruido: ['golpe', 0.5] },
   cajones: { a: 0.95, b: 0.6, frena: 0.045, ruido: ['golpe', 0.4] },
   pizarra: { a: 0.4, b: 0.35, frena: 0.015, ruido: ['golpe', 0.2] },
+  // muebles de adentro: casi no frenan, están para llevárselos puestos
+  sillon: { a: 0.36, b: 0.36, frena: 0.008, ruido: ['golpe', 0.4] },
+  mesita: { a: 0.45, b: 0.45, frena: 0.012, ruido: ['vidrio', 0.6] },
+  libros: { a: 0.45, b: 0.35, frena: 0.006, ruido: ['golpe', 0.25] },
+  // de estación
+  banco: { a: 1.05, b: 0.4, frena: 0.02, ruido: ['golpe', 0.55] },
+  valija: { a: 0.35, b: 0.3, frena: 0.004, ruido: ['golpe', 0.3] },
+  cesto: { a: 0.3, b: 0.3, frena: 0.006, ruido: ['metal', 0.4] },
+  molinete: { a: 0.45, b: 0.8, frena: 0.006, ruido: ['metal', 0.7] },
 };
 /** un puesto: tipo, metros sobre la ruta, metros a la derecha del eje y giro respecto de la calle */
 export type Puesto = [TipoRompible, number, number, number?];

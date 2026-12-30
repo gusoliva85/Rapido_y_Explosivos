@@ -5,7 +5,7 @@ import { areaP, dentro, Sectores, type Mat, type RGB } from './geo';
 import { materialMundo, type Uniformes } from './materiales';
 import { enCorredor, NEGRO } from './calzada';
 import { huecosBajo, SECO } from './bajo';
-import { huecosSubte } from './nueve/subte';
+import { huecoCrater, huecosSubte } from './nueve/subte';
 import { huecosPacifico } from './nueve/pacifico';
 import { piso, Relieve } from './recorrido';
 import { costanera, madero, nueve, Z } from './zona';
@@ -65,6 +65,8 @@ if(capa==0.){ c*=1.15; float cr=smoothstep(.03,0.,abs(texture2D(tRuido,w*.021).b
 c*=.6+.7*rB.g; c*=.82+.36*rC.g; float hum=clamp(uHumedad*.7+(rB.g-.5)*.8,0.,1.)*(1.-pa); c*=mix(1.,.68,hum*.7); rug=mix(rug,rug*.6,hum); float ch=smoothstep(.65-.1*uHumedad,.73-.1*uHumedad,rA.g*.5+rB.r*.5)*step(.05,uHumedad)*(1.-pa); c*=1.-ch*.4; rug=mix(rug,mix(.06,.13,smoothstep(.7,1.,uFarol)),ch);
 ocl=1.-mk.b*.75; c*=1.-mk.b*.3; diffuseColor.rgb=c*.9; vec2 nxy=(nn.xy*2.-1.)*(1.-ch*.95)*(1.-smoothstep(25.,90.,dist)); nM=normalize(vec3(nxy.x,1.,-nxy.y));` });
   mat.polygonOffset = true; mat.polygonOffsetFactor = 1; mat.polygonOffsetUnits = 4; const suelo = new THREE.Mesh(G, mat); suelo.receiveShadow = true; suelo.name = 'suelo'; suelo.renderOrder = 5; suelo.matrixAutoUpdate = false; grupo.add(suelo);
+  // el suelo que tapa el cráter de Libertad hasta que la SÚPER lo hunde (`mundo.ts` lo saca)
+  { const h = huecoCrater(pista); if (h) { const v: THREE.Vector2[] = []; for (let i = 0; i < h.length; i += 2) v.push(new THREE.Vector2(h[i], h[i + 1])); const f = new THREE.ShapeGeometry(new THREE.Shape(v)), q = f.attributes.position, p = new Float32Array(q.count * 3), n = new Float32Array(q.count * 3); for (let i = 0; i < q.count; i++) { p[i * 3] = q.getX(i); p[i * 3 + 1] = -0.031; p[i * 3 + 2] = q.getY(i); n[i * 3 + 1] = 1; } const x = Array.from(f.index!.array); for (let i = 0; i < x.length; i += 3) { const [a, b, c] = [x[i], x[i + 1], x[i + 2]]; if ((p[b * 3] - p[a * 3]) * (p[c * 3 + 2] - p[a * 3 + 2]) - (p[b * 3 + 2] - p[a * 3 + 2]) * (p[c * 3] - p[a * 3]) > 0) { x[i + 1] = c; x[i + 2] = b; } } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(p, 3)); g.setAttribute('normal', new THREE.BufferAttribute(n, 3)); g.setIndex(x); const t = new THREE.Mesh(g, mat); t.receiveShadow = true; t.name = 'suelo_tapa'; t.renderOrder = 5; t.matrixAutoUpdate = false; grupo.add(t); } }
   // ---- lomas y médanos de la Reserva: la misma tierra, siguiendo la altura de la pista ----
   { const p: number[] = [], ix2: number[] = [], id = new Int32Array(RE.W * RE.H).fill(-1), v = (i: number, j: number) => { const k = j * RE.W + i; if (id[k] < 0) { id[k] = p.length / 3; p.push(Relieve.X0 + i * Relieve.P, RE.h[k], Relieve.Z0 + j * Relieve.P); } return id[k]; }; for (let j = 0; j < RE.H - 1; j++) for (let i = 0; i < RE.W - 1; i++) { const k = j * RE.W + i, H = RE.h; if (Math.max(H[k], H[k + 1], H[k + RE.W], H[k + RE.W + 1]) < -0.02) continue; const a = v(i, j), b = v(i, j + 1), c = v(i + 1, j + 1), d = v(i + 1, j); ix2.push(a, b, c, a, c, d); }
     if (ix2.length) { const g2 = new THREE.BufferGeometry(); g2.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g2.setIndex(ix2); g2.computeVertexNormals(); g2.computeBoundingSphere(); const l = new THREE.Mesh(g2, mat); l.name = 'lomas'; l.receiveShadow = true; l.renderOrder = 4; l.matrixAutoUpdate = false; grupo.add(l); } }

@@ -2,6 +2,8 @@
 
 ## Interfaz
 - **Sofia Sans Condensed / Extra Condensed**: The Sofia Sans Project Authors, SIL OFL 1.1 (`cliente/public/fuentes/`, licencia en `OFL.txt`; archivos de Fontsource).
+- **Sansita Swashed**: The Sansita Swashed Project Authors (Omnibus-Type), SIL OFL 1.1 (`cliente/public/fuentes/`, licencia en `OFL-sansita.txt`). Es la letra de los emblemas de lugares.
+- **Figuras de los emblemas de lugares** (`cliente/src/interfaz/trazos.ts`): siluetas de Openclipart (dominio público) y una de Openverse (CC0); cada una lleva su número en el archivo.
 - **Lámina de los menús e íconos**: dibujo propio (`herramientas/arte.mjs`, `iconos.mjs`); los autos se entintan a partir del Realistic Car Pack de Quaternius, CC0.
 
 ## Escenarios

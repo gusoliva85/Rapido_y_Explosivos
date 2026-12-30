@@ -1,7 +1,7 @@
 // Pilotos de la máquina. Módulo puro (navegador y Node).
 import type { DefAuto, Detonable, Entrada, EstadoAuto, Obstaculo } from '../nucleo/tipos.ts';
 import type { Pista, Ruta } from '../nucleo/pista.ts';
-import { superAdelante, TIRO_MAX, TIRO_MIN } from '../carrera/logica.ts';
+import { convieneSuper, superAdelante, TIRO_MAX, TIRO_MIN } from '../carrera/logica.ts';
 import { manejoNuevo } from './dinamica.ts';
 import { agarreLateral, frenada, giroMaximo, motor, tierraEn, volanteDerrape, type EstadoFisico } from './fisica.ts';
 
@@ -280,7 +280,7 @@ export class PilotoIA {
   /** dos pilotos por carrera juntan las tres cargas para la SÚPER en vez de gastarlas; la tira el primero que pueda ponerla adelante de una persona */ private ahorra: boolean;
   private elegirDetonacion(e: EstadoAuto, rivales: readonly EstadoAuto[], pista: Pista, detonables: readonly Detonable[], energia: number) {
     this.blanco = null; this.eligio = null; const gente = (this.humanos ?? (this.referencia ? [this.referencia] : [])).filter((h) => h !== e && h.destruido <= 0), vMia = Math.max(15, Math.hypot(e.vx, e.vz));
-    let quedaSuper = false; for (const d of detonables) if (d.def.nivel === 2) { if (d.usado) continue; quedaSuper = true; if (energia < 3 || (this.negadas.get(d.def.id) ?? 0) > this.t) continue; const yo = pista.falta(e, d.def.ruta, d.s); if (yo > 120 && yo < 1300 && superAdelante(pista, d, gente)) return d.def.id; }
+    let quedaSuper = false; for (const d of detonables) if (d.def.nivel === 2) { if (d.usado) continue; quedaSuper = true; if (energia < 3 || (this.negadas.get(d.def.id) ?? 0) > this.t) continue; const yo = pista.falta(e, d.def.ruta, d.s); if (yo > 120 && yo < 1300 && superAdelante(pista, d, gente) && convieneSuper(pista, d, rivales, gente)) return d.def.id; }
     if (this.ahorra && quedaSuper && energia < 3.01) { if (this.superVista) this.ahorra = false; else return undefined; }
     // ¿puede atacar a una persona? si va detrás de ella, o apenas adelante y la trampa cae cuando ya pasó
     let cerca = false; for (const h of gente) { const g = pista.delta(e.sPrincipal, h.sPrincipal); if (g > -60 && g < 330 && Math.hypot(h.vx, h.vz) > 18) cerca = true; }

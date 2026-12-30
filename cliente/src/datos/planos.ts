@@ -8,7 +8,7 @@ export const PLANOS: Record<string, PlanoSuper> = {
   carguero: { desde: 0.12, hasta: 4.32, fovDe: 17, fov: 46, de: [-168, 5, 842], a: [-96, 21, 893], miraDe: [-152, 14, 690], miraA: [-150, 8, 790] },
   // desde la vereda sur de la plaza: las cargas al pie, el Obelisco que cede y se viene cruzado sobre la avenida (golpea a los 3,7 s)
   obelisco: { desde: 0.12, hasta: 3.45, fovDe: 60, fov: 72, de: [-26, 2.6, 128], a: [-34, 4, 146], miraDe: [-4, 22, 84], miraA: [-30, 16, 84] },
-  // desde Ramos Mejía, con la estación a la izquierda: la torre se inclina hacia la cámara y la cúpula sale volando
+  // desde Ramos Mejía, con la estación a la izquierda: la torre se inclina hacia la cámara, entera, y la cúpula recién se suelta al llegar al piso
   torre_ing: { desde: 0.12, hasta: 3.45, fovDe: 56, fov: 70, de: [652, 3, -1212], a: [636, 4.5, -1226], miraDe: [706, 26, -1204], miraA: [682, 20, -1246] },
   // las cargas corren por la fachada; la cámara retrocede por el eje de la plaza mientras se hunde el cuerpo central
   rosada: { desde: 0.12, hasta: 3.35, fovDe: 50, fov: 64, de: [938, 3.6, 548], a: [914, 5, 545], miraDe: [988, 10, 558], miraA: [986, 9, 558] },
@@ -16,8 +16,8 @@ export const PLANOS: Record<string, PlanoSuper> = {
   autopista: { desde: 0.12, hasta: 3.1, fovDe: 58, fov: 68, de: [2061, 2.2, 1914], a: [2082, 4, 1941], miraDe: [2030, 10, 1892], miraA: [2034, 5, 1896] },
   // delante del morro y a un costado: el avión entra en picada con las turbinas prendidas y se agranda hasta tapar el cielo (toca a los 3,7 s)
   avion: { desde: 0.12, hasta: 3.45, fovDe: 17, fov: 50, de: [-1606, 3, -1206], a: [-1618, 4.5, -1188], miraDe: [-1290, 96, -1430], miraA: [-1530, 32, -1280] },
-  // desde Libertador: las cargas cortan el viaducto y el tren, que venía lanzado, se cae del hueco coche atrás de coche (golpea a los 3,6 s)
-  lagos: { desde: 0.12, hasta: 3.35, fovDe: 24, fov: 38, de: [-1690, 3, 330], a: [-1668, 5.5, 352], miraDe: [-1786, 9, 256], miraA: [-1752, 8, 250] },
+  // desde el pasto, cerca del viaducto: la explosión levanta apenas el tren, los arcos ceden abajo y los coches caen uno atrás de otro y se desparraman (golpea a los 3,6 s)
+  lagos: { desde: 0.12, hasta: 3.35, fovDe: 44, fov: 60, de: [-1772, 3, 322], a: [-1768, 4.5, 303], miraDe: [-1826, 8, 298], miraA: [-1782, 4, 258] },
   // desde la avenida: los vidrios saltan en ronda y la cúpula se abre en dos con el cielo de adentro prendido (golpea a los 3,5 s)
   planetario: { desde: 0.12, hasta: 3.25, fovDe: 46, fov: 62, de: [-950, 3, 236], a: [-978, 6, 252], miraDe: [-892, 12, 184], miraA: [-892, 10, 184] },
 };

@@ -111,9 +111,9 @@ Estados: `[ ]` pendiente · `[~]` en curso · `[x]` hecho y verificado. Al cierr
 - [ ] Probar con dos aparatos distintos y con un celular real
 - [x] Preparado para publicar: juego en Vercel y salas en Render, tope de salas, código propio, lista de salas prendidas (`docs/PUBLICAR.md`)
 - [x] Crear partida (pública o privada) y buscar partida; voz entre jugadores; recorrido libre (28/12)
-- [ ] Subirlo: pasos en `docs/GUIA_PUBLICAR.md`
+- [x] Subido: https://rapido-y-explosiones.vercel.app, con las salas en Render (29/12)
 - [ ] Partidas para amigos
-- [ ] Crear las cuentas, subirlo y jugar desde casas distintas
+- [ ] Jugar desde casas distintas
 - [ ] Pendiente viejo, no es de lo online: en 1 de 28 carreras simuladas de Puerto Madero el puesto cambia 7 veces en un segundo (tope 6)
 - [ ] **PARADA**
 
@@ -143,6 +143,40 @@ Estados: `[ ]` pendiente · `[~]` en curso · `[x]` hecho y verificado. Al cierr
 - [ ] Mercado Central: naves, puestos, cargamento
 - [ ] Parque de la Ciudad: Torre Espacial, juegos
 - [ ] Caballito: Parque Centenario y su lago
+
+## Correcciones de las pistas (29/12, reglas 99 a 106)
+- [x] La pista «Gran Vuelta» pasa a llamarse Puerto Madero
+- [x] Fuera los pasacalles y las banderas de broma en las tres pistas
+- [x] Torre de los Ingleses: pisos internos derechos y la cúpula se desprende recién al final
+- [x] Tren de los lagos: descarrilo con peso, enganches y roce (`cliente/src/efectos/detonadores/descarrilo.ts`)
+- [~] Carteles de lugares: silueta, letra más grande y frases nuevas (`cliente/src/interfaz/siluetas.ts` y `lugares.ts`). Revisión 1: 17 aprobados y 16 redibujados con referencias reales (`trazos.ts`). Revisión 2: los 33 redibujados con volumen y emblema fileteado (`emblema.ts`). Falta que elija versión y los apruebe; al elegir, borrar la otra y el parámetro `?cartel=simple`
+- [x] Emblema más bajo, igual de largo y más arriba (regla 107)
+- [x] Obelisco: avenida hundida de verdad, subida de escombros al Colón, sala más larga, salto en el escenario y pared de madera (`cliente/src/mundo/nueve/crater.ts`, reglas 108 a 110)
+- [ ] Decidir si el Obelisco sigue siendo la SÚPER o se cambia por otra que abra el mismo camino (si queda en pie, puede encenderse en la última vuelta)
+- [ ] **PARADA: Gustavo prueba el Obelisco, el Colón y el emblema**
+- [ ] Probar en línea con amigos en la versión publicada y cerrar `RYE_ORIGENES` en Render
+- [x] Retiro, ruta que abre la torre: el tren que arranca ya no se mete en la calzada
+- [ ] Barrio 31: queda como está por ahora
+- [x] Casa Rosada por dentro como un derrumbe de verdad: sin pista marcada, muebles para llevarse puestos, pared de ladrillos y salto desde el primer piso (reglas 111 a 114); el emblema del Colón sale más tarde (115)
+- [x] Gustavo probó la Casa Rosada nueva
+- [x] Casa Rosada más larga (balcón, oficinas, Patio de las Palmeras, reboques), salida del Colón con rampita y salto, fuente en Galerías Pacífico sin Navidad, subsuelo que se ponía blanco, y paneles, mástiles y cables fuera de la pista (reglas 116 a 120)
+- [ ] `prueba-rutas`, Obelisco: los autos que vienen por Libertad cuando se hunde la calle se estrellan contra el cráter y reaparecen en la ruta nueva (12 de 78 casos). Decidir si se los pasa derecho al camino nuevo
+- [x] Gustavo probó Casa Rosada, Colón y Galerías (le gustaron)
+- [x] Retiro después de la súper: escalinata, puertas de vidrio, hall, andén, salto a las vías, galpones, tierra y alambrado que vuela (reglas 121 a 124)
+- [x] Las súper destrozan a casi todos los que andan cerca, en las tres pistas (regla 125)
+- [x] Eliminación en Puerto Madero: al novato lo sacaban primero demasiado seguido; con las trampas nuevas `prueba-modos` da bien
+- [x] Gustavo probó Retiro (le encantó; pidió señalizar las vías, galpones con fondo y que la súper explote sólo a los que están adentro)
+- [x] Vías de Retiro con tableros de flechas, pilares rotos y escombros altos; galpones enteros con interior (`mundo/nueve/galpon.ts`); alcance de las súper según lo que se ve (reglas 125 a 127)
+- [x] **PARADA: Gustavo probó las señales, los galpones y el alcance de las súper** ("quedó perfecta"): 9 de Julio cerrada por ahora
+- [x] Cartel de trampa chico y siempre igual, sin distancia (regla 128, en las tres pistas)
+- [x] Puerto Madero: siete trampas más en los tramos vacíos (regla 129)
+- [x] Puerto Madero: Reserva arbolada, con lagunas, puentecito de madera y cosas al paso (regla 130)
+- [ ] **PARADA: Gustavo prueba Puerto Madero en el celular**
+- [ ] Ver con Gustavo las sugerencias: tercera súper en Puerto Madero, y que el carguero se hunda a la segunda vuelta y quede una sola pasada
+- [ ] Carguero, después de la súper: `prueba-paredes` marca bordes sin nada dibujado en la cubierta y la bodega
+- [ ] Aplicar las reglas 121 a 127 a las súper de Puerto Madero (torre y carguero)
+- [ ] Aplicar las reglas 121 a 127 a las súper de la Costanera (autopista en la Villa 31, avión, lagos y planetario)
+- [ ] Repasar con esa referencia los lugares que se atraviesan en Puerto Madero y la Costanera
 
 ## Fase 5 · Temporada
 - [ ] 12 temporadas × 8 eventos, créditos, desbloqueos, dificultad, guardado

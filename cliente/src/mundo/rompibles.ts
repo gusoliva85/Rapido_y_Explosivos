@@ -10,7 +10,7 @@ const TOPE = 40 /* puestos por zona: cada uno es un vec4 de uniforme */, ZONA = 
 /** colores de toldos y sombrillas, siempre con blanco */
 const TOLDOS: RGB[] = [[0.6, 0.03, 0.03], [0.03, 0.26, 0.55], [0.03, 0.32, 0.13], [0.72, 0.36, 0.02]];
 interface Item { t: TipoRompible; x: number; y: number; z: number; ru: number; zona: Zona; i: number; roto: number }
-interface Zona { x: number; z: number; r: number; S: Malla; piv: number[]; n: number; u: THREE.Vector4[]; m: THREE.Mesh | null }
+interface Zona { x: number; z: number; r: number; S: Malla; piv: number[]; n: number; u: THREE.Vector4[]; m: THREE.Mesh | null; /** ruta de una SÚPER: hasta que no se abre, no están */ ruta: string }
 export interface GolpeRompible { t: TipoRompible; x: number; y: number; z: number; /** por cuánto se multiplica la velocidad */ factor: number; ruido: [string, number] }
 
 /** tiro libre con un pique y algo de roce, resuelto con cuentas: mismo resultado a cualquier cantidad de cuadros por segundo */
@@ -27,9 +27,9 @@ const PARS = `attribute vec4 aPiv; uniform vec4 uRoto[${TOPE}]; uniform float uP
 
 export class Rompibles {
   items: Item[] = []; private zonas: Zona[] = []; private U: Uniformes | null = null;
-  /** planta un puesto apoyado en (x,y,z) mirando a `ru`. `k`: variante de color */
-  poner(t: TipoRompible, x: number, y: number, z: number, ru: number, k = 0) {
-    let Z = this.zonas.find((q) => q.n < TOPE && Math.hypot(q.x - x, q.z - z) < ZONA && Math.abs(q.u[0].y - y) < 1.5); if (!Z) this.zonas.push((Z = { x, z, r: 0, S: new Malla(), piv: [], n: 0, u: Array.from({ length: TOPE }, () => new THREE.Vector4(-1, y, 0, 0)), m: null }));
+  /** planta un puesto apoyado en (x,y,z) mirando a `ru`. `k`: variante de color. `ruta`: si recién aparecen cuando una SÚPER abre ese camino */
+  poner(t: TipoRompible, x: number, y: number, z: number, ru: number, k = 0, ruta = '') {
+    let Z = this.zonas.find((q) => q.n < TOPE && q.ruta === ruta && Math.hypot(q.x - x, q.z - z) < ZONA && Math.abs(q.u[0].y - y) < 1.5); if (!Z) this.zonas.push((Z = { x, z, r: 0, S: new Malla(), piv: [], n: 0, u: Array.from({ length: TOPE }, () => new THREE.Vector4(-1, y, 0, 0)), m: null, ruta }));
     const i = Z.n++; this.armar(Z, t, x, y, z, ru, k, i); this.items.push({ t, x, y, z, ru, zona: Z, i, roto: -1 });
   }
   private armar(Z: Zona, t: TipoRompible, x: number, y: number, z: number, ru: number, k: number, i: number) {
@@ -53,6 +53,19 @@ export class Rompibles {
     } else if (t === 'cajones') {
       const W: RGB = [0.42, 0.27, 0.12], F: RGB[] = [[0.9, 0.36, 0.02], [0.75, 0.04, 0.03], [0.16, 0.5, 0.05], [0.92, 0.75, 0.06]]; for (const [u, h, w, q] of [[-0.48, 0, 0, 0], [0.48, 0, 0.02, 1], [-0.42, 0.34, -0.02, 2], [0.5, 0.34, 0, 3]] as const) { const col = F[(q + k) % 4]; pieza(() => { caja(u, h, w, 0.86, 0.05, 0.6, W, MA); for (const e of [-0.28, 0.28]) for (const g of [0.06, 0.19]) caja(u, h + g, w + e, 0.86, 0.1, 0.03, W, MA); for (const e of [-0.41, 0.41]) caja(u + e, h, w, 0.04, 0.32, 0.6, W, MA); });
         if (h) for (let g = 0; g < 8; g++) pieza(() => { const p = P(u - 0.3 + (g % 4) * 0.2, h + 0.32, w + (g > 3 ? 0.13 : -0.13)), r = 0.11, o = 5; for (let j = 0; j < o; j++) { const a = (j / o) * 6.2832, b = ((j + 1) / o) * 6.2832, e = (an: number): V3 => [p[0] + Math.sin(an) * r, p[1], p[2] + Math.cos(an) * r]; S.quad(e(a), e(b), [p[0], p[1] + r, p[2]], [p[0], p[1] + r, p[2]], col, MA); S.quad(e(b), e(a), [p[0], p[1] - r, p[2]], [p[0], p[1] - r, p[2]], col, MA); } }); }
+    } else if (t === 'sillon') { // silla de gala: patas y marco dorados, tapizado; lleva la luz de la sala encima
+      const O: RGB = [0.55, 0.31, 0.08], F: RGB = ([[0.5, 0.42, 0.28], [0.36, 0.02, 0.04], [0.05, 0.1, 0.24]] as RGB[])[k % 3], mo: Mat = [0.4, 0.3, 0.1], mt: Mat = [0.9, 0, 0.12]; pieza(() => { caja(0, 0.4, 0, 0.56, 0.12, 0.54, F, mt); caja(0, 0.35, 0, 0.6, 0.06, 0.58, O, mo); for (const e of [-0.25, 0.25]) for (const f of [-0.24, 0.24]) caja(e, 0, f, 0.055, 0.36, 0.055, O, mo); });
+      pieza(() => { caja(0, 0.5, -0.27, 0.46, 0.55, 0.07, F, mt); for (const e of [-0.27, 0.27]) caja(e, 0.36, -0.28, 0.06, 0.76, 0.07, O, mo); caja(0, 1.04, -0.28, 0.6, 0.09, 0.08, O, mo); }); if (k % 2) for (const e of [-0.29, 0.29]) pieza(() => { caja(e, 0.68, 0, 0.06, 0.05, 0.5, O, mo); caja(e, 0.46, 0.2, 0.05, 0.24, 0.05, O, mo); });
+    } else if (t === 'mesita') { // mesa de arrimo con velador y papeles
+      const O: RGB = [0.5, 0.28, 0.07], C: RGB = [0.13, 0.045, 0.016], mo: Mat = [0.4, 0.3, 0.1]; pieza(() => { S.tubo(P(0, 0.66, 0), P(0, 0.72, 0), 0.46, 0.46, 12, C, [0.3, 0.05, 0.08], true); S.tubo(P(0, 0.72, 0), P(0, 0.66, 0), 0.46, 0.46, 12, O, mo, true); }); pieza(() => { S.tubo(P(0, 0.05, 0), P(0, 0.66, 0), 0.05, 0.06, 6, O, mo); for (let g = 0; g < 3; g++) { const a = g * 2.094; S.tubo(P(0, 0.2, 0), P(Math.sin(a) * 0.32, 0.02, Math.cos(a) * 0.32), 0.035, 0.03, 4, O, mo); } });
+      pieza(() => { S.tubo(P(0.1, 0.72, 0), P(0.1, 1, 0), 0.09, 0.03, 7, O, mo); S.tubo(P(0.1, 0.98, 0), P(0.1, 1.24, 0), 0.2, 0.12, 9, [1, 0.8, 0.52], [0.9, 0, 0.3], true); }); for (let g = 0; g < 4; g++) pieza(() => caja(-0.18 + g * 0.03, 0.73 + g * 0.008, 0.12 - g * 0.05, 0.21, 0.006, 0.3, BLA, [0.9, 0, 0.1], g * 0.3));
+    } else if (t === 'libros') { const R: RGB[] = [[0.2, 0.012, 0.025], [0.03, 0.06, 0.2], [0.035, 0.13, 0.06], [0.45, 0.26, 0.06]]; for (let g = 0; g < 7; g++) pieza(() => { const e = g < 4 ? 0 : 0.42, h = g < 4 ? g : g - 4; caja(e - 0.2 + az(i + g, 5) * 0.06, h * 0.075, az(i + g, 9) * 0.08, 0.26, 0.07, 0.36, R[(g + k) % 4], [0.6, 0, 0.07], az(i * 3 + g, 7) * 0.9); }); for (let g = 0; g < 3; g++) pieza(() => caja(az(i + g, 11) - 0.5, 0.31, az(i + g, 13) * 0.3, 0.21, 0.006, 0.3, BLA, [0.9, 0, 0.1], g));
+    } else if (t === 'banco') { // de andén: listones de madera sobre dos pies de fundición
+      for (const u of [-0.8, 0.8]) pieza(() => { caja(u, 0, 0, 0.07, 0.42, 0.5, HIERRO, MT); caja(u, 0.42, -0.24, 0.07, 0.48, 0.07, HIERRO, MT); }); for (let g = 0; g < 4; g++) pieza(() => caja(0, 0.43, -0.16 + g * 0.13, 2.05, 0.04, 0.1, MADERA)); for (let g = 0; g < 3; g++) pieza(() => caja(0, 0.54 + g * 0.13, -0.27, 2.05, 0.1, 0.035, MADERA));
+    } else if (t === 'valija') { const C: RGB = ([[0.3, 0.05, 0.04], [0.04, 0.1, 0.24], [0.26, 0.13, 0.05], [0.05, 0.055, 0.06], [0.08, 0.26, 0.2]] as RGB[])[k % 5], ac = k % 2 ? 0.36 : 0; // parada o volcada; al pegarle se abre en dos y salta la ropa
+      if (ac) { pieza(() => caja(0, 0, 0, 0.72, 0.15, 0.48, C)); pieza(() => caja(0, 0.15, 0, 0.72, 0.13, 0.48, C)); } else { pieza(() => caja(0, 0.05, -0.07, 0.5, 0.7, 0.14, C)); pieza(() => caja(0, 0.05, 0.07, 0.5, 0.7, 0.14, C)); pieza(() => { for (const u of [-0.14, 0.14]) caja(u, 0.75, 0, 0.025, 0.28, 0.025, HIERRO, MT); caja(0, 1.01, 0, 0.3, 0.03, 0.03, HIERRO, MT); }); } for (let g = 0; g < 3; g++) pieza(() => caja((g - 1) * 0.12, 0.1 + g * 0.03, 0, 0.3, 0.03, 0.1, [BLA, TOLDOS[g], [0.6, 0.5, 0.2] as RGB][g], LONA, g));
+    } else if (t === 'cesto') { pieza(() => { S.tubo(P(0, 0, 0), P(0, 0.85, 0), 0.24, 0.29, 10, [0.05, 0.13, 0.09], MT); S.tubo(P(0, 0.72, 0), P(0, 0.71, 0), 0.27, 0.02, 10, [0.02, 0.02, 0.02], MA, true); }); pieza(() => S.tubo(P(0, 0.85, 0), P(0, 0.93, 0), 0.31, 0.24, 10, HIERRO, MT, true)); for (let g = 0; g < 4; g++) pieza(() => caja((g - 1.5) * 0.07, 0.74, 0.03 * g, 0.16, 0.12, 0.14, g % 2 ? BLA : TOLDOS[g % 4], MA, g));
+    } else if (t === 'molinete') { const A: RGB = [0.5, 0.52, 0.54]; pieza(() => caja(0, 0, 0.42, 0.32, 0.96, 0.74, A, MT)); pieza(() => caja(0, 0, -0.42, 0.32, 0.96, 0.74, A, MT)); pieza(() => caja(0, 0.96, 0, 0.35, 0.07, 1.62, [0.08, 0.22, 0.5], MT)); for (const a of [0.4, 2.5, 4.6]) pieza(() => S.tubo(P(0.16, 0.72, 0), P(0.66, 0.72 + Math.sin(a) * 0.3, Math.cos(a) * 0.3), 0.025, 0.025, 4, [0.6, 0.6, 0.6], MT)); pieza(() => caja(0, 0.74, 0.81, 0.2, 0.16, 0.03, k % 3 ? [0.1, 1, 0.35] : [1, 0.08, 0.04], [0.4, 0, 0.5]));
     } else { for (const g of [-1, 1]) pieza(() => { const N: RGB = [0.03, 0.035, 0.03], a = P(-0.34, 0, g * 0.3), b = P(0.34, 0, g * 0.3), d = P(0.34, 1.15, g * 0.03), e = P(-0.34, 1.15, g * 0.03); dos(a, b, d, e, MADERA, MA); const I = (u: number, h: number): V3 => P(u, h, g * (0.312 - 0.235 * h)); const cara = (u0: number, u1: number, h0: number, h1: number, col: RGB, m: Mat) => (g > 0 ? S.quad(I(u0, h0), I(u1, h0), I(u1, h1), I(u0, h1), col, m) : S.quad(I(u1, h0), I(u0, h0), I(u0, h1), I(u1, h1), col, m)); cara(-0.29, 0.29, 0.2, 1.08, N, MA); for (let j = 0; j < 4; j++) { const u = 0.13 + az(i * 9 + j, 3) * 0.1; const q = (v: number): V3 => { const p = I(v, 0.34 + j * 0.17), f = g * 0.012; return [p[0] + s * f, p[1], p[2] + c * f]; }, o = (v: number): V3 => { const p = q(v); return [p[0], p[1] + 0.07, p[2]]; }, col: RGB = j === 3 ? [0.9, 0.6, 0.05] : BLA; if (g > 0) S.quad(q(-u), q(u), o(u), o(-u), col, MA); else S.quad(q(u), q(-u), o(-u), o(u), col, MA); } }); }
   }
   /** arma las mallas: se llama una vez, cuando todos los lugares ya plantaron lo suyo */
@@ -66,14 +79,16 @@ export class Rompibles {
   private g: GolpeRompible = { t: 'mesa', x: 0, y: 0, z: 0, factor: 1, ruido: ['golpe', 0.4] };
   /** Se fija si un auto se llevó algo puesto y lo hace saltar. Devuelve el golpe (el mismo objeto siempre: leerlo en el momento) o nada. */
   tocar(e: { x: number; y: number; z: number; vx: number; vz: number; rumbo: number }): GolpeRompible | null {
-    if (!this.U) return null; let g: GolpeRompible | null = null; for (const Z of this.zonas) { if (Math.hypot(e.x - Z.x, e.z - Z.z) > Z.r + 6 || Math.hypot(e.vx, e.vz) < 2) continue;
+    if (!this.U) return null; let g: GolpeRompible | null = null; for (const Z of this.zonas) { if (Z.ruta && !this.abiertas.has(Z.ruta)) continue; if (Math.hypot(e.x - Z.x, e.z - Z.z) > Z.r + 6 || Math.hypot(e.vx, e.vz) < 2) continue;
       for (const q of this.items) { if (q.zona !== Z || q.roto >= 0 || Math.abs(e.y - q.y) > 2.5 || !toca(q.t, q.x, q.z, q.ru, e.x, e.z, e.rumbo)) continue; q.roto = this.U.uTiempo.value; Z.u[q.i].set(q.roto, e.vx, e.vz, (q.i * 1.37) % 6); const R = ROMPIBLES[q.t]; if (!g) { g = this.g; g.factor = 1; } g.factor *= 1 - R.frena; g.t = q.t; g.x = q.x; g.y = q.y + 0.8; g.z = q.z; g.ruido = R.ruido; } }
     return g;
   }
   /** vuelven a estar enteros cuando nadie mira: lejos de la cámara y después de un rato */
   actualizar(x: number, z: number) {
-    if (!this.U) return; const t = this.U.uTiempo.value; for (const Z of this.zonas) { const d = Math.hypot(x - Z.x, z - Z.z) - Z.r; Z.m!.visible = d < 230; if (d < 260) continue; for (const q of this.items) if (q.zona === Z && q.roto >= 0 && t - q.roto > 12) this.sanar(q); }
+    if (!this.U) return; const t = this.U.uTiempo.value; for (const Z of this.zonas) { const d = Math.hypot(x - Z.x, z - Z.z) - Z.r; Z.m!.visible = d < 230 && (!Z.ruta || this.abiertas.has(Z.ruta)); if (d < 260) continue; for (const q of this.items) if (q.zona === Z && q.roto >= 0 && t - q.roto > 12) this.sanar(q); }
   }
+  /** los que dependen de una SÚPER aparecen con ella */ private abiertas = new Set<string>();
+  abrir(ruta: string, si: boolean) { if (si) this.abiertas.add(ruta); else this.abiertas.delete(ruta); }
   private sanar(q: Item) { q.roto = -1; q.zona.u[q.i].set(-1, 0, 0, 0); }
-  reiniciar() { for (const q of this.items) this.sanar(q); }
+  reiniciar() { this.abiertas.clear(); for (const q of this.items) this.sanar(q); }
 }

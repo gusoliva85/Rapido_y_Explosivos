@@ -3,7 +3,7 @@
 //  - /assets/ (nombre con huella): caché directa, son inmutables.
 //  - Modelos, mapas, texturas, fuentes: se guardan al usarlos, se sirven al toque y se verifican por atrás una vez por sesión.
 const V = new URL(location.href).searchParams.get('v') || '0', CACHE = `rye-${V}`;
-const FIJOS = ['/manifest.webmanifest', '/iconos/icono-192.png', '/fuentes/sofia-xc.woff2', '/fuentes/sofia-xc-italica.woff2', '/fuentes/sofia-c.woff2', '/fuentes/bangers.woff2', '/arte/fondo.webp', '/arte/auto.webp'];
+const FIJOS = ['/manifest.webmanifest', '/iconos/icono-192.png', '/fuentes/sofia-xc.woff2', '/fuentes/sofia-xc-italica.woff2', '/fuentes/sofia-c.woff2', '/fuentes/bangers.woff2', '/fuentes/sansita-swashed.woff2', '/arte/fondo.webp', '/arte/auto.webp'];
 const verificados = new Set();
 
 self.addEventListener('install', (e) => e.waitUntil((async () => {

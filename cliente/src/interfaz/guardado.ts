@@ -38,7 +38,7 @@ const base = (): Guardado => ({
 });
 /** Pasos de una versión a la siguiente: MIGRAR[n] lleva de n a n+1. */
 const MIGRAR: Record<number, (d: any) => any> = {
-  // la Gran Vuelta mide 8,95 km: los récords y la cantidad de vueltas del circuito viejo no sirven
+  // Puerto Madero mide 8,95 km: los récords y la cantidad de vueltas del circuito viejo no sirven
   1: (d) => { if (d.progreso?.rapida) d.progreso.rapida.vueltas = 2; if (d.progreso?.records) delete d.progreso.records.puerto_madero_diques; return d; },
 };
 

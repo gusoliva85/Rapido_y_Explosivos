@@ -16,6 +16,7 @@ function texturaQuemado() {
 export class Marcas {
   grupo = new THREE.Group(); private q: THREE.Mesh; private iq = 0; private qp: THREE.BufferAttribute; private qc: THREE.BufferAttribute; corredor: Corredor | null = null; private az = new Azar(3); static MAX = 48;
   private pos: Float32Array; private col: Float32Array; private g: THREE.BufferGeometry; private is = 0; private seg: number; private ult = new Map<number, Float32Array>(); private malla: THREE.Mesh; private usados = 0; private sucio = -1;
+  /** agujeros abiertos por una SÚPER: sobre el vacío no hay piso donde quede una mancha */ private hoyo: ((x: number, z: number) => number) | null = null;
   texturas: THREE.Texture[] = []; private limpiar = 0;
   constructor(densidad: number) {
     const t = texturaQuemado(); this.texturas.push(t); const M = Marcas.MAX, pg = new THREE.BufferGeometry(), uv = new Float32Array(M * QV * 2), nor = new Float32Array(M * QV * 3), qi = new Uint16Array(M * Q * Q * 6); let o = 0;
@@ -26,10 +27,13 @@ export class Marcas {
     this.g.setAttribute('position', new THREE.BufferAttribute(this.pos, 3).setUsage(THREE.DynamicDrawUsage)); this.g.setAttribute('color', new THREE.BufferAttribute(this.col, 4).setUsage(THREE.DynamicDrawUsage)); this.g.setIndex(new THREE.BufferAttribute(ix, 1));
     this.malla = new THREE.Mesh(this.g, new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -6 })); this.malla.frustumCulled = false; this.malla.renderOrder = 2; this.malla.name = 'fx_huellas'; this.g.setDrawRange(0, 0); this.grupo.add(this.malla);
   }
+  private hueco(x: number, z: number) { const f = this.hoyo, d = 1.4; return !!f && (f(x, z) < -0.2 || f(x + d, z) < -0.2 || f(x - d, z) < -0.2 || f(x, z + d) < -0.2 || f(x, z - d) < -0.2); }
+  /** se abrió un pozo (o se cerró, con null): lo que ya estaba quemado ahí se borra. Si no, la mancha quedaba en el aire y parecía un piso transparente */
+  agujerear(f: ((x: number, z: number) => number) | null) { if (f === this.hoyo) return; this.hoyo = f; if (!f) return; const n = Math.min(this.iq, Marcas.MAX) * QV; for (let i = 0; i < n; i++) if (this.qp.getY(i) > -0.3 && this.hueco(this.qp.getX(i), this.qp.getZ(i))) this.qc.setW(i, 0); this.qc.clearUpdateRanges(); this.qc.needsUpdate = true; this.limpiar = 3; }
   /** quemadura de `d` metros: se acuesta sobre la calzada y se apaga antes del borde, sin cortes rectos */
   quemar(x: number, y: number, z: number, d: number) {
     const a = this.az.r(0, 6.28), c = Math.cos(a) * d, s = Math.sin(a) * d, k = this.iq++ % Marcas.MAX, i0 = k * QV;
-    for (let v = 0; v < QV; v++) { const u = (v % (Q + 1)) / Q - 0.5, w = Math.floor(v / (Q + 1)) / Q - 0.5, X = x + u * c + w * s, Z = z - u * s + w * c; let Y = y, al = 1; if (this.corredor) { const p = this.corredor.suelo(X, Z, y); if (p.fuera < 3) Y = p.y; al = 1 - Math.min(1, Math.max(0, (p.fuera + 0.6) / 1.6)); } al *= 0.78; this.qp.setXYZ(i0 + v, X, Y + 0.035, Z); this.qc.setXYZW(i0 + v, 1, 1, 1, al); }
+    for (let v = 0; v < QV; v++) { const u = (v % (Q + 1)) / Q - 0.5, w = Math.floor(v / (Q + 1)) / Q - 0.5, X = x + u * c + w * s, Z = z - u * s + w * c; let Y = y, al = 1; if (this.corredor) { const p = this.corredor.suelo(X, Z, y); if (p.fuera < 3) Y = p.y; al = 1 - Math.min(1, Math.max(0, (p.fuera + 0.6) / 1.6)); } al *= 0.78; if (Y > -0.3 && this.hoyo && this.hueco(X, Z)) al = 0; this.qp.setXYZ(i0 + v, X, Y + 0.035, Z); this.qc.setXYZW(i0 + v, 1, 1, 1, al); }
     for (const [b, n] of [[this.qp, 3], [this.qc, 4]] as const) { b.addUpdateRange(i0 * n, QV * n); b.needsUpdate = true; } this.limpiar = 3; this.q.geometry.setDrawRange(0, Math.min(this.iq, Marcas.MAX) * Q * Q * 6);
   }
   /** llamar por cuadro y por rueda mientras derrapa; `fuerza`=0 corta la huella */

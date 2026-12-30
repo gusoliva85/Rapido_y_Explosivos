@@ -13,7 +13,7 @@ export const propios: string[] = ['retiro'];
 
 // ================= TORRE MONUMENTAL =================
 /** rumbo de la cara de la puerta (mira al sudoeste, al sendero principal) */
-const RT = -0.567, TORRE: [number, number] = [711.1, -1200.2];
+export const RT = -0.567, TORRE: [number, number] = [711.1, -1200.2];
 /**
  * Alturas de corte naturales, en metros sobre el piso de la plaza (cada una es la cara de arriba de una cornisa: cortando ahí no se parte ninguna ventana ni el reloj):
  * 1,9 terraza · 8,5 pórticos · 13,3 cuerpo de los escudos · 34 fin del ladrillo · 35,9 balcón de hierro · 45,4 cuerpo de los relojes · 53,4 templete · 62,6 punta de la veleta.

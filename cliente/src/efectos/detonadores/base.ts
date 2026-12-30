@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import type { DefDetonador, Detonable, Obstaculo, Peligro } from '../../nucleo/tipos';
+import type { Alcance, DefDetonador, Detonable, Obstaculo, Peligro } from '../../nucleo/tipos';
 import type { Pista } from '../../nucleo/pista';
 import type { Fx } from '../fx';
 import type { Mats } from '../modelado';
@@ -42,7 +42,21 @@ function manchas(p: Pista, B: [number, number][]) {
   const m = new THREE.Mesh(g, new THREE.ShaderMaterial({ uniforms: { uF: { value: 1 } }, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2, vertexShader: 'varying vec2 vU; void main(){ vU = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }', fragmentShader: 'varying vec2 vU; uniform float uF; void main(){ float r = length(vU), k = max(0.0, 1.0 - r); gl_FragColor = vec4(vec3(1.0, 0.07, 0.03) * k * k * (0.9 + 2.2 * k * k) * uF, 1.0); }' })); m.name = 'fx_bengala'; m.renderOrder = 5; return m;
 }
 
+/** Lo que agarra una SÚPER, igual para todas (regla 125), en metros. Explota sólo el que está adentro de lo que se ve: el derrumbe (`nucleo`, alrededor del golpe) o la calle que se está partiendo (`tramo`: lo que se corta, hasta esa distancia del golpe, y siempre los primeros metros desde el desvío, `boca`). Más lejos (`sacudon`) vibra el auto y nada más */
+export const IMPACTO = { nucleo: 110, tramo: 260, boca: 150, sacudon: 430 };
 export abstract class Base implements Detonable {
+  impacto?: Alcance[];
+  /** el golpe de una SÚPER en ese lugar: el derrumbe, la calle que revienta por tramos hacia los dos lados y, más lejos, sólo el sacudón */
+  protected impactar(x: number, z: number, TC: number) {
+    const F = this.fx, { nucleo, tramo, boca, sacudon } = IMPACTO, pi = this.T.pista, P = this.peligros, r = pi.ruta(this.def.abreRuta!), c1 = this.def.corta![1], a = r.desde, L = Math.min(700, pi.delta(a, pi.sDe(...c1))); this.impacto = [{ x, z, radio: nucleo }];
+    P.push({ x, z, radio: nucleo, desde: TC - 0.05, hasta: TC + 0.3, tipo: 'letal', fuerza: 1 });
+    const rompe = (m: ReturnType<typeof pi.muestra>, k: number, ve: boolean) => { const d = Math.hypot(m.x - x, m.z - z); if (d > tramo && k > boca) return; const radio = m.ancho / 2 + 9, t = TC + Math.min(0.24, d / 1000) /* corre desde el golpe para afuera */; this.impacto!.push({ x: m.x, z: m.z, radio }); P.push({ x: m.x, z: m.z, radio, desde: t, hasta: t + 0.14, tipo: 'letal', fuerza: 1 });
+      if (ve && d > 45) { const l = Math.sin(k) * m.ancho * 0.3, X = m.x - m.tz * l, Z = m.z + m.tx * l, y = m.y; this.en(t, () => { F.derrumbe(X, y, Z, 9, 11, 9, 3, 6); F.explosion(X, y + 1.5, Z, 1.3, { semilla: 420 + k, mudo: true, escombros: 14, humo: 0.4, onda: false }); }); } };
+    for (let k = 0; k <= L; k += 16) rompe(pi.muestra(pi.envolver(a + k)), k, k % 32 === 0);
+    for (let k = 40; k < Math.min(500, r.largo - 20); k += 16) rompe(pi.muestra(k, r.id), k, k % 48 === 40); /* el camino nuevo lo abre el golpe: el que ya se había metido queda abajo */
+    P.push({ x, z, radio: sacudon, desde: TC + 0.4, hasta: TC + 0.9, tipo: 'onda', fuerza: 18 });
+    this.en(TC, () => { F.onda(x, 3, z, tramo, 1.6); for (let i = 0; i < 12; i++) F.ola(x + Math.sin(i * 0.5236) * 40, z + Math.cos(i * 0.5236) * 40, i * 0.5236, 46, 150, 5, 13, 3.2); });
+  }
   barre?: number; repetible = false; vez = 1; private dos: { peligros: Peligro[]; cartel: Aviso | null; x: number; z: number; hasta: number } | null = null; private uno: { peligros: Peligro[]; duracion: number } | null = null;
   s: number; usado = false; duracion = 4; ritmo = 1; get aviso() { return this.av; } peligros: Peligro[] = []; cambiaRutaEn?: number; golpeEn?: number;
   grupo = new THREE.Group(); t = -1; protected az: Azar; private ev: { t: number; f: () => void }[] = []; private ie = 0; protected reposo = 0;

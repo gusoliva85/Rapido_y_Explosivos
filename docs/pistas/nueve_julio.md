@@ -21,7 +21,7 @@ Segunda versión (25/12): la primera pasaba **al lado** de los lugares y era muy
 | **Torre de los Ingleses** | rodeo cerrado por el sur | el reloj de cerca |
 | **Plaza San Martín** | bordea la barranca y Malvinas, sube la escalinata, cruza la plaza por las baldosas, da la vuelta al pie del monumento y baja a Florida | San Martín a caballo, Kavanagh, Malvinas, gomero |
 | Florida | peatonal angosta, vidrieras pegadas a la pista | Harrods, puestos de diarios |
-| **Galerías Pacífico** | se entra por el arco, se baja la rampa de las escaleras, se da la vuelta en el subsuelo y se sube a Florida | hall, patio de comidas, locales de ropa, cúpula |
+| **Galerías Pacífico** | se entra por el arco, se baja la rampa de las escaleras, se da la vuelta en el subsuelo y se sube a Florida | hall, patio de comidas, **fuente de granito** bajo la cúpula, locales de ropa |
 | Esquina de Florida y Corrientes | atajo opcional por la vereda, rompiendo mesas y puestos (166 m) | toldos, flores, diarios |
 | Av. Corrientes, hacia el Obelisco | recta de neones | teatros, pizzerías |
 | **Obelisco** | media vuelta cerrada al pie | el Obelisco a menos de 30 m |
@@ -32,13 +32,13 @@ Segunda versión (25/12): la primera pasaba **al lado** de los lugares y era muy
 | Rivadavia | recta de regreso | |
 
 ## Trampas comunes (31 en la vuelta y 10 en los caminos nuevos)
-Propias del Centro (`efectos/detonadores/centro.ts`): marquesina de cine, pantallas gigantes y puestos de diarios. De los caminos nuevos (`tramos9.ts`): vagón de subte o de tren, andamio, palmera y campanario. Las demás son las de siempre.
+Propias del Centro (`efectos/detonadores/centro.ts`): marquesina de cine, pantallas gigantes y puestos de diarios. De los caminos nuevos (`tramos9.ts`): losa de túnel, vagón de tren, andamio, palmera y campanario. Las demás son las de siempre.
 
 ## Las tres SÚPER (cambian la pista)
 | | Qué pasa | Por dónde se sigue |
 |---|---|---|
-| **Obelisco** | cae cruzado sobre la 9 de Julio y la parte | por el pozo al túnel del subte, rampa que sale por el piso del **escenario del Teatro Colón**, platea, foyer, Plaza Lavalle y Córdoba (1.374 m) |
-| **Torre de los Ingleses** | cae hacia Ramos Mejía; la cúpula de los relojes revienta el frente de Retiro | por el hall, la nave entera y el medio de las vías hasta los depósitos de ladrillo, y vuelta por el norte de las naves (1.808 m) |
-| **Casa Rosada** | las cargas corren por la fachada y se abre el frente | rampa de escombros al **primer piso**, salón y **despacho presidencial**, bajada al este, Paseo Colón y Alsina hasta Av. de Mayo (1.466 m) |
+| **Obelisco** | cae cruzado sobre la 9 de Julio y la parte | baja por la avenida hundida al túnel del subte y pasa por debajo de Plaza Lavalle; el frente del **Teatro Colón** sobre Libertad se vino abajo y sus restos son la rampa: foyer, pasillo entre las butacas, escalera, salto corto sobre el escenario, pared de madera que se parte, **rampita de escombro y salto** a la 9 de Julio, que recién ahí vuelve a ser pista (regla 119) |
+| **Torre de los Ingleses** | cae hacia Ramos Mejía; la cúpula se desprende al llegar al piso y el golpe hunde el frente de Retiro | sin camino marcado: escalinata del frente, **puertas de vidrio**, hall con boletería y reloj, molinetes, el **andén** del medio, **salto a las vías**, derecho por los rieles, galpones de ladrillo donde las vías se terminan, calle de tierra y **alambrado** que sale volando al volver a la avenida |
+| **Casa Rosada** | las cargas corren por la fachada y se abre el frente | rampa de escombros al **balcón presidencial**, que se cruza rompiendo el vidrio; Salón Blanco, **despacho** con el sillón, biblioteca, sala de espera, oficinas y archivo, todo derrumbado (unos 140 m por adentro), con el **Patio de las Palmeras** a la izquierda; pared de ladrillos con el reboque roto, **salto** a Paseo Colón y Alsina hasta Av. de Mayo (reglas 111 a 114, 118 y 120) |
 
 Se cae el modelo de verdad, no un reemplazo, y queda roto donde cayó hasta el final de la carrera.

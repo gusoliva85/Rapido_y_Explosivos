@@ -10,7 +10,7 @@ export const VIA_VIVA = 88.2;
 /** punta del tren: de dónde sale y dónde frena; cuántos coches lleva */
 const SALE = -294, FRENA = -88.5, COCHES = 5;
 /** con la torre caída: vía entre la nave y el ramal, de dónde sale, dónde frena y con cuántos coches */
-const VIA2 = 103.2, SALE2 = -238, FRENA2 = -63, COCHES2 = 3;
+const VIA2 = 103.2, SALE2 = -226, FRENA2 = -63, COCHES2 = 3;
 /** marcha: demora con las luces titilando, aceleración, velocidad y frenada (m, s) */
 const ESPERA = 0.45, ACEL = 9.5, VEL = 41, FRENO = 10;
 const DA = (VEL * VEL) / (2 * ACEL), DF = (VEL * VEL) / (2 * FRENO), TA = VEL / ACEL, TF = VEL / FRENO;

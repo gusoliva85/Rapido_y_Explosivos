@@ -42,7 +42,7 @@ const NUEVE: Zona = {
   baldosa: [[[552, -726], [573, -20]]],
   suelos: [[[462, -1230], [487.5, -1433.7], 10, 'anden'], [[487.5, -1433.7], [609, -1351], 13, 'anden'], [[609, -1351], [656, -1311], 14, 'marmol'], [[677, -1042], [553, -1031], 0 as number as 8 /* asfalto, con el borde de la plaza */, 'seto'], [[553, -1031], [539.6, -968], 12, 'marmol'], [[539.6, -968], [504.5, -915.9], 8, 'balaustrada'], [[504.5, -915.9], [442.8, -890], 8, 'seto'], [[442.8, -890], [486, -806], 9, 'seto'], [[486, -806], [551, -764], 8, 'balaustrada'], [[575, -456], [575, -374], 14, 'marmol'], [[-640, 740], [-848, 776], 9, 'seto'], [[-920, 784], [-925, 699], 12, 'balaustrada']], jacarandas: [[1160, 1250], [1580, 1650], [2110, 2190]],
 inicios: [[19, 520, 'largada'], [6, 310, 'nueve'], [-100, -166, 'colon'], [-82, -306, 'nueve'], [-68, -775, 'avenida'], [400, -941, 'plaza'], [492, -1186, 'estacion'], [658, -1300, 'plaza'], [553, -1031, 'galeria'], [552, -735, 'peatonal'], [566, -470, 'galeria'], [566, -358, 'peatonal'], [560, 15, 'corrientes'], [90, 78, 'diagonal'], [712, 539, 'mayo'], [716, 611, 'avmayo'], [48, 668, 'avmayo'], [-560, 723, 'congreso'], [-880, 691, 'mayo'], [-600, 662, 'centro'], [8, 570, 'largada']],
-  publicidad: { ...VIALES, 10: ['FELIZ 50, NEGRO', '#f3efe2', '#c01f1f', 'te quieren los muchachos del bar'], 13: ['ESTA NOCHE EXPLOTA', '#10103a', '#ff8a1c', 'final en vivo desde el Obelisco'] },
+  publicidad: { ...VIALES, 13: ['ESTA NOCHE EXPLOTA', '#10103a', '#ff8a1c', 'final en vivo desde el Obelisco'] },
   chicos: CH9,
 };
 /** carteles chicos de la Costanera, en orden desde el 16 */
@@ -58,7 +58,7 @@ const COSTANERA: Zona = {
   baldosa: [], jacarandas: [[230, 420], [14950, 15100], [16250, 16400]],
   miradores: [[[1090, 648], [830, 487]], [[230, 72], [125, -3]], [[50, -260], [-130, -428]], [[-240, -522], [-430, -728]], [[-500, -808], [-580, -880]], [[-1640, 190], [-1545, 157]], [[-1500, 145], [-1425, 160]], [[-1290, 225], [-1190, 257]]],
   suelos: [[[1500, 2070], [2288, 2160], 4, ''], [[2283, 2088], [2293, 1632], 0 as number as 8 /* asfalto, con las medianeras del barrio */, 'murito'], /* Aeroparque: hall, plataforma y pista, hangares */ [[-820, -1058], [-1318, -1358], 15, 'cristal'], [[-1318, -1358], [-1345, -610], 15, 'plastico'], /* Hipódromo: arena y palos blancos */ [[-1965, -337], [-1932, 200], 15, 'blanca'], /* Rosedal: rejita verde de los lagos */ [[-1770, 325], [-618, 652], 0 as number as 8, 'verja'], /* Jardín Japonés: granza, tablas y baranda roja */ [[-618, 652], [-735, 889], 15, 'roja']],
-  publicidad: { ...VIALES, 10: ['FELIZ 15, MILAGROS', '#f3efe2', '#c01f1f', 'te ama la manzana 12'], 11: ['WALTER, PAGÁ', '#f3efe2', '#1a3fa0', 'firmado: todo el barrio'], 13: ['ESTA NOCHE EXPLOTA', '#10103a', '#ff8a1c', 'final en vivo desde los lagos'], 14: ['BIENVENIDO, TITO', '#f6d21a', '#14306e', 'la canchita te espera'] },
+  publicidad: { ...VIALES, 13: ['ESTA NOCHE EXPLOTA', '#10103a', '#ff8a1c', 'final en vivo desde los lagos'] },
   chicos: CHC,
   inicios: [[985, 1753, 'largada'], [1290, 1935, 'avenida'], [1465, 2058, 'estacion'], [2300, 1712, 'puerto'], [2405, 1465, 'puerto'], [1230, 745, 'avenida'], [560, 360, 'carritos'], [-60, -370, 'carritos'], [-590, -890, 'estacion'], [-1410, -555, 'avenida'], [-1760, -215, 'estacion'], [-1935, 360, 'parque'], [-1860, 397, 'estacion'], [-1040, 415, 'parque'], [-948, 320, 'estacion'], [-705, 100, 'parque'], [-650, 570, 'estacion'], [-710, 1022, 'avenida'], [-675, 1625, 'parque'], [-320, 1724, 'centro'], [255, 1905, 'parque'], [590, 1572, 'estacion']],
 };

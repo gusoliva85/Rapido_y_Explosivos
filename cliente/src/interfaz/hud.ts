@@ -7,6 +7,8 @@ import { Acciones } from './acciones';
 import { Minimapa } from './minimapa';
 import { guardado } from './guardado';
 import { LUGARES, type Lado } from './lugares';
+import { silueta } from './siluetas';
+import { ajustar, emblema } from './emblema';
 import { MICRO } from './adornos';
 import './base.css';
 import './hud.css';
@@ -41,10 +43,10 @@ export class Hud {
     r.innerHTML = `<div class="h-peligro" data-n="peligro" hidden></div>
     <div class="h-auto" data-n="auto"><svg class="h-arco" viewBox="0 0 380 128">${TRAMOS.map(([a, b]) => `<g><g class="brillo">${`<path d="${arco(a, b)}"/>`.repeat(4)}</g><path class="halo" d="${arco(a, b)}"/><path class="f" d="${arco(a - 1.4, b + 1.4)}"/><path class="v" d="${arco(a, b)}"/><path class="e" pathLength="100" stroke-dashoffset="100" d="${arco(a, b)}"/><path class="n" pathLength="100" d="${arco(a, b)}"/></g>`).join('')}</svg>
       <div class="h-puesto"><svg class="flecha" data-n="flecha" viewBox="0 0 40 40"><path d="M20 4l16 18H26v14H14V22H4z"/></svg><b class="tr" data-n="puesto">1</b><i class="tr" data-n="total">/8</i></div><div class="h-vel"><b class="tr" data-n="vel">0</b><i class="tr">km/h</i></div><div class="h-vuelta tr" data-n="cajaVuelta">Vuelta <b data-n="vuelta">1/3</b></div>
-      <div class="h-lista" data-n="lista" hidden><span class="tecla" data-n="teclaS">Q</span><span class="tr">SÚPER lista</span></div></div>
+      <div class="h-lista" data-n="lista" hidden><span class="tecla" data-n="teclaS">Q</span><span class="tr" data-n="superTxt">SÚPER lista</span></div></div>
     <div class="h-riesgo" data-n="riesgo" hidden><svg viewBox="0 0 100 100"><path fill="#0c1218" d="M50-2L102 50 50 102-2 50z"/><path fill="#ffc23a" d="M50 5L95 50 50 95 5 50z"/><path fill="#0c1218" d="M43 22h14l-3 34h-8zM43.500 63h13v13h-13z"/></svg><div class="tx"><b data-n="riesgoT"></b><span><em data-n="riesgoD"></em> <i data-n="riesgoN"></i></span></div><svg class="mano" viewBox="0 0 100 100"><path class="l i" d="M34 6h15v88H4z"/><path class="l d" d="M66 6H51v88h45z"/><path class="x i" d="M18 44l22 26M40 44L18 70"/><path class="x d" d="M60 44l22 26M82 44L60 70"/><path class="x c" d="M36 40l28 30M64 40L36 70"/></svg></div>
-    <div class="h-arriba"><div class="h-lugar" data-n="lugar"><b data-n="lugarT"></b><i data-n="lugarS"></i></div><div class="h-check" data-n="check"><i data-n="checkN"></i><span><em data-n="checkT"></em><b data-n="checkQ"></b></span></div></div>
-    <div class="h-obj" data-n="obj" hidden><u class="tallo" data-n="tallo"></u><svg class="h-rombo" viewBox="0 0 100 100"><path class="onda" d="M50 4L96 50 50 96 4 50z"/><g class="cuerpo"><path class="r1" d="M50-4L104 50 50 104-4 50z"/><path class="r2" d="M50 3L97 50 50 97 3 50z"/><path class="r3" d="M50 11L89 50 50 89 11 50z"/><path class="ic" transform="translate(50 50) scale(.8) translate(-50 -50)" d="${ESTRELLA}"/></g></svg><div class="h-tag"><span class="tecla" data-n="tecla">E</span><span class="n"><b data-n="objNombre"></b><i data-n="objDist"></i><s class="queda" data-n="objQueda" hidden><em data-n="objBarra"></em></s></span></div></div>
+    <div class="h-arriba"><div class="h-lugar" data-n="lugar"><div class="dib" data-n="lugarD"></div><b data-n="lugarT"></b><i data-n="lugarS"></i></div><div class="h-check" data-n="check"><i data-n="checkN"></i><span><em data-n="checkT"></em><b data-n="checkQ"></b></span></div></div>
+    <div class="h-obj" data-n="obj" hidden><u class="tallo" data-n="tallo"></u><svg class="h-rombo" viewBox="0 0 100 100"><path class="onda" d="M50 4L96 50 50 96 4 50z"/><g class="cuerpo"><path class="r1" d="M50-4L104 50 50 104-4 50z"/><path class="r2" d="M50 3L97 50 50 97 3 50z"/><path class="r3" d="M50 11L89 50 50 89 11 50z"/><path class="ic" transform="translate(50 50) scale(.8) translate(-50 -50)" d="${ESTRELLA}"/></g></svg><div class="h-tag"><span class="tecla" data-n="tecla">E</span><span class="n"><b data-n="objNombre"></b><s class="queda" data-n="objQueda" hidden><em data-n="objBarra"></em></s></span></div></div>
     <canvas class="h-mapa" data-n="mapa"></canvas><div class="h-tabla" data-n="tabla"></div><div class="h-tiempo tr" data-n="tiempo">0:00,0</div>
     <div class="h-elim" data-n="elim" hidden><div class="caja"><i>Vuela el último</i><b data-n="elimN">20</b></div><div class="barra"><u data-n="elimB"></u></div></div><div class="h-ultimo tr" data-n="ultimo" hidden>¡VAS ÚLTIMO!</div>
     <div class="h-tramo" data-n="tramo" hidden><u data-n="tramoB"></u><span class="a tr">Largada</span><span class="b tr" data-n="tramoN"></span></div>
@@ -83,7 +85,7 @@ export class Hud {
       if (v === s.v) continue;
       s.e.setAttribute('stroke-dashoffset', String(100 - v)); if ((v === 100) !== (s.v === 100)) { s.g.classList.toggle('llena', v === 100); s.g.classList.toggle('golpe', v === 100); if (v === 100) this.alLlenar?.(i + 1); } s.v = v;
     }
-    const tres = carga >= 2.99 && !e.superUsada; if (this.cambia('tres', tres)) { N.auto.classList.toggle('tres', tres); N.lista.hidden = !tres; }
+    const tres = carga >= 2.99 && !e.superUsada; if (this.cambia('tres', tres)) { N.auto.classList.toggle('tres', tres); N.lista.hidden = !tres; } if (tres) this.texto('superTxt', e.agarra ? `SÚPER: agarrás a ${e.agarra}` : 'SÚPER lista');
     const vel = Math.max(0, Math.round(e.velocidad)); if (this.cambia('velN', vel)) N.vel.textContent = String(vel);
     if (u.puestoN !== e.puesto) { const antes = u.puestoN as number | undefined; u.puestoN = e.puesto; N.puesto.textContent = String(e.puesto); if (antes !== undefined) this.cambioPuesto(e.puesto < antes); }
     if (this.cambia('totalN', e.total)) N.total.textContent = `/${e.total}`;
@@ -94,12 +96,11 @@ export class Hud {
     const o = e.objetivo; this.ver('obj', !!o);
     if (o) {
       const sup = o.nivel === 2; if (this.cambia('objNivel', o.nivel)) { N.obj.classList.toggle('sup', sup); N.tecla.textContent = this.tecla[sup ? 1 : 0]; } this.texto('objNombre', o.nombre);
-      const donde = o.a ? `VIENE ${o.a.toUpperCase()}` : `${Math.round(o.distancia / 10) * 10} m`; this.texto('objDist', donde);
       // barra que se vacía: dorada = la puede ver venir, blanca y latiendo = el momento justo, roja = ya llega tarde
       const q = o.queda; this.ver('objQueda', q !== undefined); if (q !== undefined) { const b = Math.round(q * 40); if (this.cambia('objQ', b)) N.objBarra.style.transform = `scaleX(${b / 40})`; const tarde = !!o.tarde; if (this.cambia('objTarde', tarde)) N.obj.classList.toggle('tarde', tarde); } else if (this.cambia('objTarde', false)) N.obj.classList.remove('tarde'); { const j = q !== undefined && !!o.justo; if (this.cambia('objJusto', j)) N.obj.classList.toggle('justo', j); }
-      const m = this.em * 3.6, x = Math.round(Math.min(this.ancho - m, Math.max(m, o.x * this.ancho))), y = Math.round(Math.min(this.alto * 0.44, Math.max(this.alto * (this.tactil || u.conRiesgo ? 0.39 : 0.34), o.y * this.alto - this.em * 4.5)));
-      // el rombo flota sobre el lugar y un tallo baja hasta el punto: no tapa la ruta ni los autos de adelante
-      const ta = Math.max(0, Math.round((Math.min(this.alto * 0.62, o.y * this.alto) - y - this.em * 2.4) / 2) * 2); if (this.cambia('tallo', ta)) N.tallo.style.height = `${ta}px`;
+      // el cartel es chico y no cambia nunca de tamaño: flota a la misma altura sobre el lugar y un palito blanco baja hasta el punto. De cerca sube con él y deja libre la calle
+      const m = this.em * 2.4, x = Math.round(Math.min(this.ancho - m, Math.max(m, o.x * this.ancho))), pie = Math.min(this.alto * 0.56, o.y * this.alto), y = Math.round(Math.min(this.alto * 0.44, Math.max(this.alto * (u.conRiesgo ? 0.36 : 0.3), pie - this.em * 5)));
+      const ta = Math.max(Math.round(this.em * 1.6), Math.round((pie - y - this.em * 1.35) / 2) * 2); if (this.cambia('tallo', ta)) N.tallo.style.height = `${ta}px`;
       if (x !== u.ox || y !== u.oy) { u.ox = x; u.oy = y; N.obj.style.transform = `translate3d(${x}px,${y}px,0)`; const lim = this.tactil ? 0.46 : 0.6, izq = x > this.ancho * (u.izq ? lim - 0.05 : lim + 0.04); if (this.cambia('izq', izq)) N.obj.classList.toggle('izq', izq); }
     }
     this.tabla(e.posiciones);
@@ -156,16 +157,18 @@ export class Hud {
     c.animate(n > 0 ? [{ opacity: 0, transform: 'scale(2.4)', easing: SALE }, { opacity: 1, transform: 'scale(1)', offset: 0.18 }, { opacity: 1, transform: 'scale(.94)', offset: 0.8 }, { opacity: 0, transform: 'scale(.6)' }] : [{ opacity: 0, transform: 'translateX(-60%)', easing: SALE }, { opacity: 1, transform: 'none', offset: 0.12 }, { opacity: 1, transform: 'translateX(1.5%)', offset: 0.75 }, { opacity: 0, transform: 'translateX(70%)' }], { duration: n > 0 ? 960 : 1300 });
   }
   // ---------- lugares emblemáticos
-  private paradas: { s: number; nombre: string; detalle: string }[] = []; private largo = 1; private sLugar = NaN;
+  private paradas: { s: number; id: string; nombre: string; detalle: string; /** entrada propia sobre una ruta que abre una SÚPER: ahí manda ésta y no la de la calle */ por: Map<string, number> }[] = []; private largo = 1; private sLugar = NaN; private rutaLugar = ''; private sRuta = 0;
   /** Una vez por carrera, con la pista de la carrera: deja listos los carteles de lugares. */
-  prepararLugares(pista: Pista) { this.largo = pista.largo; this.sLugar = NaN; this.paradas = (LUGARES[pista.def.id] ?? []).map((l) => ({ s: pista.sDe(...l.entrada), nombre: l.nombre, detalle: l.detalle })); }
-  /** En cada cuadro, con el sPrincipal del jugador: muestra el cartel al entrar a cada lugar. */
-  pasarPor(sPrincipal: number) {
+  prepararLugares(pista: Pista) { void document.fonts?.load('900 40px "Sansita Swashed"', 'Ñandú'); this.largo = pista.largo; this.sLugar = NaN; this.paradas = (LUGARES[pista.def.id] ?? []).map((l) => ({ s: pista.sDe(...l.entrada), id: l.id, nombre: l.nombre, detalle: l.detalle, por: new Map(Object.entries(l.porRuta ?? {}).map(([r, p]) => [r, pista.carril(r).sDe(p[0], p[1])])) })); }
+  /** En cada cuadro, con el sPrincipal del jugador (y su ruta y metros sobre ella): muestra el cartel al entrar a cada lugar. */
+  pasarPor(sPrincipal: number, ruta = 'principal', s = 0) {
+    const b = this.rutaLugar === ruta ? this.sRuta : NaN; this.rutaLugar = ruta; this.sRuta = s; if (s - b > 0 && s - b < 120) for (const p of this.paradas) { const e = p.por.get(ruta); if (e !== undefined && e > b && e <= s) { this.sLugar = sPrincipal; this.lugar(p.nombre, p.detalle, p.id); return; } }
     const a = this.sLugar, L = this.largo; if (Math.abs(sPrincipal - a) < 1) return; this.sLugar = sPrincipal; const av = ((sPrincipal - a) % L + L) % L; if (!(av < 120)) return; // primer cuadro, marcha atrás o reaparición lejana
-    for (const p of this.paradas) if (((p.s - a) % L + L) % L < av) { this.lugar(p.nombre, p.detalle); return; }
+    for (const p of this.paradas) if (((p.s - a) % L + L) % L < av && !p.por.has(ruta)) { this.lugar(p.nombre, p.detalle, p.id); return; }
   }
   /** Texto suelto arriba al medio, unos segundos, sin caja: no tapa la ruta. Si justo hay un puesto de control, espera su turno. pasarPor() lo llama solo. */
-  lugar(nombre: string, detalle = '') { this.turno(this.n.lugar, 3800, () => { this.n.lugarT.textContent = nombre; this.n.lugarS.textContent = detalle; }); }
+  private simple = new URLSearchParams(location.search).get('cartel') === 'simple'; // ?cartel=simple: dibujo y texto, sin emblema. Queda hasta que Gustavo elija
+  lugar(nombre: string, detalle = '', id = '') { this.turno(this.n.lugar, 4200, () => { this.n.lugar.classList.toggle('emblema', !this.simple); this.n.lugarD.innerHTML = this.simple ? silueta(id) : emblema(id, nombre, detalle); if (!this.simple) ajustar(this.n.lugarD.firstElementChild as SVGSVGElement); this.n.lugar.dataset.l = id; this.n.lugarT.textContent = nombre; this.n.lugarS.textContent = detalle; }); }
   /** Pasaste uno de los seis puntos de control (en la pista no se ven): cuánto le llevás al segundo, o cuánto te lleva el que tenés adelante. */
   checkpoint(k: Checkpoint) {
     const seg = k.dif < 60 ? `${k.dif.toFixed(1).replace('.', ',')} s` : reloj(k.dif, 0);

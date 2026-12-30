@@ -133,6 +133,7 @@ export interface AutoVisual {
 // ---------- Detonaciones ----------
 /** Zona letal/onda relativa al inicio de la detonación. Determinista: igual en todos los clientes. */
 export interface Peligro { x: number; z: number; radio: number; desde: number; hasta: number; tipo: 'letal' | 'onda'; fuerza: number }
+export interface Alcance { x: number; z: number; radio: number }
 /** Resto sólido que queda en la calzada (caja orientada). `largo` va en el sentido del rumbo; `desde` = segundos desde el disparo en que ya está quieto y choca. */
 export interface Obstaculo { x: number; z: number; rumbo: number; largo: number; ancho: number; alto: number; desde: number }
 export interface Detonable {
@@ -159,7 +160,7 @@ export interface Detonable {
   /** segundo (desde el disparo) en que cambia el recorrido, si corresponde */
   cambiaRutaEn?: number;
   /** SÚPER: segundo del impacto contra el piso. Ahí se rompe lo del mundo, tiembla todo y la sienten todos los autos */
-  golpeEn?: number; /** cae a la salida de una curva cerrada: el margen cuenta con que van acelerando */ trasCurva?: boolean;
+  golpeEn?: number; /** SÚPER: dónde destroza: el derrumbe y la calle que se parte (regla 125) */ impacto?: Alcance[]; /** cae a la salida de una curva cerrada: el margen cuenta con que van acelerando */ trasCurva?: boolean;
   disparar(): void;
   /** deja la escena en el estado final sin animar (al entrar tarde a una sala) */
   saltarAlFinal(): void;
@@ -179,7 +180,7 @@ export interface ConfigCarrera {
 }
 export interface FilaPosicion { id: string; nombre: string; puesto: number; jugador: boolean; eliminado: boolean; tiempo: number; distancia: number; /** en línea: se fue antes de terminar */ abandono?: boolean; /** en línea: aspecto del piloto de esa persona */ piloto?: string }
 export interface ResultadoCarrera { config: ConfigCarrera; filas: FilaPosicion[]; puesto: number; creditos: number; destrozos: number; mejorVuelta: number }
-export interface EstadoHUD {
+export interface EstadoHUD { /** a cuántos destroza la SÚPER si se tira ahora */ agarra?: number;
   velocidad: number; // km/h
   energia: number; // 0..3 cargas (fraccional)
   superUsada: boolean;

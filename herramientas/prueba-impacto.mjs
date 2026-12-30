@@ -1,0 +1,13 @@
+// A cuántos agarra cada SÚPER (regla 125): node herramientas/prueba-impacto.mjs con CIRC=<circuito>. Mira, en carreras de verdad, a qué distancia del golpe estaba cada auto y cuántos cayeron.
+import { AUTOS } from '../cliente/src/autos/catalogo.ts';
+import { PILOTOS, atender, carrera, repartir } from './piloto-humano.mjs';
+if (process.send) atender((q) => {
+  const G = [], abiertos = new Map(); let L0; const R = carrera({ ...q, piloto: PILOTOS[q.piloto] ?? {}, sal: { destruido(L, c) { for (const g of abiertos.values()) if (L.tiempo - g.t < 1) { const x = g.autos.find((y) => y.id === c.id); if (x) x.cayo = true; } } }, enPaso(L) { L0 = L; for (const a of L.activas) { if (a.d.def.nivel !== 2 || abiertos.has(a) || a.t < a.d.golpeEn - 0.12) continue; const p = a.d.peligros.filter((x) => x.tipo === 'letal' && x.hasta > a.d.golpeEn).sort((x, y) => y.radio - x.radio)[0], g = { id: a.d.def.id, t: L.tiempo, radio: p.radio, mia: a.autor?.jugador, autos: L.corredores.filter((c) => c !== a.autor && !c.eliminado && c.e.destruido <= 0).map((c) => ({ id: c.id, d: Math.hypot(c.e.x - p.x, c.e.z - p.z), dentro: a.d.impacto.some((I) => Math.hypot(c.e.x - I.x, c.e.z - I.z) < I.radio - 8), yo: c.jugador, cayo: false })) }; abiertos.set(a, g); G.push(g); } } });
+  void R; void L0; return G;
+});
+else {
+  const N = +(process.env.SEM ?? 6), P = []; for (const dif of [0.2, 0.5, 0.9]) for (const auto of ['gurrumin', 'obelisco']) for (let sem = 1; sem <= N; sem++) P.push({ vueltas: process.env.CIRC === 'costanera_lagos' ? 1 : 2, dif, piloto: 'medio', auto, sem }); void AUTOS;
+  const G = (await repartir(import.meta.url, P)).flat(), T = {}; for (const g of G) (T[g.id] ??= []).push(g); let mal = 0;
+  for (const [id, l] of [...Object.entries(T), ['TODAS', G]]) { const A = l.flatMap((g) => g.autos), otros = A.filter((a) => !a.yo), en = (r) => (100 * otros.filter((a) => a.d < r).length / otros.length).toFixed(0), cerca = otros.filter((a) => a.dentro), cae = cerca.filter((a) => a.cayo).length / (cerca.length || 1); console.log(`${id.padEnd(12)} ${l.length} veces · radio ${l[0].radio} · caen ${(A.filter((a) => a.cayo).length / l.length).toFixed(1)} por golpe · de los rivales que estaban adentro cae el ${(100 * cae).toFixed(0)} % · a la persona ${A.filter((a) => a.yo && a.cayo).length} de ${A.filter((a) => a.yo).length} · alcanza al ${(100 * otros.filter((a) => a.dentro).length / otros.length).toFixed(0)} % de los rivales · mías ${l.filter((g) => g.mia).length} · rivales a menos de 80/120/150/200/300 m: ${[80, 120, 150, 200, 300].map(en).join(' / ')} %`); if (id === 'TODAS' && cae < 0.9) mal++; }
+  console.log(mal ? 'FALLA: la súper deja pasar autos que estaban encima' : 'TODO BIEN'); process.exit(mal);
+}

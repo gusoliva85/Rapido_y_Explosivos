@@ -39,7 +39,7 @@ Entre Costa Salguero y el Club de Pescadores hay un relleno de 200 a 450 m que e
 |---|---|---|
 | **Autopista Illia** | se quiebran las columnas y un tramo cae sobre la villa; la losa caída queda de rampa | se sube a la autopista y se corre **por arriba de la 31**, viendo los techos, hasta bajar en el puerto (2.304 m) |
 | **Avión** | pasa rozando la terminal con los motores prendidos fuego, clava la trompa en la plataforma y se parte en tres | **por adentro del fuselaje partido**, entre las butacas, pista a fondo, Lugones y Figueroa Alcorta (2.445 m) |
-| **Tren de los lagos** | vuelan los arcos del viaducto cuando pasa el tren; los coches caen sobre la avenida y uno termina en el agua | por pedazos del viaducto que quedaron de rampa: **dos saltos sobre los lagos** con el Rosedal en el medio, y vuelta al Monumento de los Españoles (1.745 m) |
+| **Tren de los lagos** | vuelan los arcos del viaducto con el tren encima; los coches caen con los arcos y se desparraman al costado | por pedazos del viaducto que quedaron de rampa: **dos saltos sobre los lagos** con el Rosedal en el medio, y vuelta al Monumento de los Españoles (1.745 m) |
 | **Planetario** | revienta el anillo, la cúpula se parte al medio y queda abierta como un huevo | se trepa por la explanada levantada, se pasa **por adentro de la cúpula** a 9 m de alto, se salta el lago y se sigue por el MALBA y Coronel Díaz (2.509 m) |
 
 Los contenedores que caen quedan como trampas comunes del puerto, repetidas y variadas.
