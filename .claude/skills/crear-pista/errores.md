@@ -49,3 +49,7 @@ Una línea por aprendizaje. Al cerrar cada pista se suman los suyos.
 - **Interiores que apagan la ciudad** (Pacífico, Colón): lo que se agregue suelto adentro queda apagado si no se lo exceptúa de la poda.
 - **Dibujos por bloques en el sombreador**: usar la normal de la cara, no la del relieve; si no, salen manchas.
 - **La SÚPER que «nunca aparece»**: medir cuántos segundos se le ofrece al jugador en cada vuelta y mirar si un rival se la roba, si llega con carga en la primera vuelta, si queda bloqueada viniendo por el camino de otra SÚPER y si el servidor la rechaza por distancia.
+- **Repartir mesas, bancos y sillas por toda la pista** para que «no quede pobre»: rechazado. Nada suelto si Gustavo no lo pide, y donde lo pide, ordenado como en el lugar real (filas, no salpicado) (175).
+- **Edificio con una sola pared**: la planta venía girada al revés y las otras quedaban mirando para adentro. Normalizar el giro (`derecho()` en `manzanas.ts`) y mirar los rellenos de costado (181).
+- **Trampa parada sobre el camino de otra ruta**: al ubicar una cerca de un cruce, medir su distancia a TODAS las rutas, también a las que abre una SÚPER. `prueba-paredes` lo marca como «adentro de la calzada» sólo si esa ruta está abierta (185).
+- **`mirar-lugar` justo después de un salto largo** puede mostrar un lugar sin edificios: la ciudad tarda unos cuadros en prenderse. Repetir la toma un metro más adelante antes de asustarse.

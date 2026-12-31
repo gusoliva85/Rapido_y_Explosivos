@@ -1,5 +1,5 @@
 // Qué se puede llevar puesto y cuánto cuesta. Módulo puro, sin THREE: también lo leen las pruebas en Node.
-export type TipoRompible = 'mesa' | 'flores' | 'diarios' | 'cajones' | 'pizarra' | 'sillon' | 'mesita' | 'libros' | 'banco' | 'valija' | 'cesto' | 'molinete' | 'tandem' | 'carrito' | 'mesacafe' | 'butacas';
+export type TipoRompible = 'mesa' | 'flores' | 'diarios' | 'cajones' | 'pizarra' | 'sillon' | 'mesita' | 'libros' | 'banco' | 'valija' | 'cesto' | 'molinete' | 'tandem' | 'carrito' | 'mesacafe' | 'butacas' | 'basura' | 'cono' | 'dolly';
 /** a, b: medio ancho y medio fondo (m) de lo que se choca · frena: parte de la velocidad que se pierde al llevárselo · ruido: efecto de sonido y fuerza */
 export const ROMPIBLES: Record<TipoRompible, { a: number; b: number; frena: number; ruido: [string, number] }> = {
   mesa: { a: 1.15, b: 1.15, frena: 0.045, ruido: ['vidrio', 1] },
@@ -17,10 +17,14 @@ export const ROMPIBLES: Record<TipoRompible, { a: number; b: number; frena: numb
   cesto: { a: 0.3, b: 0.3, frena: 0.006, ruido: ['metal', 0.4] },
   molinete: { a: 0.45, b: 0.8, frena: 0.006, ruido: ['metal', 0.7] },
   // de aeropuerto: hilera de cuatro asientos y carrito cargado · de patio de comidas: mesa redonda con cuatro sillas · de teatro: tres butacas
-  tandem: { a: 1.25, b: 0.4, frena: 0.012, ruido: ['metal', 0.7] },
+  tandem: { a: 1.25, b: 0.4, frena: 0.006, ruido: ['metal', 0.7] },
   carrito: { a: 0.35, b: 0.6, frena: 0.008, ruido: ['metal', 0.6] },
   mesacafe: { a: 0.95, b: 0.95, frena: 0.01, ruido: ['golpe', 0.5] },
-  butacas: { a: 0.95, b: 0.4, frena: 0.01, ruido: ['golpe', 0.6] },
+  butacas: { a: 0.95, b: 0.4, frena: 0.005, ruido: ['golpe', 0.6] },
+  // de la calle: bolsas de basura · de plataforma de aeropuerto: cono y carro de equipaje
+  basura: { a: 0.7, b: 0.5, frena: 0.006, ruido: ['golpe', 0.3] },
+  cono: { a: 0.22, b: 0.22, frena: 0.002, ruido: ['golpe', 0.2] },
+  dolly: { a: 0.8, b: 1.45, frena: 0.02, ruido: ['metal', 0.9] },
 };
 /** un puesto: tipo, metros sobre la ruta, metros a la derecha del eje y giro respecto de la calle */
 export type Puesto = [TipoRompible, number, number, number?];

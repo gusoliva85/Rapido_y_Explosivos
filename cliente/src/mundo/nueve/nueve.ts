@@ -19,7 +19,6 @@ import { congreso, propios as A8 } from './congreso';
 import { vereda, propios as A9 } from './vereda';
 import { propios as A10 } from './hamburguesa';
 import type { Rompibles } from '../rompibles';
-import { sueltos } from '../sueltos';
 import { propios as CO } from '../costanera/propios';
 
 /** lo que cada lugar deja encargado y se pone después, con los modelos comunes */
@@ -41,7 +40,7 @@ export type Animacion = (dt: number, cam: THREE.Camera) => void;
 export const HECHOS = new Set<string>([...A1, ...A2, ...A3, ...A4, ...A5, ...A6, ...A7, ...A8, ...A9, ...A10, ...CO]);
 export function construirNueve(base: Omit<Obra, 'letreros'>): Animacion | null {
   const o: Obra = { ...base, letreros: new Letreros(base.bajo) }, o2: Obra = { ...base, letreros: new Letreros(base.bajo) } /* segunda lámina de carteles: la primera ya está llena */, o3: Obra = { ...base, letreros: new Letreros(base.bajo) } /* y tercera, para el Congreso */, A: (Animacion | null | void)[] = [avenida(o), colon(o), sanMartin(o), peatonal(o), mayo(o), retiro(o2), florida(o2), vereda(o2), congreso(o3)]; o.letreros.construir(o.U, o.grupo); o2.letreros.construir(o.U, o.grupo); o3.letreros.construir(o.U, o.grupo);
-  // Teatro Colón, por adentro: butacas arrancadas de la platea en medio del pasillo y del foyer (regla 175)
-  if (o.pista.rutas.some((r) => r.id === 'subte')) { sueltos(o, 733, 752, 5, ['butacas', 'libros'], { ruta: 'subte', sem: 5, giro: 1.4 }); sueltos(o, 756, 818, 3.1, ['butacas'], { ruta: 'subte', sem: 6, giro: 0.8, borde: 1.8 }); }
+  // Teatro Colón: la platea sigue de lado a lado del camino. Las mismas filas curvas de colon_adentro.ts, mirando al escenario, con el pasillo del medio libre (regla 175)
+  if (o.pista.rutas.some((r) => r.id === 'subte')) { const V = o.pista.ruta('subte'), CX = -98, ZC = -213.2; for (let ro = 44.4, f = 0; ro < 83; ro += 2.84, f++) { const xm = CX - ro; let e = 0, d = 1e9; for (let i = 0; i < V.n; i++) { const q = Math.abs(V.x[i] - xm) + (Math.abs(V.z[i] - ZC) > 12 ? 1e3 : 0); if (q < d) { d = q; e = i; } } for (const l of [-1, 1]) for (let k = 0; k < 3; k++) { const w = l * (2.55 + k * 1.95); if (Math.abs(w) + 1 > V.ancho[e] / 2) continue; const a = Math.asin((V.z[e] + w - ZC) / ro), x = CX - Math.cos(a) * ro, z = ZC + Math.sin(a) * ro; if (x > -141 || x < -182) continue; o.rompe.poner('butacas', x, 0.15, z, Math.atan2(CX - x, ZC - z), 0, 'subte'); } } }
   const v = A.filter((a): a is Animacion => !!a); return v.length ? (dt, cam) => { for (const f of v) f(dt, cam); } : null;
 }

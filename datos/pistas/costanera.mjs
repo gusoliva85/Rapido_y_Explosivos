@@ -17,7 +17,7 @@ const E=[
  // por la vereda, y adentro por Arribos
  [-790,-1160,20,55],[-862,-1192,18,38],[-934,-1152,18,40],[-1010,-1196,18,200],[-1100,-1252,18,38],
  // plataforma y pista 13-31
- [-1134,-1200,19,60],[-1128,-1130,22,70],[-1052,-1070,22,60],[-1030,-990,22,80],[-1042,-823,26,75],[-700,-592,34,300],[-506,-461,26,48],
+ [-1134,-1200,21,60],[-1128,-1130,28,70],[-1052,-1070,32,60],[-1030,-990,33,80],[-1042,-823,34,75],[-700,-592,38,300],[-506,-461,30,48],
  // aviación privada, portón, pasto y cordón
  [-600,-310,20,46],[-560,-246,20,50],[-470,-216,18,90],[-402,-206,18,40],[-366,-144,18,30],
  // Avenida Sarmiento
@@ -33,7 +33,7 @@ const E=[
  // Planetario: la vuelta entera, y Sarmiento y Casares
  [-974,372,18,60],[-990,290,17,60],[-972,190,17,60],[-915,124,17,50],[-846,128,16,40],[-843,186,16,40],[-862,224,16,50],[-909,250,16,32],[-914,308,16,32],[-874,350,18,32],[-716,155,20,38],[-655,168,18,38],[-640,240,18,90],[-600,290,18,60],[-480,335,18,90],[-395,400,18,60],[-372,480,18,80],[-440,600,18,200],[-504,705,18,200],[-538,763,17,30],
  // Jardín Japonés: entrada de Casares y Berro por el Shureimon; Pasaje del Sakura, casa de té, campanario y damero, con el lago siempre a la izquierda; salida a Libertador
- [-617,757,11,25],[-641,717,9.6,60],[-678,694,9.6,40],[-709,683.5,9.6,18],[-717,714,9.6,50],[-704,744,9.6,70],[-701,778,9.6,90],[-711,826,9.6,70],[-722,853,10.5,40],[-754,877,13,60],[-770,900,15,50],[-789,952,17,40],[-764,1001,18,34],
+ [-617,757,10.4,25],[-641,717,8.4,60],[-678,694,8.4,40],[-709,683.5,8.4,18],[-717,714,8.4,50],[-704,744,8.4,70],[-701,778,8.4,90],[-711,826,8.4,70],[-722,853,9.4,40],[-754,877,13,60],[-770,900,15,50],[-789,952,17,40],[-764,1001,18,34],
  // Avenida del Libertador
  [-610,1080,22,300],[-440,1190,22,300],[-240,1395,23,300],[-130,1485,23,200],[172,1604,22,30],
  // Pereyra Lucena, Las Heras y por debajo de la Biblioteca
@@ -125,7 +125,7 @@ export const TRAMPAS=[
  [13987,'tanque','tanque5','Tanque de riego',1],
  [14331,'pantalla','cartel2','Pantalla de Casares',1],
  [14661,'tanque','reparto1','Tanque de Casares',-1],
- [14830,'andamio','obra4','Obra de Casares',1],
+ [14790,'andamio','obra4','Obra de Casares',1],
  [15500,'kiosco','arbol6','Puesto de sushi',1],
  [15683,'cisterna','caudales1','Camión de caudales',1],
  [15883,'grua_carga','grua4','Grúa de obra',-1],
@@ -147,7 +147,7 @@ export const TRAMPAS=[
  [1150,'andamio','lagos_obra','Escenario del Rosedal',-1,'lagos'],
  [1590,'pantalla','lagos_pantalla','Pantalla de Sarmiento',1,'lagos'],
  [800,'kiosco','plan_micro','Carrito de helados',-1,'planetario'],
- [1000,'pantalla','plan_pantalla','Pantalla de Figueroa',1,'planetario'],
+ [1070,'pantalla','plan_pantalla','Pantalla de Figueroa',1,'planetario'],
  [1250,'palmera','plan_arbol','Palmera del MALBA',-1,'planetario'],
  [1450,'andamio','plan_obra','Obra de Palermo Chico',1,'planetario']];
 /** cuántos metros más allá del cordón va cada tipo, y si mira a la pista (si no, va a lo largo) */

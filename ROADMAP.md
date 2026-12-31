@@ -189,7 +189,12 @@ Estados: `[ ]` pendiente · `[~]` en curso · `[x]` hecho y verificado. Al cierr
 - [x] Correcciones de los lagos: Costa Salguero, Hipódromo, vuelta al Planetario, Jardín Japonés, Biblioteca, Derecho, Floralis y materiales con relieve (reglas 162 a 173)
 - [x] Gustavo probó la corregida y pidió la segunda lista
 - [x] Segunda lista: entrada del Hipódromo, Jardín Japonés como el real, Derecho de piedra, SÚPER siempre al alcance, cosas que vuelan en los lugares que se atraviesan (reglas 174 a 180)
-- [ ] **PARADA: Gustavo prueba la segunda corrección (también en el celular)**
+- [x] Gustavo probó la segunda corrección y pidió la tercera lista
+- [x] Tercera lista: edificios completos, nada suelto salvo donde él pide, filas de asientos en Aeroparque y el Colón, Jardín Japonés como sus fotos, costados de Derecho y plataforma ancha (reglas 175 y 181 a 185)
+- [ ] **PARADA: Gustavo prueba la tercera corrección (también en el celular)**
+- [ ] Barrio 31: aliviarlo un poco (llega a 921 mil triángulos en alto y 325 mil en bajo; el tope es 900 y 300)
+- [ ] «De la 31 a los lagos»: la dificultad tampoco separa los puestos (ya pasaba en la versión publicada)
+- [ ] SÚPER del Obelisco: `prueba-rutas` marca 16 de 78 autos destruidos (ya pasaba en la versión publicada)
 - [ ] Decidir la súper de la autopista: está muy cerca de la largada y en una sola vuelta casi nadie junta las tres cargas
 - [ ] 9 de Julio: difícil y media dan casi el mismo puesto (3,5 y 3,7 en 72 carreras cada una; ya pasaba en la versión publicada). Decidir si se endurece el difícil
 - [ ] Llevar las trampas nuevas a la 9 de Julio y la Costanera, si le gustan

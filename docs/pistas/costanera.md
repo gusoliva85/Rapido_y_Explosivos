@@ -1,4 +1,4 @@
-# De la 31 a los lagos (corregida con la lista de Gustavo, a prueba)
+# De la 31 a los lagos (tercera corrección, a prueba)
 
 ![Recorrido](costanera.png)
 
@@ -45,7 +45,11 @@ El pasillo de la 31 (235 m), los Bosques (509 m) y la plaza de la Biblioteca (35
 81 en la vuelta (cada 219 m en promedio) y 13 en los caminos que abren las SÚPER. Después de tocar la lista: `node herramientas/armar-circuito.mjs costanera` y el contrato. Las que barren la calle van en rectas anchas; a la salida de una curva no va ninguna que deje restos: por eso la vuelta al Planetario y la salida del Jardín Japonés casi no tienen; en el Jardín no va ninguna, el sendero es más angosto que lo que necesitan. Los puestos que sirven los dice `node herramientas/buscar-puesto.mjs costanera <trampa>:<tipos>:<desde>-<hasta>`.
 
 ## Estado
-Corregida con la segunda lista de Gustavo (31/12/2026, reglas 174 a 180).
+Corregida con la tercera lista de Gustavo (31/12/2026, reglas 175 y 181 a 185), a prueba.
+
+- **Cosas sueltas**: sólo cajones y bolsas de basura en la 31, asientos y valijas en el hall de Aeroparque, y carros, valijas y conos en la plataforma y la pista (`sueltosPista`).
+- **Anchos**: plataforma de 21 a 38 m; sendero del Jardín Japonés 8,4 m (10,4 en la entrada).
+- **Trampas corridas**: la obra de Casares y la pantalla de Figueroa quedaban paradas una sobre el camino de la otra ruta, donde Casares se cruza con el camino del Planetario.
 
 ## Dónde está cada cosa
 - `cliente/src/mundo/costanera/villa.ts`: 984 casas sobre su planta real. `illia.ts`: las dos calzadas elevadas (la parte que se cae va aparte). `playon.ts`: vías muertas, trenes oxidados y el galpón. `taller.ts`: taller del San Martín. `castillo.ts`: Avenida Castillo. `puerto.ts`: pórticos, barco y Central Térmica. `aeroparque.ts`: terminal, plataforma, pista y hangares. `perimetro.ts`: alambrado, luces y el corte de la Costanera. `avion.ts`: aviones y vehículos de rampa. `vias.ts`: tiende las vías del mapa y estaciona trenes.
