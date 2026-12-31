@@ -171,8 +171,22 @@ Estados: `[ ]` pendiente · `[~]` en curso · `[x]` hecho y verificado. Al cierr
 - [x] Cartel de trampa chico y siempre igual, sin distancia (regla 128, en las tres pistas)
 - [x] Puerto Madero: siete trampas más en los tramos vacíos (regla 129)
 - [x] Puerto Madero: Reserva arbolada, con lagunas, puentecito de madera y cosas al paso (regla 130)
-- [ ] **PARADA: Gustavo prueba Puerto Madero en el celular**
-- [ ] Ver con Gustavo las sugerencias: tercera súper en Puerto Madero, y que el carguero se hunda a la segunda vuelta y quede una sola pasada
+- [x] Tercera súper de Puerto Madero: grúa del puerto en Buquebús (reglas 131 a 135)
+- [x] Gustavo probó la súper de la grúa: le gustó, pidió más caída y que esté llevando algo (hecho, regla 140)
+- [x] Puerto Madero más corto (8,95 → 7,37 km) y por las calles reales; Reserva con puente para entrar y para salir (reglas 137 y 138)
+- [x] Siete tipos de trampa nuevos y 34 en la vuelta (regla 139)
+- [x] Carteles de lugar anticipados en las tres pistas (regla 136)
+- [ ] **PARADA: Gustavo prueba todo esto, también en el celular**
+- [x] Grúa: 38 m más de avenida rota. Carguero: se activa más cerca y los contenedores caen pesados (reglas 144 a 146)
+- [x] Temblor, réplicas y tierra flotando después de toda súper, en las tres pistas (regla 143)
+- [x] Gustavo eligió el plano A, por adentro de la Reserva ("está perfecto")
+- [x] Reserva rehecha sobre el mapa real: cordón, escalinata, portón, pasarela peatonal, sendero de tierra con árboles y pájaros, puentecito y paseo viejo (reglas 141, 142 y 147)
+- [x] **PARADA: Gustavo probó la Reserva nueva** ("quedó excelente, me encanta")
+- [x] Puerto Madero con sus edificios reales: docks, UCA, boulevard de la Torre YPF, plazas en los huecos y sin obras ni casitas (reglas 148 a 152)
+- [x] **PARADA: Gustavo probó los edificios y el boulevard** ("está perfecto, me gusta")
+- [ ] 9 de Julio: difícil y media dan casi el mismo puesto (3,5 y 3,7 en 72 carreras cada una; ya pasaba en la versión publicada). Decidir si se endurece el difícil
+- [ ] Llevar las trampas nuevas a la 9 de Julio y la Costanera, si le gustan
+- [ ] Ver con Gustavo las sugerencias: que el carguero se hunda a la segunda vuelta y quede una sola pasada
 - [ ] Carguero, después de la súper: `prueba-paredes` marca bordes sin nada dibujado en la cubierta y la bodega
 - [ ] Aplicar las reglas 121 a 127 a las súper de Puerto Madero (torre y carguero)
 - [ ] Aplicar las reglas 121 a 127 a las súper de la Costanera (autopista en la Villa 31, avión, lagos y planetario)

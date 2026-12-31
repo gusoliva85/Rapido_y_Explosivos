@@ -12,6 +12,8 @@ export class CamaraCarrera {
   sacudir(s: Sacudida) { const d = Math.hypot(s.x - this.camara.position.x, s.z - this.camara.position.z); this.trauma = Math.min(1, this.trauma + s.fuerza / (1 + (d / 45) ** 2)); }
   /** impacto de una SÚPER: el piso entero se mueve, lento y ancho, esté donde esté el auto */
   terremoto(f: number) { this.sismo = Math.max(this.sismo, f); }
+  /** la tierra que sigue temblando después de una SÚPER: un piso, no se acumula */
+  temblar(f: number) { this.sismo = Math.max(this.sismo, f); }
   golpe(f: number) { this.trauma = Math.min(1, this.trauma + f); }
   reiniciar() { this.lista = false; this.trauma = 0; }
   actualizar(e: EstadoAuto, dt: number, atras: boolean) {

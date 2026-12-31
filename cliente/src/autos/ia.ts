@@ -115,6 +115,8 @@ export class PilotoIA {
   private corr = 0; private mano: number; private tError: number; private error = 0; private tipoError = 0; private esperaDet: number; private reaccion = 0;
   private vistos = new Map<string, number>(); private lados = new Map<string, number>(); private despistes = new Map<string, boolean>(); private lejos = false; private evita = ''; private derrapa = false; private vMeta = 60; private tRevisa = 0; private lado = 0; private media = 0; private audaz: number; private prev = 0; private pereza: number;
   private t = 0; private lugar: number; private fase: number; private el = 0; private ritmo = 1; private tRitmo = 0; private pedida = ''; private negadas = new Map<string, number>();
+  /** lo que se apuran para volver cuando quedan atrás: más cuanto más difícil */
+  private apuro(pista: Pista) { return (pista.def.apuro ?? 0) * (0.5 + 1.25 * this.dif); }
   constructor(def: DefAuto, dificultad: number, semilla: number) {
     this.lugar = (((semilla % 7) + 7) % 7) - 3; this.ahorra = this.lugar === 0 || this.lugar === 1;
     this.def = def; this.pereza = lim((def.masa - 1100) / 6000, 0, 0.2); this.dif = lim(dificultad, 0, 1); let s = (semilla * 2654435761) >>> 0 || 1;
@@ -232,12 +234,12 @@ export class PilotoIA {
         this.ritmo = lim(tiempoIdeal(t, this.def, pista) / ((ref.auto ? tiempoIdeal(t, ref.auto, pista) : tiempoIdeal(t, this.def, pista)) * f), 0.7, 1.22);
         const lugar = -this.lugar * RITMO.paso + RITMO.vaiven * Math.sin(this.t / (9 + this.audaz * 5) + this.fase); meta = lugar + RITMO.adelante * this.dif - (pista.def.holgura ?? 0) * Math.min(1, this.dif * 2) - pista.delta(ref.sPrincipal, e.sPrincipal);
       } else { this.ritmo = 1 / f; let s = 0, c = 0; for (const r of rivales) if (r !== e) { s += pista.delta(e.sPrincipal, r.sPrincipal); c++; } meta = c ? s / c : 0; }
-      this.media = this.elastico * lim(meta * RITMO.porMetro, -RITMO.masLento * (1 - 0.75 * this.dif) /* cuanto más difícil, menos lo espera */, RITMO.masRapido);
+      this.media = this.elastico * lim(meta * RITMO.porMetro, -RITMO.masLento * (1 - 0.75 * this.dif) /* cuanto más difícil, menos lo espera */, RITMO.masRapido + this.apuro(pista));
       const lejos = ref ? pista.delta(ref.sPrincipal, e.sPrincipal) : 0; this.fuga = ref ? lim((lejos + (lejos > 40 ? FUGA.anticipo * lim(v - Math.hypot(ref.vx, ref.vz), 0, 25) : 0) - FUGA.desde - FUGA.conDif * this.dif) / FUGA.rango, 0, 1) * (this.resta < FUGA.cierre * this.dif ? 1 - 0.85 * this.dif : 1) : 0; if (this.fuga > 0) this.media += (-FUGA.afloja - this.media) * this.fuga;
     }
     { const k = (this.fuga > 0 ? FUGA.cambio : RITMO.cambio) * dt; this.el += lim(this.media - this.el, -k, k); } const empuje = this.ritmo * (1 + this.el);
-    vObj *= Math.min(1.16, empuje);
-    const topeAhora = this.def.velMax * Math.min(1.13, empuje); vObj = Math.min(vObj, topeAhora); if (vCita) vObj = Math.min(vCita, vObj * 1.12);
+    const ap = this.apuro(pista); vObj *= Math.min(1.16 + ap, empuje);
+    const topeAhora = this.def.velMax * Math.min(1.13 + ap, empuje); vObj = Math.min(vObj, topeAhora); if (vCita) vObj = Math.min(vCita, vObj * 1.12);
     // --- derrape a propósito en curvas cerradas
     let kMax = 0; for (let k = 2; k < 26; k += 3) { const c = t.curva[ix(i0 + k)]; if (Math.abs(c) > Math.abs(kMax)) kMax = c; }
     const cerrada = Math.abs(kMax) > 1 / 62, gana = 0.35 + 0.65 * this.def.derrape;

@@ -19,7 +19,7 @@ export function huecosBajo(pista: Pista): number[][] {
 /** rectángulos [x0, z0, x1, z1] sin agua: la napa quedaría por encima de la calzada */
 export const SECO: [number, number, number, number][] = [[-416, -150, -322, 520], [-16, 296, 18, 520]];
 
-export interface Bajo { actualizar(dt: number): void; romper(si: boolean): void }
+export interface Bajo { actualizar(dt: number, x?: number, z?: number): void; romper(si: boolean): void }
 export function construirBajo(pista: Pista, solido: Sectores, grupo: THREE.Object3D, mat: THREE.Material, bajo: boolean): Bajo | null {
   if (!pista.rutas.some((r) => r.id === 'bajo')) return null; const r = pista.ruta('bajo'), H: Mat = [0.9, 0, 0, 0.4], LISO: Mat = [0.8, 0, 0], G1: RGB = [0.3, 0.29, 0.27], G2: RGB = [0.24, 0.232, 0.215], CAP: RGB = [0.45, 0.43, 0.4], ASF: RGB = [0.075, 0.075, 0.08], BL: RGB = [0.72, 0.71, 0.66], AM: RGB = [0.78, 0.55, 0.06], CAL: RGB = [1, 0.74, 0.4], FRIA: RGB = [0.86, 0.95, 1], NEG: RGB = [0.012, 0.012, 0.014];
   const techada = (z: number) => TAPAS.some(([a, b]) => z >= a && z < b), roto = new Malla(), paso = 6;
@@ -55,7 +55,7 @@ export function construirBajo(pista: Pista, solido: Sectores, grupo: THREE.Objec
   for (const l of [11.4, 5.6, -13, -7.6]) { const q = F.filter((f) => f.l === l); q.forEach((f, i) => { f.v = q[0].v; f.z = Z0 - 14 + ((Z1 - Z0 + 28) * (i + 0.5 * az(i, 3))) / q.length; }); }
   const o = new THREE.Object3D(); let abierto = false; const A = Z0 - 15, B = Z1 + 15;
   const poner = (dt: number) => { for (const f of F) { f.z += f.mano * f.v * dt; if (f.z > B) f.z = A + (f.z - B); if (f.z < A) f.z = B - (A - f.z); const fuera = abierto && (f.mano > 0 || f.z < 24); /* los que vienen de frente se cortan debajo de los restos de la torre */ o.scale.setScalar(fuera ? 0.0001 : 1); o.position.set(ejeBajo(f.z) + f.l, fuera ? -40 : PISO, f.z); o.rotation.set(0, Math.atan2((ejeBajo(f.z + 5) - ejeBajo(f.z - 5)) / 10 * f.mano, f.mano), 0); o.updateMatrix(); flota[f.k].setMatrixAt(f.j, o.matrix); } for (const m of flota) m.instanceMatrix.needsUpdate = true; };
-  poner(0); return { actualizar: (dt) => poner(Math.min(0.1, dt)), romper(si) { abierto = si; rm.visible = !si; poner(0); } };
+  poner(0); return { actualizar: (dt, x = -390, z = 80) => { /* de lejos no se ven: ni se mueven ni se dibujan */ const d = Math.hypot(x + 390, Math.max(0, Z0 - z, z - Z1)), si = d < 300; for (const m of flota) m.visible = si; if (si) poner(Math.min(0.1, dt)); }, romper(si) { abierto = si; rm.visible = !si; poner(0); } };
 }
 
 function tunel(r: Ruta, solido: Sectores, bajo: boolean) {

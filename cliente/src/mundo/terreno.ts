@@ -11,7 +11,7 @@ import { piso, Relieve } from './recorrido';
 import { costanera, madero, nueve, Z } from './zona';
 
 export interface Dique { n: string; p: number[]; /** orilla natural: laguna y río */ v?: number; /** tierra adentro de un lago (anillo al revés) */ isla?: number }
-export interface Mapa { edificios: { p: number[]; h: number; m: number; e: number; s: number; c: number; d: number; k?: string; t?: RGB }[]; diques: Dique[]; calles: { p: number[]; a: number; u: number }[]; sendas: number[][]; verdes: { t: string; p: number[] }[]; arboles: number[]; /** vías de tren reales, sólo donde hay playa ferroviaria */ vias?: number[][] }
+export interface Mapa { edificios: { p: number[]; h: number; m: number; e: number; s: number; c: number; d: number; k?: string; /** un solo edificio de verdad: no se parte en vecinos inventados */ u?: number; t?: RGB }[]; diques: Dique[]; calles: { p: number[]; a: number; u: number }[]; sendas: number[][]; verdes: { t: string; p: number[] }[]; arboles: number[]; /** vías de tren reales, sólo donde hay playa ferroviaria */ vias?: number[][] }
 export const NIVEL_AGUA = -2.5, /** en la Costanera los lagos se ven desde el auto */ NIVEL_LAGOS = -1.15, nivelAgua = () => (costanera() ? NIVEL_LAGOS : NIVEL_AGUA);
 
 /** Corre la costa para que ningún corredor en tierra quede sobre el agua (la costanera va pegada al dique). */
@@ -19,7 +19,7 @@ export const NIVEL_AGUA = -2.5, /** en la Costanera los lagos se ven desde el au
 export const RESERVA = [500, -300, 1300, -300, 1300, 700, 1000, 860, 700, 830, 660, 760, 590, 700, 470, 200, 440, -60];
 const CORTES = [-1254.5, -485, 284.5, 929.5];
 export function ajustarDiques(m: Mapa, pista: Pista): Dique[] {
-  const cortesZ = CORTES, R = pista.rutas.filter((r) => r.id !== 'cubierta' && r.id !== 'bodega' && r.id !== 'bajo');
+  const cortesZ = CORTES, R = pista.rutas.filter((r) => r.id !== 'cubierta' && r.id !== 'bodega' && r.id !== 'bajo' && r.id !== 'terminal');
   return m.diques.map((d) => {
     if (d.v && !/Coipos/.test(d.n)) return areaP(d.p) < 0 ? { ...d, p: darVuelta(d.p) } : d;
     let p: number[] = []; for (let i = 0; i < d.p.length; i += 2) { const j = (i + 2) % d.p.length, l = Math.hypot(d.p[j] - d.p[i], d.p[j + 1] - d.p[i + 1]), n = Math.max(1, Math.ceil(l / (d.v ? 9 : 6))); for (let k = 0; k < n; k++) { const x = d.p[i] + ((d.p[j] - d.p[i]) * k) / n, z = d.p[i + 1] + ((d.p[j + 1] - d.p[i + 1]) * k) / n, o = d.v ? (Math.sin(x * 0.05 + z * 0.037) + Math.sin(z * 0.11 - x * 0.02) * 0.6) * 5 : 0; p.push(x + o, z + o * 0.3); } }
@@ -41,7 +41,7 @@ function pintarPlano(m: Mapa, diques: { p: number[] }[], pista: Pista, W: number
   g.lineWidth = 4 * k; g.strokeStyle = '#000'; for (const e of m.edificios) if (e.c) { pol(e.p); g.stroke(); }
   for (const a of m.calles) { g.strokeStyle = '#000'; g.lineWidth = (a.a + 5) * k; pol(a.p, false); g.stroke(); } for (const a of m.calles) { g.strokeStyle = '#f00'; g.lineWidth = a.a * k; pol(a.p, false); g.stroke(); }
   // el corredor manda: la vereda de la pista tapa lo que cruce
-  for (const r of pista.rutas) { if (r.id === 'bajo' || r.id === 'subte') continue; g.strokeStyle = '#000'; g.lineCap = 'butt'; g.beginPath(); for (let i = 0; i <= r.n; i++) { const q = r.cerrada ? i % r.n : Math.min(i, r.n - 1); if (piso(pista, r, q) === 4) g.moveTo(X(r.x[q]), ZZ(r.z[q])); else g.lineTo(X(r.x[q]), ZZ(r.z[q])); } g.lineWidth = (Math.min(...r.ancho) + 3) * k; g.stroke(); }
+  for (const r of pista.rutas) { if (r.id === 'bajo' || r.id === 'subte' || r.id === 'terminal') continue; g.strokeStyle = '#000'; g.lineCap = 'butt'; g.beginPath(); for (let i = 0; i <= r.n; i++) { const q = r.cerrada ? i % r.n : Math.min(i, r.n - 1); if (piso(pista, r, q) === 4) g.moveTo(X(r.x[q]), ZZ(r.z[q])); else g.lineTo(X(r.x[q]), ZZ(r.z[q])); } g.lineWidth = (Math.min(...r.ancho) + 3) * k; g.stroke(); }
   // oclusión: silueta de edificios difuminada, en el canal azul
   const e8 = document.createElement('canvas'), q = 4; e8.width = W / q; e8.height = H / q; const h = e8.getContext('2d')!; h.fillStyle = '#000'; h.fillRect(0, 0, e8.width, e8.height); h.scale(1 / q, 1 / q);
   const pin = (w: number, al: number) => { h.strokeStyle = h.fillStyle = `rgba(0,0,255,${al})`; h.lineWidth = w * k; h.lineJoin = 'round'; for (const e of m.edificios) { h.beginPath(); h.moveTo(X(e.p[0]), ZZ(e.p[1])); for (let i = 2; i < e.p.length; i += 2) h.lineTo(X(e.p[i]), ZZ(e.p[i + 1])); h.closePath(); h.fill(); h.stroke(); } }; pin(7, 0.25); pin(4.5, 0.3); pin(2.2, 0.4);

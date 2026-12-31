@@ -7,8 +7,8 @@ import { az, Malla, type Mat, type RGB, type Sectores, type V3 } from './geo';
 import { marco } from './hitos';
 import type { Mapa } from './terreno';
 
-/** punto de la calzada donde está el portón */
-export const PORTON: [number, number] = [516, 118];
+/** punto de la calzada donde está el portón: arriba de la escalera, antes de la pasarela. El segundo es el de la salida, al pie del puentecito */
+export const PORTON: [number, number] = [404, 202.9], SALIDA: [number, number] = [702.9, 767];
 /** alto de las hojas, distancia del borde de la calzada al eje de la bisagra, y a cuánto detrás está la pérgola */
 const ALTO = 3.1, BIS = 0.3, PERGOLA = 13.6;
 const HIERRO: RGB = [0.022, 0.022, 0.026], MH: Mat = [0.42, 0.55, 0], OSC: RGB = [0.045, 0.036, 0.03], MO: Mat = [0.6, 0.2, 0], PIEDRA: RGB = [0.43, 0.41, 0.37], MP: Mat = [0.85, 0, 0, 0.4], TABLA: RGB = [0.17, 0.085, 0.045], MT: Mat = [0.8, 0, 0, 0.2], CAL: RGB = [0.62, 0.4, 0.06];
@@ -24,12 +24,13 @@ function reja(S: Malla, P: (x: number, y: number) => V3, L: number, H: number, p
 }
 
 /** lo que no se mueve: postes, cerco a los costados, pérgola, casilla, murete y la arboleda de la entrada */
-export function construirEntrada(o: { solido: Sectores; pista: Pista; mapa: Mapa; relieve: { en(x: number, z: number): number }; oc: { ocupar(x: number, z: number, r: number): void; libre(x: number, z: number, r: number, v?: number): boolean }; luces: number[]; bajo: boolean }, s: number) {
+export function construirEntrada(o: { solido: Sectores; pista: Pista; mapa: Mapa; relieve: { en(x: number, z: number): number }; oc: { ocupar(x: number, z: number, r: number): void; libre(x: number, z: number, r: number, v?: number): boolean }; luces: number[]; bajo: boolean }, s: number, /** con cartel, casilla y murete. Sin eso es una reja sola */ entera = true) {
   const { pista, relieve } = o; terreno = (x, z) => relieve.en(x, z); const m = pista.muestra(s), ru = Math.atan2(m.tx, m.tz), S = o.solido.en(m.x, m.z), hw = m.ancho / 2, G = marco(m.x, 0, m.z, ru), piso = (a: number, l: number) => { const p = G(a, 0, l); return Math.max(-0.3, relieve.en(p[0], p[2])); };
   // postes de las bisagras
   for (const l of [-1, 1]) { const p = G(0, m.y, l * (hw + BIS + 0.16)); S.caja(p[0], p[1] - 0.8, p[2], 0.24, ALTO + 1.35, 0.24, ru, HIERRO, MH); S.caja(p[0], p[1] + ALTO + 0.55, p[2], 0.34, 0.08, 0.34, ru, HIERRO, MH); }
   // cerco: a la izquierda llega al agua, a la derecha se mete entre los árboles
-  for (const [l, hasta] of [[-1, 3], [1, 34]] as [number, number][]) { const paso = 3.2; for (let u = 0.35; u < hasta; u += paso) { const a = l * (hw + u), b = l * (hw + u + paso), ya = Math.max(piso(0, a), u < 1 ? m.y - 0.1 : -9), yb = Math.max(piso(0, b), l < 0 ? m.y - 0.55 : -9), A = G(0, 0, a), B = G(0, 0, b), H = 2.75; reja(S, (x, y) => [A[0] + ((B[0] - A[0]) * x) / paso, ya + ((yb - ya) * x) / paso + y - 0.05, A[2] + ((B[2] - A[2]) * x) / paso], paso, H, o.bajo ? 0.4 : 0.2, 0); S.caja(B[0], yb - 1.9, B[2], 0.13, H + 2.15, 0.13, ru, HIERRO, MH); } }
+  for (const [l, hasta] of (entera ? [[-1, 11], [1, 12]] : [[-1, 9], [1, 9]]) as [number, number][]) { const paso = 3.2; for (let u = 0.35; u < hasta; u += paso) { const a = l * (hw + u), b = l * (hw + u + paso), ya = Math.max(piso(0, a), u < 3.3 ? m.y - 0.05 : -9), yb = Math.max(piso(0, b), u + paso < 3.6 ? m.y - 0.05 : -9), A = G(0, 0, a), B = G(0, 0, b), H = 2.75; reja(S, (x, y) => [A[0] + ((B[0] - A[0]) * x) / paso, ya + ((yb - ya) * x) / paso + y - 0.05, A[2] + ((B[2] - A[2]) * x) / paso], paso, H, o.bajo ? 0.4 : 0.2, 0); S.caja(B[0], yb - 1.9, B[2], 0.13, H + 2.15, 0.13, ru, HIERRO, MH); } }
+  if (!entera) return;
   // murete de piedra con balaustres, como el de la Costanera, del lado del agua y antes del portón
   { const N = 5, en = (a: number) => { const q = pista.punto(pista.envolver(s + a), 0), w = pista.punto(pista.envolver(s + a), -(q.m.ancho / 2 + 1.75)); return { x: w.x, y: q.y - 0.05, z: w.z, r: w.rumbo }; }; for (let k = 0; k < N; k++) { const p = en(-1.1 - k * 2.5), q = en(-2.35 - k * 2.5); S.caja(p.x, p.y - 2, p.z, 0.66, 3.15, 0.66, p.r, PIEDRA, MP); S.caja(p.x, p.y + 1.15, p.z, 0.8, 0.14, 0.8, p.r, PIEDRA, MP, true); if (k === N - 1) break; S.caja(q.x, q.y - 2, q.z, 0.44, 2.3, 1.95, q.r, PIEDRA, MP); S.caja(q.x, q.y + 0.84, q.z, 0.54, 0.2, 1.95, q.r, PIEDRA, MP, true); for (const b of [-0.6, -0.2, 0.2, 0.6]) { const x = q.x + Math.sin(q.r) * b, z = q.z + Math.cos(q.r) * b; S.tubo([x, q.y + 0.28, z], [x, q.y + 0.86, z], 0.11, 0.075, 6, PIEDRA, MP); } } }
   // pérgola: marco chato y oscuro sobre patas finas, con vigas por debajo
@@ -37,10 +38,10 @@ export function construirEntrada(o: { solido: Sectores; pista: Pista; mapa: Mapa
     for (const a of [0, F]) S.caja(...P(a, Y, 0), W * 2 + 0.6, 1.62, 0.16, r2, OSC, MO, true); for (const l of [-W - 0.2, W + 0.2]) S.caja(...P(F / 2, Y, l), 0.16, 1.62, F, r2, OSC, MO, true); S.caja(...P(F / 2, Y + 1.05, 0), W * 2, 0.1, F, r2, OSC, MO, true); for (let l = -W + 1.4; l < W; l += 1.5) S.caja(...P(F / 2, Y + 0.12, l), 0.12, 0.28, F, r2, OSC, MO, true);
     for (const l of [-0.55, 0.55]) S.caja(...P(-0.55, Y + 1.72, l * W), 0.7, 0.12, 0.5, r2, [1, 0.8, 0.45], [0.3, 0, 0.9], true); /* apliques que bañan el cartel */ const n = P(-3, 0, 0); o.luces.push(n[0], n[2], 12); }
   // casilla del guardaparque, de tablas y con techo a dos aguas
-  { const l = hw + 9.5, a = 9, p = G(a, 0, l), y = piso(a, l), P = marco(p[0], y, p[2], ru); S.caja(p[0], y - 0.6, p[2], 4.2, 3.3, 3.4, ru, TABLA, MT); for (const b of [-1, 1]) { S.quad(P(-2.3, 2.55, b * 2.75), P(2.3, 2.55, b * 2.75), P(2.3, 3.75, 0), P(-2.3, 3.75, 0), [0.07, 0.045, 0.035], MT); S.quad(P(2.3, 2.55, b * 2.75), P(-2.3, 2.55, b * 2.75), P(-2.3, 3.75, 0), P(2.3, 3.75, 0), [0.07, 0.045, 0.035], MT); } for (const u of [-1.71, 1.71]) { const A = P(u, 2.6, -2.1), B = P(u, 2.6, 2.1), C = P(u, 3.68, 0); if (u < 0) S.quad(B, A, C, C, TABLA, MT); else S.quad(A, B, C, C, TABLA, MT); }
+  { const l = hw + 9.5, a = -9, p = G(a, 0, l), y = piso(a, l), P = marco(p[0], y, p[2], ru); S.caja(p[0], y - 0.6, p[2], 4.2, 3.3, 3.4, ru, TABLA, MT); for (const b of [-1, 1]) { S.quad(P(-2.3, 2.55, b * 2.75), P(2.3, 2.55, b * 2.75), P(2.3, 3.75, 0), P(-2.3, 3.75, 0), [0.07, 0.045, 0.035], MT); S.quad(P(2.3, 2.55, b * 2.75), P(-2.3, 2.55, b * 2.75), P(-2.3, 3.75, 0), P(2.3, 3.75, 0), [0.07, 0.045, 0.035], MT); } for (const u of [-1.71, 1.71]) { const A = P(u, 2.6, -2.1), B = P(u, 2.6, 2.1), C = P(u, 3.68, 0); if (u < 0) S.quad(B, A, C, C, TABLA, MT); else S.quad(A, B, C, C, TABLA, MT); }
     S.caja(...P(-1.72, 1.05, -0.9), 1.3, 1, 0.08, ru, [1, 0.78, 0.45], [0.2, 0, 0.8], true); S.caja(...P(-1.74, 0.95, -0.9), 1.55, 0.09, 0.16, ru, CAL, MT, true); S.caja(...P(-1.72, 0, 1), 0.95, 2.05, 0.08, ru, [0.05, 0.035, 0.03], MT); o.oc.ocupar(p[0], p[2], 4); }
   // arboleda a los dos lados: se anota como árboles del mapa y utileria.ts los planta con el resto
-  for (const [a, l] of [[3.5, -5], [10, -5.6], [18, -6], [26, -6.5], [36, -8], [-6, 6.5], [-13, 8], [-5, 14], [-3, 22], [3.5, 5], [2.5, 16], [4, 26], [17, 6], [16, 13], [18, 21], [25, 8], [27, 16], [35, 11], [-21, 10], [-14, 17]]) { const q = pista.punto(pista.envolver(s + a), l + Math.sign(l) * hw), x = Math.round(q.x * 10) / 10, z = Math.round(q.z * 10) / 10; if (az(Math.floor(x / 60), Math.floor(z / 60)) >= 0.1) o.mapa.arboles.push(x, z); /* utileria.ts pone jacarandás en las otras manzanas: acá van verdes */ }
+  for (const [a, l] of [[3.5, -5], [3.5, 5], [2, 15], [-16, 17], [-3, 21]]) { const q = pista.punto(pista.envolver(s + a), l + Math.sign(l) * hw), x = Math.round(q.x * 10) / 10, z = Math.round(q.z * 10) / 10; if (az(Math.floor(x / 60), Math.floor(z / 60)) >= 0.1) o.mapa.arboles.push(x, z); /* utileria.ts pone jacarandás en las otras manzanas: acá van verdes */ }
 }
 
 /** textura con el cartel de la pérgola, la lona y los papeles pegados en la reja */
@@ -77,17 +78,17 @@ export class Rejas {
   private qa = new THREE.Quaternion(); private qb = new THREE.Quaternion(); private eje = new THREE.Vector3(1, 0, 0); private arriba = new THREE.Vector3(0, 1, 0); private v = new THREE.Vector3();
   private golpe: GolpeReja = { fuerte: false, factor: 1, x: 0, y: 0, z: 0, v: 0 };
   /** `mundo` = Mundo.grupo ya armado: de ahí sale el material del mundo, y ahí se cuelgan las hojas */
-  constructor(private mundo: THREE.Object3D, private pista: Pista, private fx: FxReja | null = null, private suelo: (x: number, z: number) => number = terreno ?? ((x, z) => pista.muestra(pista.sDe(x, z)).y - 0.1)) {
-    const m = pista.muestra((this.s = pista.sDe(PORTON[0], PORTON[1]))); this.x = m.x; this.y = m.y; this.z = m.z; this.tx = m.tx; this.tz = m.tz; this.W = m.ancho / 2 + BIS; this.L = this.W - 0.07; let mat: THREE.Material | null = null;
+  constructor(private mundo: THREE.Object3D, private pista: Pista, private fx: FxReja | null = null, private suelo: (x: number, z: number) => number = terreno ?? ((x, z) => pista.muestra(pista.sDe(x, z)).y - 0.1), donde = PORTON, /** con cartel; adelante hay agua y las hojas se hunden */ private entera = true) {
+    const m = pista.muestra((this.s = pista.sDe(donde[0], donde[1]))); this.x = m.x; this.y = m.y; this.z = m.z; this.tx = m.tx; this.tz = m.tz; this.W = m.ancho / 2 + BIS; this.L = this.W - 0.07; let mat: THREE.Material | null = null;
     mundo.traverse((o) => { const q = o as THREE.Mesh; if (!mat && q.isMesh && /^solido_/.test(q.name)) mat = q.material as THREE.Material; }); const base = mat ?? new THREE.MeshStandardMaterial({ color: 0x17171a, metalness: 0.5, roughness: 0.45 });
     const t = (this.tex = texturaEntrada()); this.luz = new THREE.MeshStandardMaterial({ map: t, roughness: 0.62, side: THREE.DoubleSide, emissive: 0xffffff, emissiveMap: t, emissiveIntensity: 0.12 });
     for (const l of [-1, 1]) {
       const S = new Malla(), n = new THREE.Group(); reja(S, (x, y) => [x, y, 0], this.L, ALTO, 0.25, 0.32); for (const x of [0.03, this.L - 0.03]) S.caja(x, 0.06, 0, 0.1, ALTO + 0.06, 0.1, 0, HIERRO, MH, true); S.viga([0.1, 0.2, 0], [this.L - 0.1, ALTO - 0.55, 0], 0.045, 0.045, HIERRO, MH); if (l < 0) S.caja(this.L - 0.14, 1.25, -0.02, 0.3, 0.22, 0.16, 0, HIERRO, MH, true);
       const r = new THREE.Mesh(S.geometria(), base); r.castShadow = true; r.receiveShadow = true; n.add(r); const papel = (w: number, h: number, u: [number, number, number, number], x: number, y: number) => { const p = new THREE.Mesh(lamina(w, h, u), this.luz!); p.position.set(x, y, l < 0 ? 0.06 : -0.06); if (l > 0) p.rotation.y = Math.PI; p.castShadow = true; n.add(p); };
-      if (l > 0) papel(3.9, 1.9, [0, 160, 720, 352], this.L * 0.52, 1.62); else { papel(0.62, 0.86, [740, 160, 250, 352], this.L - 1.5, 1.75); papel(0.56, 0.78, [740, 160, 250, 352], this.L - 2.6, 1.95); papel(0.56, 0.78, [740, 160, 250, 352], this.L - 2.5, 1.05); }
+      if (!entera) { /* la de la salida no lleva carteles */ } else if (l > 0) papel(3.9, 1.9, [0, 160, 720, 352], this.L * 0.52, 1.62); else { papel(0.62, 0.86, [740, 160, 250, 352], this.L - 1.5, 1.75); papel(0.56, 0.78, [740, 160, 250, 352], this.L - 2.6, 1.95); papel(0.56, 0.78, [740, 160, 250, 352], this.L - 2.5, 1.05); }
       n.name = 'reja_' + (l < 0 ? 'izq' : 'der'); this.grupo.add(n); this.hojas.push({ m: n, l, modo: 'puesta', a: 0, va: 0, t: 0, dir: 1, caida: 0, d: 0, dur: 1, h: 0, a0: 0, a1: 0, x0: 0, y0: 0, z0: 0, x1: 0, y1: 0, z1: 0, sx: 0, sz: 0, pisada: false });
     }
-    { const q = pista.muestra(pista.envolver(this.s + PERGOLA)), c = new THREE.Mesh(lamina((q.ancho / 2 + 1.75) * 2 + 0.6, 1.62, [0, 0, 2048, 150]), this.luz); c.position.set(q.x - q.tx * 0.1, q.y + 6.35 + 0.81, q.z - q.tz * 0.1); c.rotation.y = Math.atan2(-q.tx, -q.tz); c.name = 'cartel_reserva'; this.grupo.add(c); }
+    if (entera) { const q = pista.muestra(pista.envolver(this.s + PERGOLA)), c = new THREE.Mesh(lamina((q.ancho / 2 + 1.75) * 2 + 0.6, 1.62, [0, 0, 2048, 150]), this.luz); c.position.set(q.x - q.tx * 0.1, q.y + 6.35 + 0.81, q.z - q.tz * 0.1); c.rotation.y = Math.atan2(-q.tx, -q.tz); c.name = 'cartel_reserva'; this.grupo.add(c); }
     this.grupo.name = 'rejas'; mundo.add(this.grupo); this.reiniciar();
   }
   /** las dos hojas cerradas, como al empezar la carrera */
@@ -111,7 +112,7 @@ export class Rejas {
     const c = Math.cos(h.a), s = Math.sin(h.a), dx = h.l * this.tz, dz = -h.l * this.tx, ex = dx * c + this.tx * s, ez = dz * c + this.tz * s, bx = this.x - this.tz * h.l * this.W, bz = this.z + this.tx * h.l * this.W; h.modo = 'vuela'; h.t = 0; h.dir = dir; h.pisada = false;
     h.x0 = bx + (ex * this.L) / 2; h.y0 = this.y + ALTO / 2; h.z0 = bz + (ez * this.L) / 2; h.a0 = h.a; h.dur = 1.3 + 0.2 * Math.min(1, v / 60); h.h = 4.4 + Math.min(2, v * 0.03);
     // el lugar donde queda se elige de antemano: tirada al costado y paralela a la calzada, siempre afuera
-    const D = lim(v * 0.76, 28, 36) * (h.l > 0 ? 1 : 0.86), st = this.pista.envolver(this.s + dir * D), q = this.pista.muestra(st), p = this.pista.punto(st, h.l * (q.ancho / 2 + 4)); h.x1 = p.x; h.z1 = p.z; h.y1 = Math.max(-0.15, this.suelo(p.x, p.z)) + 0.1; h.sx = q.tx * dir * 1.6; h.sz = q.tz * dir * 1.6;
+    const D = lim(v * 0.76, 28, 36) * (h.l > 0 ? 1 : 0.86), st = this.pista.envolver(this.s + dir * D), q = this.pista.muestra(st), p = this.pista.punto(st, h.l * (q.ancho / 2 + 4)); h.x1 = p.x; h.z1 = p.z; h.y1 = this.entera && dir > 0 ? -2.8 : Math.max(-0.15, this.suelo(p.x, p.z)) + 0.1; h.sx = q.tx * dir * 1.6; h.sz = q.tz * dir * 1.6;
     const an = Math.atan2(q.tx * this.tx + q.tz * this.tz, q.tx * dx + q.tz * dz); h.a1 = dir > 0 ? an + Math.PI + 0.12 : an - 0.12; if (dir < 0) { while (h.a1 > h.a0 - 3) h.a1 -= Math.PI; while (h.a1 < h.a0 - 6.2) h.a1 += Math.PI; }
   }
   private volar(h: Hoja) {

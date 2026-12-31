@@ -1,7 +1,7 @@
 // Lo que cambia de una zona a otra: ambientes de cada tramo, tamaño del terreno, agua, carteles. El resto del mundo es común.
 import type { IdZona } from '../nucleo/tipos';
 
-export type Tema = 'puerto' | 'obra' | 'paseo' | 'avenida' | 'parque' | 'torre' | 'fabrica' | 'largada' | 'centro' | 'carritos' | 'reserva' | 'puente'
+export type Tema = 'puerto' | 'obra' | 'paseo' | 'avenida' | 'parque' | 'torre' | 'fabrica' | 'largada' | 'centro' | 'carritos' | 'reserva' | 'puente' | 'dique'
   /* 9 de Julio */ | 'nueve' | 'colon' | 'plaza' | 'peatonal' | 'corrientes' | 'diagonal' | 'mayo' | 'avmayo' | /* bajo techo o al pie de un monumento: el lugar pone todo lo suyo, nada de vereda común */ 'estacion' | 'galeria' | 'congreso';
 type P2 = [number, number];
 export interface Zona {
@@ -25,9 +25,11 @@ export interface Zona {
 /** los dos carteles verdes de los pórticos. Sin nombres de lugares (regla 66): eso va en pantalla */
 const VIALES: Zona['publicidad'] = { 8: ['MANTENGA DISTANCIA', '#0b5a35', '#ffffff', 'si puede'], 9: ['VELOCIDAD MÁXIMA', '#0b5a35', '#ffffff', 'la que dé el auto'] };
 const MADERO: Zona = {
-  id: 'puerto_madero', plano: [-900, -1500, 1300, 1300], ocupa: [-900, -1520, 2060, 2820], sombra: [-780, -1330, 1080, 1040], agua: true, horizonte: [100, -150, 700], baldosa: [], suelos: [], publicidad: VIALES,
-  inicios: [[-352, 840, 'puerto'], [-376, 575, 'avenida'], [-402, 290, 'largada'], [-430, 0, 'obra'], [-450, -205, 'avenida'], [-480, -530, 'centro'], [-600, -1212, 'puerto'], [-365, -1240, 'puente'], [-285, -1250, 'puerto'], [-90, -1266, 'avenida'], [20, -1070, 'obra'], [70, -870, 'avenida'], [90, -508, 'paseo'], [-45, -430, 'paseo'], [-34, -195, 'paseo'], [-88, -157, 'puente'], [-338, -122, 'torre'], [-332, 130, 'paseo'], [-305, 255, 'puente'], [-25, 275, 'avenida'], [-2, 20, 'fabrica'], [2, -70, 'parque'], [225, -165, 'carritos'], [372, 145, 'puente'], [500, 142, 'reserva'], [680, 744, 'carritos'], [520, 825, 'avenida'], [225, 886, 'obra'], [20, 918, 'puente'], [-262, 946, 'puerto']],
-  jacarandas: [[300, 350], [1880, 1935], [3370, 3425], [5310, 5360], [8330, 8380]],
+  id: 'puerto_madero', plano: [-900, -1500, 1300, 1300], ocupa: [-900, -1520, 2060, 2820], sombra: [-780, -1330, 1080, 1040], agua: true, horizonte: [100, -150, 700], baldosa: [], publicidad: VIALES,
+  // la Costanera Sur no tiene entrada para autos: se cruza la avenida y se sale de la calle. El 0 con borde es la avenida cruzada, sin vereda propia
+  suelos: [[[350, 232], [382, 213.6], 0 as number as 8, 'plastico'], [[382, 213.6], [410.8, 200], 12, 'plastico'], [[703.5, 765.5], [544.5, 827.2], 12, 'plastico'], [[544.5, 827.2], [508, 834], 0 as number as 8, 'plastico']],
+  inicios: [[-352, 840, 'dique'], [-376, 575, 'avenida'], [-402, 290, 'largada'], [-430, 0, 'dique'], [-450, -205, 'avenida'], [-480, -530, 'centro'], [-600, -1212, 'dique'], [-365, -1240, 'puente'], [-285, -1250, 'dique'], [-90, -1266, 'avenida'], [20, -1070, 'dique'], [70, -870, 'avenida'], [90, -508, 'paseo'], [-45, -430, 'paseo'], [-34, -195, 'paseo'], [-88, -157, 'puente'], [-338, -122, 'torre'], [-332, 130, 'paseo'], [-305, 255, 'puente'], [-25, 282, 'avenida'], [190, 266, 'carritos'], [350, 232, 'puente'], [530.7, 167.5, 'reserva'], [703, 735, 'puente'], [505, 835, 'avenida'], [225, 886, 'dique'], [20, 918, 'puente'], [-262, 946, 'dique']],
+  jacarandas: [[300, 350], [1880, 1935], [3370, 3425], [5180, 5230], [6746, 6796]],
 };
 /** carteles chicos de la 9 de Julio, en orden desde el 16 */
 const CH9: [string, string, string, string][] = [

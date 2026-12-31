@@ -179,3 +179,33 @@ Lo que ya le gusta y no se toca: el video de la caída ("está perfecto, muy par
 128. **El cartel de la trampa tiene siempre el mismo tamaño, y es chico**: rombo, nombre de lo que va a explotar y un palito blanco que baja hasta el lugar. Sin distancia ni nombre del rival. De cerca no crece ni tapa la calle; en el celular, menos todavía. La súper solo cambia de color.
 129. **Una pista no puede sentirse vacía**: sin tramos largos donde no hay nada para volar, pero tampoco llena. Se suma en los huecos, con tipos de trampa que ese mapa todavía no tenga cerca.
 130. **La Reserva es un camino arbolado, no un camino pelado**: árboles viejos que se juntan arriba, monte atrás, juncos, lagunas, un puentecito de madera y cosas al paso (refugios, bancos, bicis, troncos). Se tiene que sentir que uno se mete y después vuelve a salir a la ciudad.
+
+## Súper de la grúa del puerto (30/12, valen para todas las pistas)
+131. **La pista sigue donde está y lo que se rompe es la misma calle.** Una súper no dibuja una rampa nueva: la avenida se parte y se levanta de a pedazos, desprolija, con escombros, paredes, columnas y chapas mezcladas. Si parece puesto a propósito, está mal: tiene que parecer un accidente. Y obliga a ir por arriba, sin huecos para esquivarla.
+132. **El camino nuevo no alarga la vuelta**: reemplaza más o menos los mismos metros que corta.
+133. **Una súper no va pegada a otra**: dos explosiones enormes seguidas se tapan entre ellas.
+134. **Los cables cortados se ven**: cuelgan sueltos y se mueven, y quedan restos colgando en la salida.
+135. **Pocos fuegos y chicos**: el espectáculo son la chapa, el vidrio, el polvo, las chispas y el agua. El fuego grande baja los cuadros por segundo.
+
+## Carteles de lugar, calles reales y explosiones originales (30/12, valen para todas las pistas)
+136. **El cartel de un lugar sale antes y se va justo cuando el lugar se ve de frente.** En `lugares.ts`, `entrada` es el punto donde el cartel YA NO ESTÁ; el juego calcula cuánto antes mostrarlo según la velocidad. Nunca tapa el lugar, nunca sale estando ya adentro y nunca se pisa con otro: al menos 190 m entre dos puntos. En las peatonales cortas (Florida, Galerías Pacífico) se adelanta apenas.
+137. **El recorrido respeta las calles, puentes y senderos que existen.** Nada de vueltas inventadas para estirar. Se comprueba dibujándolo sobre OpenStreetMap.
+138. **Una vuelta corta y llena es mejor que una larga y vacía.** Si un tramo no tiene nada para hacer, se saca o se llena.
+139. **Las explosiones no pueden ser siempre lo mismo** (algo que se cae, un colectivo que revienta). Cada pista mezcla mecánicas distintas: cosas que saltan desde el piso, que salen volando desde la vereda, agua, electricidad, fuego que avanza, colores. Siempre con algo real de esa calle, y en serio: nada cómico.
+140. **Una súper tiene que mostrar tanta caída como destrozo deja.** Lo que se rompe estaba haciendo algo (la grúa lleva una carga) y todo cae junto.
+
+## Salir de la calle de verdad, súper con peso y con secuela (30/12, valen para todas las pistas)
+141. **Que sea una pista no quiere decir que todo se una con todo. Es vital para este juego.** Donde en la realidad no hay entrada para autos (una reserva, una plaza, un paseo) no se inventa carretera: se sale de la calle subiendo el cordón, se cruza la vereda, se pasa por la escalera, la reja o el puente peatonal que existe, y se vuelve igual. Ni asfalto que doble ni empalme: el camino lo marcan solo las luces y las vallas.
+142. **Un puente o una reja peatonal real se puede ensanchar o remodelar para que pasen los autos, pero está donde está.** El dato se busca (OpenStreetMap, fotos) y el recorrido dudoso se le muestra a Gustavo dibujado antes de hacerlo.
+143. **Toda súper deja secuela**: el piso sigue temblando, hay réplicas y queda tierra flotando un rato, sin tapar el camino. Es general (`secuela` en `partida.ts`).
+144. **Lo pesado cae pesado.** Un contenedor no vuela como un papel: se desprende, cae y golpea.
+145. **Entre activar una súper y llegar a lo roto no puede pasar una eternidad.** Si lo roto queda lejos del desvío, el que la tira la puede activar más cerca (`propia` en la definición del detonador).
+146. **La parte rota de una súper tiene que durar**: si se pasa por arriba de algo, que dé tiempo a disfrutarlo.
+147. **Cada lugar puntual se investiga antes de armarlo** (por dónde se entra, por dónde se sale, qué puente o escalera hay) y las calles son lo más fieles posible a las reales. Lo que explota en un lugar es de ese lugar: en un bosque cae un árbol, no una marquesina.
+
+## Los costados de la pista también son la ciudad (30/12, valen para todas las pistas)
+148. **Los edificios son los que hay de verdad, con su forma y su altura.** Nada de casitas inventadas ni torrecitas finitas para tapar un hueco, ni un edificio grande partido en pedazos.
+149. **Puerto Madero es elegante: ahí no van obras en construcción, chapas, andamios ni contenedores en la vereda.** Van docks de ladrillo rojo con restaurantes y negocios abajo, plazas chicas y la UCA.
+150. **No se dejan espacios vacíos al costado.** Si en la realidad no hay edificio, hay plaza, árboles o vereda con algo.
+151. **Una avenida con boulevard se hace con sus dos calles y las plazas del medio** (Macacha Güemes, al pie de la Torre YPF).
+152. **Llenar no puede costar fluidez.** Lo que está lejos o fuera de cuadro no se dibuja, y toda la vuelta tiene que entrar en el presupuesto de dibujos y triángulos.

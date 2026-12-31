@@ -22,6 +22,8 @@ export interface Espectaculo {
   salpicadura(x: number, y: number, z: number, fuerza: number): void;
   /** frente bajo de polvo y pedregullo que barre la calle en la dirección `rumbo` y pasa por encima de los autos */
   onda(x: number, z: number, rumbo: number): void;
+  /** tierra suspendida a ras de la calle, adelante del auto (`k` 0..1): lo que queda flotando después de una SÚPER. Rala y baja, nunca tapa el camino */
+  neblina(x: number, y: number, z: number, rumbo: number, k: number, dt: number): void;
   /** humo y fuego de un auto destruido; llamar por cuadro */
   autoEnLlamas(x: number, y: number, z: number, dt: number): void;
   actualizar(dt: number, camara: THREE.PerspectiveCamera): void;
@@ -41,8 +43,8 @@ export async function crearEspectaculo(ctx: Contexto, def: DefCircuito, pista: P
     const r = ctx.render, rt = ctx.calidad.post ? new THREE.WebGLRenderTarget(16, 16, { type: THREE.HalfFloatType }) : null, antes = r.getRenderTarget(); if (rt) r.setRenderTarget(rt); void r.compileAsync(ctx.escena, ctx.camara).finally(() => rt?.dispose()); r.setRenderTarget(antes); }
   await vestirArboles(mats); const det = def.detonadores.map((d) => { const b = armar(d, T); b.reiniciar(); return b; });
   let dtU = 1 / 60; const a = fx.az, d = ctx.calidad.densidad, cerca = (x: number, z: number, r: number) => (fx.cam.x - x) ** 2 + (fx.cam.z - z) ** 2 < r * r, azar = (porSeg: number) => a.n() < porSeg * dtU * (0.4 + 0.6 * d);
-  /** piso de tierra de la Reserva (mismo tramo que pinta el mundo) y su sendero; el resto es asfalto */
-  const tierra = (x: number, z: number) => (def.id === 'costanera_lagos' ? x < -1932 && z > -450 && z < 200 : pista.rutas.some((r) => r.id === 'sendero') && (x > 680 || (x > 500 && z < 746)));
+  /** piso de tierra de la Reserva (mismo tramo que pinta el mundo); el resto es asfalto */
+  const tierra = (x: number, z: number) => (def.id === 'costanera_lagos' ? x < -1932 && z > -450 && z < 200 : def.id === 'puerto_madero_diques' && x > 552 && z > 168 && z < 692);
   const esp: Espectaculo = {
     detonables: det, fx,
     explosion: (x, y, z, e = 1) => fx.explosion(x, y, z, e),
@@ -61,6 +63,9 @@ export async function crearEspectaculo(ctx: Contexto, def: DefCircuito, pista: P
       const s = Math.sin(rumbo), c = Math.cos(rumbo), n = Math.ceil(105 * (0.35 + 0.65 * d)); // dos frentes seguidos, ralos arriba: se atraviesan sin perder la calle de vista
       for (let i = 0; i < n; i++) { const w = a.s() * 17, v = a.r(34, 58), alto = a.n(), T = a.r(1.8, 3.8), k = a.r(0.85, 1.1); fx.vol.emitir(POLVO, x + c * w, 0.4 + alto * 4.2, z - s * w, s * v + a.s() * 2, a.r(0.2, 1.8), c * v + a.s() * 2, a.r(1.3, 2.3), T, T * 2.4, a.r(4, 12), 54, 0.36 * k, 0.335 * k, 0.3 * k, 0.5 - 0.2 * alto, 0, 0.35, 0.1, a.r(0, 0.35)); }
       for (const w of [-9, -3, 3, 9]) fx.rafaga(x + c * w, 0.6, z - s * w, 16, 16, 0.9, 9, 5, 1.8, 0.03);
+    },
+    neblina(x, y, z, rumbo, k, dt) {
+      const s = Math.sin(rumbo), c = Math.cos(rumbo); for (let n = dt * 34 * k * (0.35 + 0.65 * d); n > 0; n--) { if (n < 1 && a.n() > n) break; const f = a.r(14, 85), w = a.s() * 17, X = x + s * f + c * w, Z = z + c * f - s * w, g = a.r(0.85, 1.1), T = a.r(4, 7); fx.vol.emitir(POLVO, X, y + a.r(0.2, 2.4), Z, a.s() * 2.2, a.r(0.1, 0.9), a.s() * 2.2, a.r(2.2, 3.6), T, T * 1.9, a.r(4, 12), 54, 0.38 * g, 0.34 * g, 0.29 * g, 0.2 + 0.1 * k, 0, 0.3, 0.05, 0); }
     },
     autoEnLlamas: (x, y, z, dt) => fx.fuego(x, y + 0.5, z, 0.9, 1.9, dt, 1.3),
     actualizar(dt, cam) { dtU = dt; if (dt > 0) for (const b of det) b.actualizar(dt); fx.actualizar(dt, cam); },

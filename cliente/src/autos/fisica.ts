@@ -32,7 +32,7 @@ const lim = (v: number, a: number, b: number) => (v < a ? a : v > b ? b : v);
 const envAng = (a: number) => { a %= Math.PI * 2; return a > Math.PI ? a - 2 * Math.PI : a < -Math.PI ? a + 2 * Math.PI : a; };
 
 /** Tramos sin asfalto por circuito: [desde, hasta] sobre la principal y rutas enteras. */
-const TIERRA: Record<string, { tramos: [[number, number], [number, number]][]; rutas: string[] }> = { puerto_madero_diques: { tramos: [[[500, 142], [680, 744]]], rutas: ['sendero'] }, /* la arena del Hipódromo */ costanera_lagos: { tramos: [[[-1965, -337], [-1932, 200]]], rutas: [] } };
+const TIERRA: Record<string, { tramos: [[number, number], [number, number]][]; rutas: string[] }> = { puerto_madero_diques: { tramos: [[[560, 176], [688, 688]]], rutas: [] }, /* la arena del Hipódromo */ costanera_lagos: { tramos: [[[-1965, -337], [-1932, 200]]], rutas: [] } };
 const cacheTierra = new WeakMap<Pista, [number, number][]>();
 /** 0 asfalto .. 1 tierra, con 24 m de transición */
 export function tierraEn(pista: Pista, ruta: string, s: number) {

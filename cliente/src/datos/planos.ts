@@ -4,6 +4,8 @@ export const PLANOS: Record<string, PlanoSuper> = {
   // los dos terminan justo ANTES del impacto: el golpe se vive manejando
   // arranca al pie de las cargas y retrocede por Alicia Moreau mientras la torre se viene encima, con la trinchera del Bajo al costado (golpea a los 3,7 s)
   torre: { desde: 0.12, hasta: 3.45, fov: 70, de: [-352, 3.2, -14], a: [-350, 5, -64], miraDe: [-312, 36, 20], miraA: [-344, 28, 19] },
+  // desde la avenida, retrocediendo: revientan las patas, se cortan los cables y la pluma se viene encima (golpea a los 3,5 s)
+  grua_puerto: { desde: 0.12, hasta: 3.25, fovDe: 50, fov: 66, de: [-506, 3, -1234], a: [-536, 5.5, -1236], miraDe: [-372, 38, -1288], miraA: [-430, 15, -1262] },
   // el carguero viene de frente a ras del agua; la cámara retrocede por encima del puente y queda viendo juntos el puente que vuela y el choque (4,4 s)
   carguero: { desde: 0.12, hasta: 4.32, fovDe: 17, fov: 46, de: [-168, 5, 842], a: [-96, 21, 893], miraDe: [-152, 14, 690], miraA: [-150, 8, 790] },
   // desde la vereda sur de la plaza: las cargas al pie, el Obelisco que cede y se viene cruzado sobre la avenida (golpea a los 3,7 s)

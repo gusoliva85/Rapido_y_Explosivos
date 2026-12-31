@@ -61,7 +61,7 @@ const hex = (n: number) => '#' + n.toString(16).padStart(6, '0');
 const DIFICULTADES: [number, string][] = [[0.2, 'Domingo a la tarde'], [0.5, 'Hora pico'], [0.75, 'Tachero apurado'], [1, 'Sin registro']];
 const CONSEJOS = [
   'Derrapá con el freno de mano, chupá rueda y saltá: así se llena la energía.', 'Una carga detona una trampa. Con las tres, se cae media ciudad.', 'La SÚPER cambia el recorrido para todos, también para vos.',
-  'Pegate a la cola del de adelante: el rebufo carga y empuja.', 'Guardá una carga para el Sendero de los Plumerillos: corta media Reserva.', 'Si aparece el cartel de peligro, fijate en el dibujo: la mano verde está libre.',
+  'Pegate a la cola del de adelante: el rebufo carga y empuja.', 'En los dos puentes de la Reserva no hay para dónde correrse: ahí una trampa vale doble.', 'Si aparece el cartel de peligro, fijate en el dibujo: la mano verde está libre.',
   'Esquivar una explosión por poco también suma energía.', 'En Eliminación no hace falta ganar: alcanza con no ir último.', 'Las camionetas aguantan más la onda expansiva. Los livianitos, no.',
 ];
 const CREDITOS: [string, [string, string][]][] = [

@@ -30,6 +30,8 @@ const SALE = 'cubic-bezier(.16,1,.3,1)';
 interface Aviso { tipo: TipoAviso; texto: string; puntos: number }
 interface Fila { n: HTMLElement; b: HTMLElement; s: HTMLElement; puesto: number; fuera: boolean; nombre: string }
 
+/** cartel de un lugar: cuánto dura y con cuántos segundos de anticipación sale para terminar de irse justo en su punto */
+const DURA = 3900, SE_VA = 3.55;
 export class Hud {
   private r: HTMLElement; private ancho = 1; private alto = 1; private em = 16; private ro: ResizeObserver;
   private n: Record<string, HTMLElement> = {}; private seg: { g: Element; e: SVGPathElement; n: SVGPathElement; b: SVGPathElement; v: number; nv: string }[] = []; private acc: Acciones; /** mapa de la carrera */ mapa: Minimapa;
@@ -157,18 +159,18 @@ export class Hud {
     c.animate(n > 0 ? [{ opacity: 0, transform: 'scale(2.4)', easing: SALE }, { opacity: 1, transform: 'scale(1)', offset: 0.18 }, { opacity: 1, transform: 'scale(.94)', offset: 0.8 }, { opacity: 0, transform: 'scale(.6)' }] : [{ opacity: 0, transform: 'translateX(-60%)', easing: SALE }, { opacity: 1, transform: 'none', offset: 0.12 }, { opacity: 1, transform: 'translateX(1.5%)', offset: 0.75 }, { opacity: 0, transform: 'translateX(70%)' }], { duration: n > 0 ? 960 : 1300 });
   }
   // ---------- lugares emblemáticos
-  private paradas: { s: number; id: string; nombre: string; detalle: string; /** entrada propia sobre una ruta que abre una SÚPER: ahí manda ésta y no la de la calle */ por: Map<string, number> }[] = []; private largo = 1; private sLugar = NaN; private rutaLugar = ''; private sRuta = 0;
+  private paradas: { s: number; id: string; nombre: string; detalle: string; /** entrada propia sobre una ruta que abre una SÚPER: ahí manda ésta y no la de la calle */ por: Map<string, number>; /** todavía no salió en esta vuelta */ listo: boolean }[] = []; private velLugar = 45; private largo = 1; private sLugar = NaN; private rutaLugar = ''; private sRuta = 0;
   /** Una vez por carrera, con la pista de la carrera: deja listos los carteles de lugares. */
-  prepararLugares(pista: Pista) { void document.fonts?.load('900 40px "Sansita Swashed"', 'Ñandú'); this.largo = pista.largo; this.sLugar = NaN; this.paradas = (LUGARES[pista.def.id] ?? []).map((l) => ({ s: pista.sDe(...l.entrada), id: l.id, nombre: l.nombre, detalle: l.detalle, por: new Map(Object.entries(l.porRuta ?? {}).map(([r, p]) => [r, pista.carril(r).sDe(p[0], p[1])])) })); }
-  /** En cada cuadro, con el sPrincipal del jugador (y su ruta y metros sobre ella): muestra el cartel al entrar a cada lugar. */
-  pasarPor(sPrincipal: number, ruta = 'principal', s = 0) {
+  prepararLugares(pista: Pista) { void document.fonts?.load('900 40px "Sansita Swashed"', 'Ñandú'); this.largo = pista.largo; this.sLugar = NaN; this.paradas = (LUGARES[pista.def.id] ?? []).map((l) => ({ s: pista.sDe(...l.entrada), id: l.id, nombre: l.nombre, detalle: l.detalle, por: new Map(Object.entries(l.porRuta ?? {}).map(([r, p]) => [r, pista.carril(r).sDe(p[0], p[1])])), listo: true })); }
+  /** En cada cuadro, con el sPrincipal del jugador (y su ruta, metros sobre ella y velocidad): el cartel sale con el tiempo justo para irse cuando el lugar ya se ve de frente. */
+  pasarPor(sPrincipal: number, ruta = 'principal', s = 0, vel = 45) {
+    this.velLugar = Math.max(24, vel);
     const b = this.rutaLugar === ruta ? this.sRuta : NaN; this.rutaLugar = ruta; this.sRuta = s; if (s - b > 0 && s - b < 120) for (const p of this.paradas) { const e = p.por.get(ruta); if (e !== undefined && e > b && e <= s) { this.sLugar = sPrincipal; this.lugar(p.nombre, p.detalle, p.id); return; } }
-    const a = this.sLugar, L = this.largo; if (Math.abs(sPrincipal - a) < 1) return; this.sLugar = sPrincipal; const av = ((sPrincipal - a) % L + L) % L; if (!(av < 120)) return; // primer cuadro, marcha atrás o reaparición lejana
-    for (const p of this.paradas) if (((p.s - a) % L + L) % L < av && !p.por.has(ruta)) { this.lugar(p.nombre, p.detalle, p.id); return; }
+    this.sLugar = sPrincipal; const L = this.largo, antes = this.velLugar * SE_VA; for (const p of this.paradas) { const falta = (((p.s - sPrincipal) % L) + L) % L; if (falta > antes) { if (falta > antes + 60) p.listo = true; } else if (p.listo) { p.listo = false; if (falta > this.velLugar && !p.por.has(ruta)) { this.lugar(p.nombre, p.detalle, p.id, p.s); return; } } }
   }
   /** Texto suelto arriba al medio, unos segundos, sin caja: no tapa la ruta. Si justo hay un puesto de control, espera su turno. pasarPor() lo llama solo. */
   private simple = new URLSearchParams(location.search).get('cartel') === 'simple'; // ?cartel=simple: dibujo y texto, sin emblema. Queda hasta que Gustavo elija
-  lugar(nombre: string, detalle = '', id = '') { this.turno(this.n.lugar, 4200, () => { this.n.lugar.classList.toggle('emblema', !this.simple); this.n.lugarD.innerHTML = this.simple ? silueta(id) : emblema(id, nombre, detalle); if (!this.simple) ajustar(this.n.lugarD.firstElementChild as SVGSVGElement); this.n.lugar.dataset.l = id; this.n.lugarT.textContent = nombre; this.n.lugarS.textContent = detalle; }); }
+  lugar(nombre: string, detalle = '', id = '', seVa = NaN) { /* si tuvo que esperar a un checkpoint dura lo que queda, o no sale: nunca tapa el lugar */ const falta = () => { if (Number.isNaN(seVa)) return 4200; const L = this.largo, d = (((seVa - this.sLugar) % L) + L) % L; return d > L / 2 ? 0 : Math.min(DURA, (d / this.velLugar) * 1100); }; this.turno(this.n.lugar, falta, () => { this.n.lugar.classList.toggle('emblema', !this.simple); this.n.lugarD.innerHTML = this.simple ? silueta(id) : emblema(id, nombre, detalle); if (!this.simple) ajustar(this.n.lugarD.firstElementChild as SVGSVGElement); this.n.lugar.dataset.l = id; this.n.lugarT.textContent = nombre; this.n.lugarS.textContent = detalle; }); }
   /** Pasaste uno de los seis puntos de control (en la pista no se ven): cuánto le llevás al segundo, o cuánto te lleva el que tenés adelante. */
   checkpoint(k: Checkpoint) {
     const seg = k.dif < 60 ? `${k.dif.toFixed(1).replace('.', ',')} s` : reloj(k.dif, 0);
@@ -176,9 +178,9 @@ export class Hud {
   }
   private arriba: Animation | null = null; private espera: (() => void)[] = [];
   /** de a un texto por vez; `ya`: pasa adelante del que esté esperando */
-  private turno(n: HTMLElement, ms: number, llenar: () => void, ya = false) {
+  private turno(n: HTMLElement, dura: number | (() => number), llenar: () => void, ya = false) {
     if (this.r.hidden) return; const sale = () => {
-      llenar(); this.r.classList.add('con-arriba'); this.r.classList.toggle('con-lugar', n === this.n.lugar); const an = (this.arriba = n.animate([{ opacity: 0, transform: 'translateY(-1.6em) scale(.94)', easing: SALE }, { opacity: 1, transform: 'none', offset: 0.1 }, { opacity: 1, transform: 'none', offset: 0.88 }, { opacity: 0, transform: 'translateY(-.5em)' }], { duration: ms }));
+      const ms = typeof dura === 'number' ? dura : dura(); if (ms < 1500) { const q = this.espera.shift(); if (q) q(); else this.r.classList.remove('con-arriba', 'con-lugar'); return; } llenar(); this.r.classList.add('con-arriba'); this.r.classList.toggle('con-lugar', n === this.n.lugar); const an = (this.arriba = n.animate([{ opacity: 0, transform: 'translateY(-1.6em) scale(.94)', easing: SALE }, { opacity: 1, transform: 'none', offset: 0.1 }, { opacity: 1, transform: 'none', offset: 0.88 }, { opacity: 0, transform: 'translateY(-.5em)' }], { duration: ms }));
       an.onfinish = an.oncancel = () => { if (this.arriba !== an) return; this.arriba = null; const q = this.espera.shift(); if (q) q(); else this.r.classList.remove('con-arriba', 'con-lugar'); };
     };
     if (!this.arriba) sale(); else { if (ya) this.espera.unshift(sale); else this.espera.push(sale); this.espera.length = Math.min(2, this.espera.length); }

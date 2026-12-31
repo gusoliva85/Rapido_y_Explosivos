@@ -41,7 +41,8 @@ export interface DefRutaAlterna {
 }
 export type TipoDetonador =
   | 'camion_cisterna' | 'camion_troncos' | 'colectivo_cruza' | 'arbol' | 'puente' | 'pasarela' | 'colectivo' | 'grua_carga' | 'fachada' | 'estacion_servicio' | 'helicoptero'
-  | 'contenedores' | 'abre_atajo' | 'torre_cae' | 'carguero' | 'losa' | 'tanque' | 'velero' | 'cuelga' | 'grua_bordo' | 'silo' | 'marquesina' | 'pantalla' | 'kiosco' | 'vagon' | 'andamio' | 'palmera' | 'campanario' | 'obelisco_cae' | 'torre_inglesa' | 'rosada_cae' | 'autopista_cae' | 'planetario_abre' | 'lagos_rompe' | 'avion_cae';
+  | 'contenedores' | 'abre_atajo' | 'torre_cae' | 'carguero' | 'losa' | 'tanque' | 'velero' | 'cuelga' | 'grua_bordo' | 'silo' | 'marquesina' | 'pantalla' | 'kiosco' | 'vagon' | 'andamio' | 'palmera' | 'campanario' | 'obelisco_cae' | 'torre_inglesa' | 'rosada_cae' | 'autopista_cae' | 'planetario_abre' | 'lagos_rompe' | 'avion_cae' | 'grua_cae'
+  | 'carrito' | 'cloacas' | 'pirotecnia' | 'cano_maestro' | 'pajonal' | 'transformador' | 'barriles';
 export interface DefDetonador {
   id: string;
   tipo: TipoDetonador;
@@ -51,15 +52,16 @@ export interface DefDetonador {
   /** posición del objeto en planta y hacia dónde cae/actúa (rumbo) */
   x: number; z: number; rumbo: number;
   /** punto de la ruta principal donde pega, en planta */
-  objetivo: [number, number]; /** SÚPER: metros que pueden faltar hasta el desvío en el momento del golpe, mínimo y máximo, para que se la vea de frente (si no, valen los de siempre) */ vista?: [number, number];
+  objetivo: [number, number]; /** SÚPER: metros que pueden faltar hasta el desvío en el momento del golpe, mínimo y máximo, para que se la vea de frente (si no, valen los de siempre) */ vista?: [number, number]; /** SÚPER: la misma cuenta, pero para el que la tira. Con negativos se puede activar más cerca del desvío: el golpe lo agarra ya metido en el camino nuevo. Para las que tienen lo roto lejos del desvío (si no, `vista`) */ propia?: [number, number];
   /** ruta sobre la que actúa; si se omite, la principal. Las de una alterna existen recién cuando la SÚPER la abre */
   ruta?: string;
+  /** losa: se hace cascotes al pegar en vez de quedar atravesada (para techos en plena curva, donde un resto sería una trampa ciega) */ seDeshace?: boolean;
   /** nivel 2 / abre_atajo: ruta que se habilita y tramo principal que queda cortado (en planta: desde, hasta) */
   abreRuta?: string;
   corta?: [[number, number], [number, number]];
 }
 export interface DefCircuito {
-  /** metros que se le descuentan al lugar que buscan los rivales por delante de la persona. Es para vueltas largas de una sola pasada, donde no hay una segunda para recuperar */ holgura?: number;
+  /** metros que se le descuentan al lugar que buscan los rivales por delante de la persona. Es para vueltas largas de una sola pasada, donde no hay una segunda para recuperar */ holgura?: number; /** cuánto más rápido (parte de la velocidad) pueden ir los rivales para volver cuando quedan atrás. Para pistas cortas y cargadas de trampas, donde no hay calle para recuperar lo que pierden */ apuro?: number;
   id: string;
   zona: IdZona;
   nombre: string;

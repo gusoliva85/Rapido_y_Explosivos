@@ -40,7 +40,7 @@ Marcas reales: usar parodias o nombres ficticios. Nunca mandar datos personales 
 
 ## Ronda 2 (después de la prueba de Gustavo) — manda sobre lo anterior
 Leer `docs/REGLAS.md`. Circuito nuevo: 8,95 km, 18 a 30 m de ancho, 23 curvas. Se corre en un solo sentido:
-Huergo (largada) → Palacio Libertad → Bouchard/Luna Park → Buquebús → puente Grierson → Costanera norte → Macacha Güemes frente a Torre YPF → Puente de la Mujer → Alicia Moreau → puente Azucena Villaflor → Parque Mujeres Argentinas → carritos de la Costanera → pasarela sobre la laguna → Reserva Ecológica (tierra) → salida Brasil → Rosario Vera Peñaloza y su puente → Huergo.
+Huergo (largada) → Palacio Libertad → Bouchard/Luna Park → Buquebús → puente Grierson → Costanera norte → Macacha Güemes frente a Torre YPF → Puente de la Mujer → Alicia Moreau → puente Azucena Villaflor → Parque Mujeres Argentinas → carritos de la Costanera → cordón, escalinata y portón → pasarela peatonal sobre la laguna → Reserva Ecológica (tierra) → puentecito y paseo viejo → Brasil → Rosario Vera Peñaloza y su puente → Huergo.
 Contrato de las trampas comunes (nivel 1):
 - El jugador las activa entre 110 y 430 m antes. `t=0` es el disparo.
 - **Aviso** de 0 a ~1,2 s: se ve qué va a caer y dónde (chispas, crujido, sombra, balizas, inclinación) sin peligro letal.
@@ -151,3 +151,7 @@ Contrato de las trampas comunes (nivel 1):
 
 ## Los dos manejos
 `autos/dinamica.ts` tiene el nuevo y `ponerManejo()` elige; `fisica.ts` pregunta `manejoNuevo()` donde cambian. La IA usa las mismas funciones (`agarreLateral`, `giroMaximo`, `frenada`, `volanteDerrape`), así que cambia sola. En línea se corre siempre con el nuevo. Detalle en [MANEJO.md](MANEJO.md).
+
+## Costados de Puerto Madero
+- `mundo/docks.ts` (frente de los docks, UCA, verde de Huergo y de la Costanera norte) y `mundo/bulevar.ts` (Macacha Güemes) se suman en `mundo.ts`. El tema `dique` de `tramos.ts` es la utilería prolija de esa zona.
+- El mapa se genera con `herramientas/mundo_mapa.mjs`. `u: 1` en un edificio quiere decir que es uno solo de verdad: `partir()` no lo divide. El mismo programa baja los volúmenes que quedan flotando y agrega las plazas.

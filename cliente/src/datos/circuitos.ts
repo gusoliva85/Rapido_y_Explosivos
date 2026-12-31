@@ -3,7 +3,7 @@ import { COSTANERA } from './costanera.ts';
 const S = 0, N = Math.PI, E = Math.PI / 2, O = -Math.PI / 2; // rumbos
 export const CIRCUITOS: Record<string, DefCircuito> = {
   puerto_madero_diques: {
-    id: 'puerto_madero_diques', zona: 'puerto_madero', nombre: 'Puerto Madero', cerrado: true,
+    id: 'puerto_madero_diques', zona: 'puerto_madero', nombre: 'Puerto Madero', cerrado: true, holgura: -120, apuro: 0.2,
     largada: [-413, 180],
     principal: [
       // Av. Ing. Huergo / Madero hacia el norte (largada)
@@ -13,62 +13,81 @@ export const CIRCUITOS: Record<string, DefCircuito> = {
       // Córdoba, frente de Buquebús y Cecilia Grierson sobre el dique 4
       [-580, -1231, 25], [-500, -1241, 26], [-400, -1238, 26, .6], [-330, -1246, 22, 2], [-260, -1252, 24, .6], [-160, -1261, 25], [-70, -1266, 25], [-15, -1230, 26], [2, -1150, 28],
       // Costanera norte: Giralt y corrimiento a Av. de los Italianos
-      [32, -1010, 28], [68, -890, 28], [74, -790, 26], [66, -700, 26], [91, -600, 26], [104, -535, 26],
-      // Macacha Güemes frente a la Torre YPF y Juana Manso
-      [72, -493, 26], [0, -484, 26], [-42, -455, 25], [-46, -390, 25], [-35, -270, 25], [-33, -205, 24], [-58, -160, 23], [-105, -156, 21, .8],
+      [32, -1010, 28], [68, -890, 28], [74, -790, 26], [66, -700, 26], [91, -600, 26], [105, -545, 23],
+      // Macacha Güemes frente a la Torre YPF: la calzada sur del bulevar, con la plaza del medio a la derecha (`bulevar.ts`), y Juana Manso
+      [111.5, -524, 21], [109, -510, 20], [101, -498.5, 19], [86, -492, 18], [50, -487.5, 18], [0, -483, 18], [-24, -478, 19], [-41, -463, 20.5], [-47, -440, 22.5], [-46, -390, 25], [-35, -270, 25], [-33, -205, 24], [-58, -160, 23], [-105, -156, 21, .8],
       // Puente de la Mujer
       [-150, -166, 18, 2], [-215, -164, 18, 3.2], [-280, -158, 18, 2], [-328, -138, 22, .4], [-350, -85, 25], [-341, 30, 26], [-330, 150, 26], [-316, 236, 25],
       // puente Azucena Villaflor
-      [-275, 279, 22, .8], [-200, 285, 20, 2.2], [-125, 285, 20, 2.2], [-50, 283, 22, .8], [0, 255, 24], [10, 190, 25], [-3, 60, 25], [-6, -30, 25],
-      // Parque Mujeres Argentinas y carritos de la Costanera Sur
-      [18, -110, 24], [75, -158, 24], [145, -150, 24], [205, -165, 25], [268, -145, 26], [307, -60, 28], [330, 30, 28], [357, 120, 27],
-      // pasarela sobre la laguna y Reserva Ecológica
-      [395, 172, 23, .5], [450, 166, 19, 2], [500, 142, 20, 1.2], [528, 90, 21, .5], [512, 20, 22, .5], [545, -36, 23, .6], [640, -78, 24, 1.4], [735, -108, 24, .6], [822, -92, 24, .5], [868, -20, 25, 1.8], [872, 80, 25, .5], [915, 180, 25, .6], [992, 262, 24, 2], [1000, 350, 24, .6], [958, 450, 25, .5], [942, 560, 25, 1.6], [925, 670, 24, .5], [872, 742, 23, .4], [780, 770, 22, .3],
-      // salida por Brasil, Costanera y Rosario Vera Peñaloza
-      [680, 744, 23, .2], [600, 757, 24], [548, 795, 25], [505, 842, 26], [420, 862, 27], [300, 880, 27], [170, 890, 27], [70, 912, 26], [-10, 919, 23, .3], [-70, 925, 20, 1.5], [-115, 931, 20, 2.2], [-160, 936, 20, 1.5], [-225, 943, 22, .3], [-290, 946, 25], [-336, 912, 27],
+      [-275, 279, 22, .8], [-200, 285, 20, 2.2], [-125, 285, 20, 2.2], [-50, 283, 22, .8],
+      // Azucena Villaflor derecho hasta la Costanera Sur, como es la calle
+      [20, 281, 24], [100, 274, 24], [190, 266, 24], [275, 255, 25], [340, 237, 24],
+      // ahí termina la calle: se cruza la avenida Giralt, se sube el cordón y la vereda, la escalera del monumento a Viale y se rompe la reja (`costanera_sur.ts`)
+      [371.5, 219.8, 19.1], [380.2, 214.7, 17.7], [383.7, 212.7, 17.1, 0.16], [390.7, 208.9, 15.9, 0.16], [398, 205.6, 15.2, 0.95], [410.8, 200, 14.1, 0.95],
+      // la pasarela peatonal de madera sobre la laguna de los Coipos
+      [425.5, 193.6, 13.6, 1.55], [445.8, 185.1, 13, 1.71], [470.2, 176.2, 13, 1.9], [481.6, 172.6, 13, 1.78], [514.8, 165.9, 14.3, 1.45], [530.7, 167.5, 15.9, 0.8],
+      // camino de los Lagartos, de tierra, bordeando la laguna
+      [546.9, 178.8, 16.5, 0.66], [556.3, 200.8, 15.5, 0.5], [565.9, 237.5, 14, 0.6], [579.8, 283.4, 16.8, 0.7], [597, 343, 14, 1.7], [607, 398.1, 14.5, 0.6], [623.9, 451.5, 14, 0.5], [638, 511.8, 16.9, 1.6], [659.1, 572.2, 15, 0.6], [674.1, 626.2, 14, 0.5], [689, 673.9, 14.5, 0.7], [700.1, 712.3, 15, 0.54], [703.2, 734.1, 14.6, 0.45],
+      // puentecito de madera del Acceso Brasil, otra reja y el paseo viejo de baldosas
+      [704, 744, 14.4, 1.25], [704.5, 752, 14.2, 1.25], [703.8, 763, 14.1, 0.4], [697.2, 782.8, 15.5, 0.39], [679.8, 799.1, 16, 0.37], [652, 810, 15.5, 0.35], [615.3, 819.9, 15.5, 0.35], [579.7, 825, 16.5, 0.35], [563.7, 825.8, 17.9, 0.35],
+      // vereda, cordón y recién ahí la calle Brasil
+      [559.7, 826, 18.3, 0.16], [546.8, 827, 19.8, 0.16], [542.8, 827.4, 20.5], [520.1, 831, 24], [474.5, 845.8, 27], [420.8, 861.8, 27], [300, 880, 27], [170, 890, 27], [70, 912, 26], [-10, 919, 23, .3], [-70, 925, 20, 1.5], [-115, 931, 20, 2.2], [-160, 936, 20, 1.5], [-225, 943, 22, .3], [-290, 946, 25], [-336, 912, 27],
     ],
     alternas: [
       // la torre cae sobre Alicia Moreau de Justo y la parte: se salta al Paseo del Bajo, la autopista en trinchera por donde van los camiones, y se vuelve por el túnel que pasa debajo del dique 2
       { id: 'bajo', nombre: 'Paseo del Bajo', abierta: false, propios: [[[-336, -128], [-379.4, -14]]],
         // sin vacío: rápido se salta, y el que llega despacio baja rodando por el derrumbe. Acá no se puede caer nadie
         labio: [[[-376.6, -74.6], [-382, -61]]],
-        puntos: [[-280, -158, 18, 2], [-329, -137, 22, 0.4], [-359, -104, 21, 0.6], [-376, -76, 20, 1.5], [-383, -58, 20, -3], [-380.6, -14, 20, -7], [-375.2, 40, 20, -7], [-370.2, 100, 20, -7], [-365.4, 160, 20, -7], [-361.9, 220, 20, -7], [-358.7, 286, 19, -7], [-354.3, 340, 19, -8.6], [-348.8, 400, 19, -11], [-345.3, 460, 19, -12.4], [-342.3, 530, 19, -12.4], [-330, 576, 19, -12.4], [-296.3, 609.7, 19, -12.4], [-250.3, 622, 19, -12.4], [-200, 624, 19, -12.6], [-100, 622, 19, -12.6], [-43, 610.5, 19, -12.4], [-11.5, 579, 19, -11.8], [0, 536, 19, -10.6], [1, 460, 19, -7.2], [1, 400, 19, -3.8], [1, 345, 20, -1.2], [1, 300, 21], [4, 250, 23], [9.5, 195, 24], [6, 150, 24]] },
+        puntos: [[-280, -158, 18, 2], [-329, -137, 22, 0.4], [-359, -104, 21, 0.6], [-376, -76, 20, 1.5], [-383, -58, 20, -3], [-380.6, -14, 20, -7], [-375.2, 40, 20, -7], [-370.2, 100, 20, -7], [-365.4, 160, 20, -7], [-361.9, 220, 20, -7], [-358.7, 286, 19, -7], [-354.3, 340, 19, -8.6], [-348.8, 400, 19, -11], [-345.3, 460, 19, -12.4], [-342.3, 530, 19, -12.4], [-330, 576, 19, -12.4], [-296.3, 609.7, 19, -12.4], [-250.3, 622, 19, -12.4], [-200, 624, 19, -12.6], [-100, 622, 19, -12.6], [-43, 610.5, 19, -12.4], [-11.5, 579, 19, -11.8], [0, 536, 19, -10.6], [1, 460, 19, -7.2], [1, 405, 19, -3.8], [4, 362, 20, -1.7], [18, 318, 21, -.2], [48, 290, 22], [90, 276.5, 24], [130, 271.5, 24]] },
+      // la pluma de la grúa cae sobre la avenida, la quiebra y la levanta: se sube por los pedazos, se salta adentro de la terminal (primer piso) y se sale saltando por la otra mitad de la grúa
+      { id: 'terminal', nombre: 'Terminal del puerto', abierta: false, propios: [[[-571, -1234.5], [-331, -1258]]],
+        // los dos saltos tienen derrumbe abajo: el que llega despacio baja rodando y vuelve a subir
+        labio: [[[-474, -1265], [-470, -1268]], [[-352, -1279], [-349, -1276]]],
+        puntos: [[-584, -1229, 25], [-571, -1234.5, 23, .1], [-556, -1238.5, 19, 1.7], [-541, -1241.5, 17, 3.7], [-526, -1244, 16.5, 4.7], [-510, -1248, 16.5, 4.5], [-493, -1254.5, 16, 5.2], [-474, -1265, 15, 6.5], [-470, -1268, 15, 3.9], [-463, -1273, 15, 3.75], [-456, -1278, 15, 4.8], [-451, -1281.6, 15.5, 4.95], [-436, -1291, 17, 4.95], [-418, -1299, 19, 4.95], [-400, -1302, 19, 4.95], [-384, -1299, 16, 4.95], [-372.4, -1294.2, 13.4, 4.97], [-367, -1291, 13, 5.75], [-352, -1279, 12, 8], [-349, -1276, 12.5, 5], [-343, -1270, 14, 2.6], [-336, -1263, 15, 1.9], [-330, -1257, 16, 2], [-312, -1249, 20, 1.6], [-285, -1249.5, 24, 1]] },
       // el barco cruza el dique 2 en diagonal y queda clavado en las dos orillas. Se lo cruza por la cubierta (con salto) o por la bodega: se elige en la explanada
       { id: 'cubierta', nombre: 'Por arriba o por adentro del carguero', abierta: false, propios: [[[-34.7, 614.0], [-226.7, 870.0]]],
         // rápido se saltan; el que llega despacio cruza por las chapas del casco que quedaron caídas de puente
         labio: [[[-63.2, 652.0], [-68.6, 659.2]], [[-197.0, 830.4], [-202.4, 837.6]]],
-        puntos: [[386, 866, 27], [330, 860, 26], [272, 846, 25], [215, 832, 25], [165, 806, 24], [125, 760, 24], [100, 700, 24], [84, 645, 25], [77.9, 605.2, 26], [63.1, 571.4, 26], [28.3, 559.3, 26], [-4.9, 577.6, 29], [-19.3, 596.8, 30], [-30, 608.8, 19], [-34.7, 614, 14.5], [-62.9, 651.6, 14.5, 7.4], [-68.9, 659.6, 14.5, 7], [-106.7, 710, 14.5, 7], [-151.7, 770, 14.5, 7], [-196.7, 830, 14.5, 7.3], [-202.7, 838, 15, 4.6], [-226.1, 869.2, 17], [-234.9, 882.6, 25], [-262.8, 898.4, 25], [-293.3, 888.6, 25], [-306.9, 858.6, 25], [-318, 760, 24], [-324, 680, 22], [-324, 600, 20], [-326, 510, 20], [-336, 430, 21], [-366, 362, 23], [-403, 296, 27]] },
+        puntos: [[262, 884, 27], [224, 881, 25], [196, 873, 23], [177, 861, 22], [168, 843, 22], [163, 820, 22], [149, 795, 23], [132, 769, 24], [116, 740, 24], [99, 695, 24], [84, 645, 25], [77.9, 605.2, 26], [63.1, 571.4, 26], [28.3, 559.3, 26], [-4.9, 577.6, 29], [-19.3, 596.8, 30], [-30, 608.8, 19], [-34.7, 614, 14.5], [-62.9, 651.6, 14.5, 7.4], [-68.9, 659.6, 14.5, 7], [-106.7, 710, 14.5, 7], [-151.7, 770, 14.5, 7], [-196.7, 830, 14.5, 7.3], [-202.7, 838, 15, 4.6], [-226.1, 869.2, 17], [-234.9, 882.6, 25], [-262.8, 898.4, 25], [-293.3, 888.6, 25], [-306.9, 858.6, 25], [-318, 760, 24], [-324, 680, 22], [-324, 600, 20], [-326, 510, 20], [-336, 430, 21], [-366, 362, 23], [-403, 296, 27]] },
       { id: 'bodega', nombre: 'Bodega del carguero', abierta: false, sobre: 'cubierta', propios: [[[-34.9, 642.6], [-198.1, 860.2]]],
         puntos: [[-2.9, 586.6, 25], [-14.4, 613, 17], [-21.1, 624.2, 14.5], [-39.1, 648.2, 13.4], [-51.7, 665, 12.4, 0.7], [-93.1, 720.2, 12.4, 0.7], [-138.1, 780.2, 12.4, 0.7], [-186.7, 845, 12.4, 0.7], [-199.3, 861.8, 13.6], [-214.5, 875.4, 16], [-232.1, 887.2, 22], [-293.3, 888.6, 25]] },
-      { id: 'sendero', nombre: 'Sendero de los Plumerillos', abierta: false, puntos: [[868, 60, 25, .7], [882, 130, 18, .5], [893, 230, 14, .5], [905, 340, 14, .5], [925, 440, 15, .5], [940, 520, 19, 1], [940, 580, 25, 1.4]] },
     ],
     detonadores: [
       // en orden de paso. Cada una es algo de la calle que se rompe y deja un pedazo tirado; nunca dos iguales seguidas
       { id: 'grua2', tipo: 'grua_carga', nivel: 1, nombre: 'Grúa del astillero', x: -385.8, z: 742.2, rumbo: -4.642, objetivo: [-361.3, 740.5] },
       { id: 'colectivo2', tipo: 'colectivo_cruza', nivel: 1, nombre: 'Colectivo 152', x: -392.3, z: 590.6, rumbo: N, objetivo: [-379, 541.3] },
-      { id: 'andamio1', tipo: 'andamio', nivel: 1, nombre: 'Andamio de la obra', x: -410.2, z: 21.9, rumbo: -3.049, objetivo: [-427.5, 23.5] },
+      { id: 'kiosco1', tipo: 'kiosco', nivel: 1, nombre: 'Puesto de diarios', x: -420.0, z: 284.0, rumbo: -3.048, objetivo: [-403.3, 282.4] },
+      { id: 'palmera2', tipo: 'palmera', nivel: 1, nombre: 'Palmera de Huergo', x: -410.2, z: 21.9, rumbo: -3.049, objetivo: [-427.5, 23.5] },
+      { id: 'cloacas1', tipo: 'cloacas', nivel: 1, nombre: 'Cloacas de Huergo', x: -421.1, z: -87.6, rumbo: -3.047, objetivo: [-437.7, -86] },
       { id: 'cisterna1', tipo: 'camion_cisterna', nivel: 1, nombre: 'Camión cisterna', x: -470, z: -190, rumbo: N, objetivo: [-449, -200] },
+      { id: 'transformador1', tipo: 'transformador', nivel: 1, nombre: 'Transformador de Madero', x: -445, z: -331.3, rumbo: -3.057, objetivo: [-461.4, -329.9] },
       { id: 'pantalla1', tipo: 'pantalla', nivel: 1, nombre: 'Pantalla gigante', x: -487.4, z: -454.1, rumbo: -3.120, objetivo: [-471.3, -454.4] },
+      { id: 'barriles1', tipo: 'barriles', nivel: 1, nombre: 'Reparto de cerveza', x: -585.7, z: -586.6, rumbo: -1.408, objetivo: [-583.3, -571.8] },
+      { id: 'marquesina1', tipo: 'marquesina', nivel: 1, nombre: 'Marquesina del cine', x: -573.1, z: -861.1, rumbo: -3.072, objetivo: [-587.6, -860.1] },
       { id: 'fachada1', tipo: 'fachada', nivel: 1, nombre: 'Fachada en obra', x: -622, z: -960, rumbo: O, objetivo: [-598, -960] },
-      { id: 'contenedores1', tipo: 'contenedores', nivel: 1, nombre: 'Contenedores de Buquebús', x: -460, z: -1266, rumbo: E, objetivo: [-461.5, -1240.3] },
-      { id: 'puente1', tipo: 'puente', nivel: 1, nombre: 'Puente Grierson', x: -309, z: -1234.7, rumbo: E, objetivo: [-310.1, -1247.8] },
-      { id: 'kiosco1', tipo: 'kiosco', nivel: 1, nombre: 'Puesto de diarios', x: -144.6, z: -1277.0, rumbo: 1.701, objetivo: [-142.8, -1262.8] },
+      { id: 'contenedores1', tipo: 'contenedores', nivel: 1, nombre: 'Contenedores del puerto', x: -590, z: -1092, rumbo: N, objetivo: [-612.3, -1092] },
+      { id: 'puente1', tipo: 'puente', nivel: 1, nombre: 'Puente Grierson', x: -238, z: -1240, rumbo: E, objetivo: [-238, -1253.8] },
+      { id: 'cano1', tipo: 'cano_maestro', nivel: 1, nombre: 'Caño maestro', x: -120.9, z: -1250.7, rumbo: 1.708, objetivo: [-123, -1265.6] },
       { id: 'colectivo1', tipo: 'colectivo', nivel: 1, nombre: 'Colectivo 64', x: -6, z: -1080, rumbo: S, objetivo: [15.4, -1084.2] },
       { id: 'arbol1', tipo: 'arbol', nivel: 1, nombre: 'Tipa de la Costanera', x: 73.4, z: -935, rumbo: S, objetivo: [57.7, -930.1] },
+      { id: 'pirotecnia1', tipo: 'pirotecnia', nivel: 1, nombre: 'Camión de pirotecnia', x: 58.4, z: -811.7, rumbo: 0.004, objetivo: [74.1, -811.7] },
       { id: 'estacion1', tipo: 'estacion_servicio', nivel: 1, nombre: 'Estación de servicio', x: 110, z: -690, rumbo: O, objetivo: [68, -690] },
+      { id: 'barriles2', tipo: 'barriles', nivel: 1, nombre: 'Barriles de Juana Manso', x: -32.1, z: -413.5, rumbo: 0.054, objetivo: [-47, -412.7] },
       { id: 'palmera1', tipo: 'palmera', nivel: 1, nombre: 'Palmera de Juana Manso', x: -53.1, z: -301.5, rumbo: 0.109, objetivo: [-38.0, -303.1] },
-      { id: 'grua1', tipo: 'grua_carga', nivel: 1, nombre: 'Grúa del puerto', x: -303, z: 170, rumbo: O, objetivo: [-328, 170] },
+      { id: 'transformador2', tipo: 'transformador', nivel: 1, nombre: 'Transformador del dique', x: -328.8, z: 0.8, rumbo: 0.132, objetivo: [-344.1, 2.8] },
+      { id: 'grua1', tipo: 'grua_carga', nivel: 1, nombre: 'Grúa del puerto', x: -303, z: 95, rumbo: O, objetivo: [-335.7, 94.3] },
       { id: 'puente2', tipo: 'pasarela', nivel: 1, nombre: 'Pasarela del puente Villaflor', x: -161.8, z: 273, rumbo: E, objetivo: [-161.8, 285.5] },
-      { id: 'fachada2', tipo: 'fachada', nivel: 1, nombre: 'Edificio en obra', x: 26, z: 100, rumbo: E, objetivo: [1, 100] },
-      { id: 'libros1', tipo: 'kiosco', nivel: 1, nombre: 'Puesto de libros', x: 10.5, z: -44.3, rumbo: 2.973, objetivo: [-3.5, -46.7] },
-      { id: 'garrafas1', tipo: 'camion_cisterna', nivel: 1, nombre: 'Camión de garrafas', x: 298, z: 0, rumbo: S, objetivo: [322, 0] },
-      { id: 'heli1', tipo: 'helicoptero', nivel: 1, nombre: 'Helicóptero de carga', x: 652.2, z: -69.9, rumbo: E, objetivo: [647.8, -81] },
-      { id: 'atajo1', tipo: 'abre_atajo', nivel: 1, nombre: 'Portón del guardaparque', x: 887, z: 160, rumbo: S, objetivo: [872, 80], abreRuta: 'sendero' },
-      { id: 'tanque1', tipo: 'tanque', nivel: 1, nombre: 'Tanque de agua de la Reserva', x: 977.8, z: 438.8, rumbo: -1.970, objetivo: [964.0, 433.0] },
-      { id: 'forestal1', tipo: 'camion_troncos', nivel: 1, nombre: 'Camión de troncos', x: 968.5, z: 546.7, rumbo: S, objetivo: [944.1, 543.8] },
-      { id: 'arbol2', tipo: 'arbol', nivel: 1, nombre: 'Eucalipto de la Reserva', x: 712.8, z: 766.4, rumbo: O, objetivo: [717.6, 753.3] },
-      { id: 'contenedores2', tipo: 'contenedores', nivel: 1, nombre: 'Volquetes de obra', x: 397.5, z: 890, rumbo: O, objetivo: [393.6, 866.8] },
-      { id: 'pasarela1', tipo: 'pasarela', nivel: 1, nombre: 'Pasarela peatonal', x: 213.7, z: 869.7, rumbo: O, objetivo: [214.7, 885.7] },
+      { id: 'pirotecnia2', tipo: 'pirotecnia', nivel: 1, nombre: 'Pirotecnia para el festejo', x: -12.1, z: 268.2, rumbo: 1.594, objetivo: [-11.8, 282.2] },
+      { id: 'carrito1', tipo: 'carrito', nivel: 1, nombre: 'Carrito de la Costanera', x: 119, z: 286.9, rumbo: 1.654, objetivo: [117.8, 272.5] },
+      { id: 'cloacas2', tipo: 'cloacas', nivel: 1, nombre: 'Cloacas de la Costanera', x: 245.2, z: 245, rumbo: 1.705, objetivo: [247.2, 259.7] },
+      { id: 'arbol2', tipo: 'arbol', nivel: 1, nombre: 'Sauce de la laguna', x: 571.4, z: 294.4, rumbo: 0.295, objetivo: [582.1, 291.1] },
+      { id: 'pajonal1', tipo: 'pajonal', nivel: 1, nombre: 'Pajonal de la Reserva', x: 620.2, z: 408.6, rumbo: 0.307, objetivo: [610.8, 411.5] },
+      { id: 'arbol3', tipo: 'arbol', nivel: 1, nombre: 'Eucalipto del sendero', x: 651.7, z: 517.8, rumbo: 0.320, objetivo: [641.0, 521.3] },
+      { id: 'pajonal2', tipo: 'pajonal', nivel: 1, nombre: 'Cortaderas en llamas', x: 666.6, z: 634.7, rumbo: 0.295, objetivo: [675.8, 631.9] },
+      { id: 'cano2', tipo: 'cano_maestro', nivel: 1, nombre: 'Caño de Brasil', x: 452, z: 835.4, rumbo: -1.224, objetivo: [457.3, 850.3] },
+      { id: 'pasarela1', tipo: 'pasarela', nivel: 1, nombre: 'Pasarela peatonal', x: 328.6, z: 860.4, rumbo: -1.43, objetivo: [331, 876.2] },
+      { id: 'carrito2', tipo: 'carrito', nivel: 1, nombre: 'Parrilla Lo del Tano', x: 86.4, z: 924.9, rumbo: -1.369, objetivo: [83.3, 909.6] },
+      { id: 'velero1', tipo: 'velero', nivel: 1, nombre: 'Velero amarrado', x: -146.6, z: 922, rumbo: -1.464, objetivo: [-145.3, 934.4] },
       // tramos nuevos: existen recién cuando la SÚPER los abre, y ninguna se repite con las de la vuelta
       { id: 'acoplado1', tipo: 'colectivo', nivel: 1, nombre: 'Camión de la otra mano', x: -384.0, z: 90, rumbo: N, objetivo: [-371.0, 90], ruta: 'bajo' },
       { id: 'cisterna2', tipo: 'camion_cisterna', nivel: 1, nombre: 'Cisterna de YPF', x: -374.6, z: 225, rumbo: N, objetivo: [-361.6, 225], ruta: 'bajo' },
@@ -76,10 +95,12 @@ export const CIRCUITOS: Record<string, DefCircuito> = {
       { id: 'grua_b1', tipo: 'grua_bordo', nivel: 1, nombre: 'Grúa de cubierta', x: -140.9, z: 740.6, rumbo: S, objetivo: [-133.7, 746.0], ruta: 'cubierta' },
       { id: 'cuelga1', tipo: 'cuelga', nivel: 1, nombre: 'Contenedor colgado', x: -118.3, z: 763.8, rumbo: N, objetivo: [-123.1, 760.2], ruta: 'bodega' },
       { id: 'silo1', tipo: 'silo', nivel: 1, nombre: 'Silo de cemento', x: -308, z: 560, rumbo: O, objetivo: [-325, 560], ruta: 'cubierta' },
-      { id: 'torre', tipo: 'torre_cae', nivel: 2, nombre: 'TORRE RENOIR', x: -303, z: 20, rumbo: O, objetivo: [-344, 20], abreRuta: 'bajo', corta: [[-332, -128], [1, 252]] },
-      { id: 'carguero', tipo: 'carguero', nivel: 2, nombre: 'CARGUERO', x: -152, z: 455, rumbo: S, objetivo: [-115, 931], abreRuta: 'cubierta', corta: [[285, 881], [-190, 940]] },
+      { id: 'techo2', tipo: 'losa', nivel: 1, nombre: 'Techo de la terminal', x: -414, z: -1293, rumbo: E, objetivo: [-412, -1300.5], ruta: 'terminal', seDeshace: true },
+      { id: 'grua_puerto', tipo: 'grua_cae', nivel: 2, nombre: 'GRÚA DEL PUERTO', x: -343, z: -1299, rumbo: O, objetivo: [-476, -1240], abreRuta: 'terminal', corta: [[-569, -1234], [-335, -1245]] },
+      { id: 'torre', tipo: 'torre_cae', nivel: 2, nombre: 'TORRE RENOIR', x: -303, z: 20, rumbo: O, objetivo: [-344, 20], abreRuta: 'bajo', corta: [[-332, -128], [70, 277]] },
+      { id: 'carguero', tipo: 'carguero', nivel: 2, nombre: 'CARGUERO', x: -152, z: 455, rumbo: S, objetivo: [-115, 931], abreRuta: 'cubierta', propia: [-145, -40], corta: [[190, 889], [-190, 940]] },
     ],
-    despejar: [[-303, 20, 27], [-396, -60, 20], [-395, -30, 20], [104, -690, 30], [-622, -960, 14], [-303, 170, 16], [26, 100, 14], [887, 160, 12], [213.7, 869.7, 9], [204, 867.5, 9], [215.5, 902, 9], [206, 903, 9], [73.4, -935, 9], [-308, 560, 9]],
+    despejar: [[-303, 20, 27], [-396, -60, 20], [-395, -30, 20], [104, -690, 30], [-622, -960, 14], [-303, 95, 11], [213.7, 869.7, 9], [204, 867.5, 9], [215.5, 902, 9], [206, 903, 9], [73.4, -935, 9], [-308, 560, 9]],
   },
   nueve_julio_obelisco: {
     id: 'nueve_julio_obelisco', zona: 'nueve_julio', nombre: '9 de Julio · Vuelta del Obelisco', cerrado: true,

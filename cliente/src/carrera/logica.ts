@@ -60,10 +60,10 @@ export const TIRO_MIN = 110, TIRO_MAX = 430;
  *  `margen`: metros de sobra hasta el desvío en el momento del golpe, mínimo y máximo. Con varias personas (en línea): si la tira una persona alcanza con que quede adelante de ella; si la tira un piloto de la máquina,
  *  tiene que quedar adelante de una por lo menos y ninguna puede estar pegada al desvío ni adentro del tramo que se corta (`superAdelante`). */
 export function metrosAlDesvio(pista: Pista, d: Detonable, e: EstadoAuto) {
-  const v0 = Math.max(22, Math.hypot(e.vx, e.vz)), v = Math.min(75, v0 + (d.trasCurva ? Math.max(4, (58 - v0) * 0.3) : 4)); /* cae a la salida de una curva: el que viene lento la va a pasar acelerando */ return pista.delta(e.sPrincipal, pista.ruta(d.def.abreRuta!).desde) - v * (d.golpeEn ?? d.cambiaRutaEn ?? d.duracion * 0.6);
+  const v0 = Math.max(22, Math.hypot(e.vx, e.vz)), v = Math.min(75, v0 + Math.max(4, (58 - v0) * 0.3)); /* el que viene lento va a llegar acelerando */ return pista.delta(e.sPrincipal, pista.ruta(d.def.abreRuta!).desde) - v * (d.golpeEn ?? d.cambiaRutaEn ?? d.duracion * 0.6);
 }
-export function superALaVista(pista: Pista, d: Detonable, e: EstadoAuto, min = 30, max = 130, /** vale también viniendo por una ruta que abrió otra SÚPER */ porRutas = false) {
-  if (e.destruido > 0 || (e.ruta !== 'principal' && !(porRutas && e.ruta !== d.def.abreRuta))) return false; const q = metrosAlDesvio(pista, d, e); [min, max] = d.def.vista ?? [min, max]; if (q < min || q > max) return false;
+export function superALaVista(pista: Pista, d: Detonable, e: EstadoAuto, min = 30, max = 130, /** vale también viniendo por una ruta que abrió otra SÚPER */ porRutas = false, vista = d.def.vista) {
+  if (e.destruido > 0 || (e.ruta !== 'principal' && !(porRutas && e.ruta !== d.def.abreRuta))) return false; const q = metrosAlDesvio(pista, d, e); [min, max] = vista ?? [min, max]; if (q < min || q > max) return false;
   const a = pista.delta(e.sPrincipal, pista.ruta(d.def.abreRuta!).desde); return !pista.cortes.some((c) => { const x = pista.delta(e.sPrincipal, c.desde); return x > -5 && x < a; });
 }
 /** ¿va a estar adentro de la onda de la SÚPER cuando pegue? (regla 125) */
@@ -244,7 +244,7 @@ export class LogicaCarrera {
       if (d.usado || (nivel && d.def.nivel !== nivel)) continue; if (!this.alcanza(c, d)) continue; if (this.libre && d.def.nivel === 2 && this.activas.some((a) => a.d.def.nivel === 2)) continue; // recién tiró una: la próxima se ofrece cuando termina
       const dist = this.falta(c.e, d);
       if (d.def.nivel === 2 && d.def.abreRuta) { // se ofrece con tiempo para VERLA y llegar al desvío cuando ya se abrió
-        if (this.pasadaLaMeta(c, d) || !superALaVista(this.pista, d, c.e, 25, 200, this.libre)) continue; // y con el golpe todavía adelante cuando termina el video
+        if (this.pasadaLaMeta(c, d) || !superALaVista(this.pista, d, c.e, 25, 200, this.libre, d.def.propia ?? d.def.vista)) continue; // y con el golpe todavía adelante cuando termina el video
       } else if ((d.def.tipo === 'abre_atajo' || this.libre) && (dist < 135 || dist > TIRO_MAX)) continue;
       const v = d.def.nivel === 1 && d.def.tipo !== 'abre_atajo' ? this.victima(c, d) : null; if (d.def.nivel === 1 && d.def.tipo !== 'abre_atajo' && !v && !this.libre /* solo en la pista: se ofrecen igual, para ver cómo explota cada una */) continue;
       let rivales = d.impacto ? cuantosAgarra(this.pista, d, this.corredores.filter((r) => r !== c && !r.eliminado).map((r) => r.e)) : 0; if (!d.impacto) for (const r of this.corredores) if (r !== c && !r.eliminado && Math.abs(this.falta(r.e, d) - Math.hypot(r.e.vx, r.e.vz) * 0.9) < 55) rivales++;
