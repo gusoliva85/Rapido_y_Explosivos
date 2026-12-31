@@ -98,7 +98,7 @@ export const CIRCUITOS: Record<string, DefCircuito> = {
       { id: 'techo2', tipo: 'losa', nivel: 1, nombre: 'Techo de la terminal', x: -414, z: -1293, rumbo: E, objetivo: [-412, -1300.5], ruta: 'terminal', seDeshace: true },
       { id: 'grua_puerto', tipo: 'grua_cae', nivel: 2, nombre: 'GRÚA DEL PUERTO', x: -343, z: -1299, rumbo: O, objetivo: [-476, -1240], abreRuta: 'terminal', corta: [[-569, -1234], [-335, -1245]] },
       { id: 'torre', tipo: 'torre_cae', nivel: 2, nombre: 'TORRE RENOIR', x: -303, z: 20, rumbo: O, objetivo: [-344, 20], abreRuta: 'bajo', corta: [[-332, -128], [70, 277]] },
-      { id: 'carguero', tipo: 'carguero', nivel: 2, nombre: 'CARGUERO', x: -152, z: 455, rumbo: S, objetivo: [-115, 931], abreRuta: 'cubierta', propia: [-145, -40], corta: [[190, 889], [-190, 940]] },
+      { id: 'carguero', tipo: 'carguero', nivel: 2, nombre: 'CARGUERO', x: -152, z: 455, rumbo: S, objetivo: [-115, 931], abreRuta: 'cubierta', propia: [-145, 170], corta: [[190, 889], [-190, 940]] },
     ],
     despejar: [[-303, 20, 27], [-396, -60, 20], [-395, -30, 20], [104, -690, 30], [-622, -960, 14], [-303, 95, 11], [213.7, 869.7, 9], [204, 867.5, 9], [215.5, 902, 9], [206, 903, 9], [73.4, -935, 9], [-308, 560, 9]],
   },

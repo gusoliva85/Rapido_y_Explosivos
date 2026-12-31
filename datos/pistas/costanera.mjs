@@ -1,72 +1,162 @@
-// Borrador del recorrido de la tercera pista (todavía no está en el juego: pasa a cliente/src/datos/circuitos.ts cuando se apruebe). [x, z, ancho, altura]
-const P=[
- // Recoleta
- [900,1708,26],[1040,1782,26],[1180,1848,25],[1290,1935,24],[1390,2008,22],
- // playa de maniobras y galpón
- [1465,2053,20],[1535,2079,20],[1595,2072,19],[1645,2028,18],[1700,1997,18],[1757,2008,18],[1803,2046,18],[1860,2066,18],[1920,2065,18],[1980,2062,18],[2040,2079,17],[2130,2124,17],[2200,2160,17],[2250,2175,17],[2288,2160,16],[2300,2125,16],
- // Villa 31
- [2283,2088,17],[2240,2053,17],[2180,2012,17],[2110,1966,17],[2065,1930,17],[2050,1895,17],[2068,1852,17],[2110,1818,17],[2150,1800,17],[2182,1822,17],[2215,1845,17],[2258,1850,17],[2290,1826,17],[2318,1786,17],[2326,1748,17],[2300,1712,17],[2280,1675,17],[2293,1632,16],[2340,1563,18],[2405,1465,20],
- // puerto
- [2450,1380,20],[2478,1290,20],[2450,1210,20],[2390,1150,20],[2325,1090,19],[2303,1035,18],[2332,985,18],[2325,935,18],[2280,908,18],[2232,928,18],[2200,970,18],[2148,985,18],[2108,948,18],[2085,902,18],[2030,890,18],[1965,900,19],[1912,862,20],[1868,789,20],[1829,735,20],[1790,682,20],[1690,618,20],[1590,552,20],[1510,545,20],[1455,605,20],[1385,705,20],[1310,770,20],[1230,745,20],[1100,655,22],[930,540,22],[810,475,22],[708,450,22],
- // Costanera
- [560,360,22],[420,215,22],[250,85,22],[113,-10,22],[90,-120,22],[60,-240,22],[-60,-370,22],[-200,-485,22],[-340,-620,22],[-480,-790,22],[-590,-890,22],[-680,-930,20],
- // terminal
- [-745,-990,18],[-830,-1068,18],[-895,-1142,18],[-945,-1165,18],[-1000,-1192,18],[-1048,-1238,18],[-1100,-1280,18],[-1165,-1300,18],[-1240,-1345,18],[-1310,-1360,18],[-1368,-1335,19],[-1380,-1280,20],[-1330,-1238,21],[-1275,-1250,21],
- // plataforma, pista
- [-1225,-1225,21],[-1200,-1170,21],[-1150,-1140,21],[-1095,-1150,21],[-1050,-1125,21],[-1035,-1070,21],[-1030,-1000,22],[-1045,-940,24],[-1052,-885,27],[-1015,-828,30],[-960,-775,32],[-850,-700,32],[-790,-640,28],[-800,-575,24],[-855,-530,22],
- // hangares
- [-920,-525,20],[-1000,-560,20],[-1090,-590,18],[-1190,-625,18],[-1270,-640,18],[-1345,-610,18],[-1410,-555,20],[-1500,-470,20],[-1600,-375,20],[-1645,-300,20],[-1690,-235,20],[-1760,-215,20],
- // Hipódromo
- [-1850,-272,24],[-1980,-345,24],[-2100,-410,24],[-2190,-430,24],[-2250,-390,22],[-2250,-310,22],[-2195,-230,20],[-2165,-150,19],[-2170,-60,20],[-2110,25,24],[-2020,95,24],[-1945,160,22],[-1925,230,20],[-1950,300,20],[-1935,360,20],[-1870,398,20],[-1810,385,20],
- // Bosques
- [-1770,325,18],[-1700,232,18],[-1620,180,18],[-1500,145,18],[-1400,168,18],[-1290,225,18],[-1180,260,18],[-1105,305,18],[-1070,370,18],[-1030,420,18],[-965,410,20],[-935,350,19],
- // Planetario
- [-945,280,18],[-958,215,18],[-945,150,18],[-900,112,18],[-840,88,18],[-770,78,18],[-710,105,18],[-690,165,18],[-705,260,18],[-725,360,18],[-705,470,18],[-650,570,18],[-615,640,17],
- // Jardín Japonés
- [-625,705,15],[-645,770,14],[-672,835,14],[-722,880,16],[-775,920,18],[-775,975,19],[-710,1022,20],[-610,1075,22],
- // Las Heras
- [-500,1130,20],[-468,1190,18],[-495,1275,18],[-560,1400,18],[-625,1525,18],[-675,1625,18],[-692,1700,18],[-665,1755,18],[-610,1762,17],[-568,1728,17],[-520,1712,17],[-480,1745,17],[-440,1772,18],[-395,1752,18],[-320,1724,20],[-180,1722,20],[-30,1722,20],[50,1760,20],[130,1845,20],
- // Biblioteca
- [195,1905,19],[255,1905,18],[320,1855,17],[400,1790,17],[465,1735,18],[505,1665,19],[560,1590,20],[630,1560,21],[720,1585,23],[800,1645,25]];
-
-// desniveles [x, z, altura]: paso sobre las vías del puerto, lomo de la Costanera, puente Labruna, puente del Japonés, barranca de Las Heras y barranca de la Biblioteca
-for(const [x,z,h] of [[2085,902,1.2],[2030,890,3.4],[1965,900,4],[1912,862,2],[90,-120,3],[-1270,-640,.5],[-1345,-610,3.4],[-1410,-555,4.6],[-1500,-470,1.6],[-645,770,1.8],[-500,1130,.6],[-468,1190,2.8],[-495,1275,2.2],[130,1845,.7],[195,1905,2.6],[255,1905,3.4],[320,1855,1.4]]) P.find(p=>p[0]===x&&p[1]===z)[3]=h;
+// Recorrido de «De la 31 a los lagos». Sigue las calles reales; lo que va fuera de la calle está dicho tramo por tramo. Cada esquina: [x, z, ancho, radio, altura]
+import { redondear } from './redondear.mjs';
+const E=[
+ // Figueroa Alcorta y Libertador
+ [800,1657,26,300],[1048,1794,26,300],[1180,1870,25,300],[1300,1950,24,300],[1430,2032,22,300],[1545,2104,20,60],
+ // rompe el alambrado: playa de vías de Retiro, por la tierra
+ [1604,2122,20,60],[1690,2085,19,150],[1800,2042,18,120],[1920,2045,18,120],[2000,2060,18,90],
+ // por adentro del taller de coches
+ [2040,2084,17,150],[2234,2176,17,24],[2284,2160,18,30],
+ // Barrio 31: Rodolfo Walsh, Flor de Otoño, Alpaca, Perette
+ [2270,2110,17,60],[2246,2048,17,34],[2183,2007,17,200],[2050,1914,17,34],[2036,1878,17,70],[2045,1812,17,30],[2114,1840,17,36],[2165,1800,17,90],[2263,1695,18,200],[2332,1591,18,200],[2448,1420,20,60],
+ // Avenida Castillo
+ [2440,1385,21,34],[2300,1348,22,160],[2052,1354,22,160],[1960,1330,22,150],[1800,1215,22,160],[1680,1160,22,200],[1528,1108,21,50],[1529,954,21,42],
+ // Costanera Rafael Obligado
+ [1328,808,23,300],[935,539,23,300],[860,490,23,200],[790,474,22,60],[699,466,19,34],[694,370,17,60],[686,306,17,50],[652,261,17,70],[556,195,17,60],[492,160,17,50],[452,98,16,80],[431,-60,16,60],[402,-133,16,90],[355,-169,16,60],[280,-213,17,60],[180,-244,18,60],[58,-268,20,50],
+ [0,-335,22,200],[-90,-408,22,200],[-200,-470,22,200],[-300,-580,22,300],[-400,-695,22,300],[-480,-790,22,300],[-569,-914,22,300],[-677,-1038,22,300],
+ // por la vereda, y adentro por Arribos
+ [-790,-1160,20,55],[-862,-1192,18,38],[-934,-1152,18,40],[-1010,-1196,18,200],[-1100,-1252,18,38],
+ // plataforma y pista 13-31
+ [-1134,-1200,19,60],[-1128,-1130,22,70],[-1052,-1070,22,60],[-1030,-990,22,80],[-1042,-823,26,75],[-700,-592,34,300],[-506,-461,26,48],
+ // aviación privada, portón, pasto y cordón
+ [-600,-310,20,46],[-560,-246,20,50],[-470,-216,18,90],[-402,-206,18,40],[-366,-144,18,30],
+ // Avenida Sarmiento
+ [-448,-147,20,60],[-508,-126,21,60],[-560,-55,22,200],[-694,100,20,36],
+ // Casares, Valentín Alsina, Belisario Roldán
+ [-760,65,19,120],[-860,30,19,120],[-938,18,19,30],[-940,-66,19,40],[-976,-110,19,40],[-1060,-115,19,44],[-1095,-170,19,80],[-1130,-270,19,70],[-1190,-325,19,60],[-1290,-330,19,80],[-1390,-280,19,50],[-1450,-168,19,32],
+ // Figueroa Alcorta y Dorrego
+ [-1560,-240,21,200],[-1628,-294,21,36],[-1682,-178,20,300],
+ // Hipódromo: el óvalo, la recta de las tribunas, por adentro de la Tribuna Oficial y la entrada principal; Libertador
+ [-1743,-79,19,38],[-1797,-62,20,44],[-1840,8,26,120],[-1866,92,26,75],[-1960,139,26,75],[-2060,84,26,300],[-2158,20,24,42],[-2196,87,16,200],[-2236,152,17,60],[-2258,190,20,32],[-2130,266,20,300],[-1955,372,20,300],[-1786,404,20,34],[-1770,316,18,80],
+ // lagos de Palermo
+ [-1690,212,18,120],[-1560,150,18,120],[-1480,145,18,120],[-1380,180,18,300],[-1240,235,18,200],[-1130,275,18,70],[-1090,340,18,80],[-1082,435,18,34],[-1000,447,20,50],
+ // Planetario: la vuelta entera, y Sarmiento y Casares
+ [-974,372,18,60],[-990,290,17,60],[-972,190,17,60],[-915,124,17,50],[-846,128,16,40],[-843,186,16,40],[-862,224,16,50],[-909,250,16,32],[-914,308,16,32],[-874,350,18,32],[-716,155,20,38],[-655,168,18,38],[-640,240,18,90],[-600,290,18,60],[-480,335,18,90],[-395,400,18,60],[-372,480,18,80],[-440,600,18,200],[-504,705,18,200],[-538,763,17,30],
+ // Jardín Japonés: entrada de Casares y Berro por el Shureimon; Pasaje del Sakura, casa de té, campanario y damero, con el lago siempre a la izquierda; salida a Libertador
+ [-617,757,11,25],[-641,717,9.6,60],[-678,694,9.6,40],[-709,683.5,9.6,18],[-717,714,9.6,50],[-704,744,9.6,70],[-701,778,9.6,90],[-711,826,9.6,70],[-722,853,10.5,40],[-754,877,13,60],[-770,900,15,50],[-789,952,17,40],[-764,1001,18,34],
+ // Avenida del Libertador
+ [-610,1080,22,300],[-440,1190,22,300],[-240,1395,23,300],[-130,1485,23,200],[172,1604,22,30],
+ // Pereyra Lucena, Las Heras y por debajo de la Biblioteca
+ [72,1742,19,36,.7],[218,1938,19,34,1.2],[268,1930,16,34,1.4],[318,1868,15,200,3.6],[340,1845,15,200,5],[386,1797,15,200,5],[420,1762,16,100,2.4],[458,1722,18,70],[454,1660,20,60],[560,1530,24,40]];
+const P=redondear(E,true);
 
 // a = abierto siempre (atajo), los demás los abre una SÚPER
 const A=[
- {id:'illia',nombre:'Por arriba de la Autopista Illia',propios:[[[2068,1930],[2041,1857]]],puntos:[[2180,2012,15],[2110,1966,15],[2069,1930,17,1.2],[2049,1893,18,5],[2041,1857,18,8],[2037,1818,18,8],[2028,1780,18,8],[2014,1748,18,8],[1991,1711,18,8],[1960,1675,18,8],[1920,1641,18,8],[1885,1615,18,8],[1801,1562,18,8],[1624,1450,18,8],[1483,1367,18,8],[1410,1322,18,8],[1326,1267,18,8],[1272,1222,17,8],[1233,1170,16,7.6],[1213,1120,16,5.2],[1226,1070,18,2.3],[1280,1035,19,.2],[1380,1045,19],[1480,1050,19],[1560,1010,19],[1660,965,19],[1760,935,19],[1835,880,19],[1862,820,19],[1840,740,20],[1790,682,20]]},
- {id:'avion',nombre:'Por adentro del avión',propios:[[[-1534,-1278],[-1586,-1246]]],puntos:[[-1240,-1345,18],[-1310,-1360,18],[-1400,-1352,19],[-1475,-1314,19],[-1520,-1286.8,14],[-1536,-1276.9,10.6],[-1560,-1262,10.4],[-1584,-1247.1,10.6],[-1606,-1233.5,15],[-1645,-1217,20],[-1695,-1235,26],[-1760,-1290,30],[-1880,-1370,24],[-1980,-1430,24],[-2060,-1440,22],[-2115,-1390,20],[-2140,-1300,20],[-2170,-1190,20],[-2205,-1080,20],[-2215,-960,20],[-2180,-850,20],[-2090,-745,20],[-1990,-655,20],[-1925,-545,20],[-1875,-450,20],[-1800,-375,20],[-1725,-325,20],[-1680,-262,20],[-1690,-235,20],[-1760,-215,20]]},
- {id:'lagos',nombre:'Saltando los lagos',propios:[[[-1700,316],[-1462,302]],[[-1335,345],[-1176,428]]],puntos:[[-1870,398,20],[-1810,385,20],[-1745,352,18],[-1700,318,17],[-1660,292,17,1.2],[-1628,273,17,3.6],[-1616,268,17,1.4],[-1575,258,17,1.1],[-1546,258,17,3.4],[-1533,261,17,1.2],[-1500,275,16,1],[-1478,289,16,2.6],[-1465,299,16,.6],[-1440,321,16],[-1400,350,16],[-1335,345,16],[-1308,340,16,3],[-1296,338,16,1.1],[-1262,335,17,1],[-1236,339,17,3.2],[-1224,344,17,1.1],[-1195,365,17,1],[-1175,430,17],[-1215,500,17],[-1265,570,18],[-1275,650,19],[-1262,730,20],[-1230,800,20],[-1175,812,20],[-1130,765,20],[-1105,690,20],[-1060,610,20],[-1025,535,20],[-1000,465,20],[-965,410,20]]},
- {id:'planetario',nombre:'Por adentro del Planetario',propios:[[[-925,290],[-735,166]]],puntos:[[-935,350,19],[-925,290,18],[-915,240,16,4],[-895,186,16,9],[-858,150,17,9],[-800,150,17,5],[-740,165,18,1],[-680,180,18],[-640,235,18],[-570,290,18],[-480,325,18],[-410,385,18],[-400,465,18],[-450,560,18],[-490,650,19],[-460,735,21],[-370,830,22],[-250,945,22],[-150,1045,22],[-120,1110,20],[-160,1185,20],[-220,1290,20],[-270,1400,20],[-320,1510,20],[-365,1620,20],[-385,1690,20],[-350,1727,20],[-280,1724,20],[-180,1722,20]]},
- {id:'pasillo',a:1,nombre:'El pasillo de la 31',puntos:[[2150,1800,9],[2175,1796,8],[2205,1775,8],[2238,1738,8],[2265,1700,8],[2280,1675,9]]},
- {id:'contenedores',a:1,nombre:'La calle de los contenedores',puntos:[[2325,1090,10],[2300,1050,9],[2262,1018,8],[2215,1000,8],[2180,988,9],[2148,985,10]]},
- {id:'potrero',a:1,nombre:'La canchita de Las Heras',puntos:[[-665,1755,9],[-620,1785,8],[-560,1795,8],[-500,1790,8],[-440,1772,9]]},
+ {id:'illia',nombre:'Por arriba de la Autopista Illia',propios:[[[2068,1930],[2041,1857]]],puntos:[[2180,2005,15],[2110,1957,15],[2069,1930,17,1.2],[2049,1893,18,5],[2041,1857,18,8],[2037,1818,18,8],[2028,1780,18,8],[2014,1748,18,8],[1991,1711,18,8],[1960,1675,18,8],[1920,1641,18,8],[1885,1615,18,8],[1801,1562,18,8],[1624,1450,18,8],[1483,1367,18,8],[1410,1322,18,8],[1326,1267,18,8],[1272,1222,17,8],[1233,1170,16,7.6],[1213,1120,16,5.2],[1212,1070,17,2.3],[1228,1020,18,.2],...redondear([[1250,960,19],[1302,846,20,45],[1262,763,22,60],[1190,713,23]])]},
+ {id:'avion',nombre:'Por adentro del avión',propios:[[[-1128,-1080],[-1128,-1020]]],puntos:[[-1132.5,-1185,19],[-1129,-1150,19],[-1128,-1112,16],[-1128,-1093,14],[-1128,-1078,10.6],[-1128,-1050,10.4],[-1128,-1022,10.6],[-1128,-1002,14],[-1126,-985,17],...redondear([[-1121,-950,20],[-1096,-868,22,90],[-1184,-705,20,60],[-1080,-622,20,200],[-930,-524,20,200],[-690,-366,21,120],[-622,-292,25,70],[-572,-249,25,60],[-508,-229,20]])]},
+ {id:'lagos',nombre:'Saltando los lagos',propios:[[[-1700,316],[-1462,302]],[[-1335,345],[-1176,428]]],puntos:[[-1900,364.3,20],[-1855,380,20],[-1810,379,19],[-1745,350,18],[-1700,318,17],[-1660,292,17,1.2],[-1628,273,17,3.6],[-1616,268,17,1.4],[-1575,258,17,1.1],[-1546,258,17,3.4],[-1533,261,17,1.2],[-1500,275,16,1],[-1478,289,16,2.6],[-1465,299,16,.6],[-1440,321,16],[-1400,350,16],[-1335,345,16],[-1308,340,16,3],[-1296,338,16,1.1],[-1262,335,17,1],[-1236,339,17,3.2],[-1224,344,17,1.1],[-1195,365,17,1],[-1175,430,17],[-1215,500,17],[-1265,570,18],[-1275,650,19],[-1262,730,20],[-1230,800,20],[-1175,812,20],[-1130,765,20],[-1105,690,20],[-1060,610,20],[-1032,535,20],[-1012,478,20],[-990,430,20],[-977,392,19]]},
+ {id:'planetario',nombre:'Por adentro del Planetario',propios:[[[-925,290],[-735,166]]],puntos:[[-983,331,18],[-988,300,18],[-976,262,18],[-950,232,17,1.4],[-922,207,16,5.5],[-895,186,16,9],[-858,150,17,9],[-800,150,17,5],[-740,168,18,1],[-705,205,18],[-705,270,18],[-725,360,18],[-705,470,18],[-650,570,18],[-590,652,18],[-510,712,20],[-440,768,21],[-370,830,22],[-250,945,22],[-150,1045,22],[-122,1105,20],[-160,1185,20],...redondear([[-210,1275,20],[-262,1373,21,48],[-150,1469,23]])]},
+ {id:'pasillo',a:1,nombre:'El pasillo de la 31',puntos:[[2150,1984.5,9],[2126,1962,8],[2112,1930,8],[2118,1890,8],[2138,1850,8],[2158,1812,8],[2182,1782,9]]},
+ {id:'bosques',a:1,nombre:'El camino de tierra de los Bosques',puntos:[[-1040,-113.5,10],[-1085,-119,9],[-1153,-134,9],[-1279,-116,9],[-1330,-145,9],[-1410,-152,9],[-1470,-180,10],[-1520,-213,11]]},
+ {id:'plaza',a:1,nombre:'Por la plaza de la Flor',puntos:[[457,1702,10],[458,1678,9],[475,1650,9],[512,1626,9],[600,1606,9],[690,1606,9],[760,1636,11]]},
 ];
-export default {id:'costanera',zona:'costanera',nombre:'Costanera · De la 31 a los lagos',cerrado:true,holgura:230,principal:P,alternas:A.map(a=>({id:a.id,nombre:a.nombre,abierta:!!a.a,...(a.propios?{propios:a.propios}:{}),puntos:a.puntos})),detonadores:[],despejar:[],largada:[1040,1782]};
 
-export const SUPER=[['AUTOPISTA ILLIA',2012,1885],['AVIÓN',-1372,-1300],['LAGOS DE PALERMO',-1735,280],['PLANETARIO',-892,184]];
+export default {id:'costanera',zona:'costanera',nombre:'De la 31 a los lagos',cerrado:true,holgura:-110,apuro:.3,sinMeta:{holgura:230,apuro:0},principal:P,alternas:A.map(a=>({id:a.id,nombre:a.nombre,abierta:!!a.a,...(a.propios?{propios:a.propios}:{}),puntos:a.puntos})),detonadores:[],despejar:[],largada:[1040,1790]};
+
+export const SUPER=[['AUTOPISTA ILLIA',2012,1885],['AVIÓN',-1128,-1050],['LAGOS DE PALERMO',-1735,280],['PLANETARIO',-892,184]];
 // trampas comunes: [metro de la vuelta, tipo, id, nombre, lado (1 = derecha), camino que abre una SÚPER]. Las posiciones salen con herramientas/armar-circuito.mjs
 export const TRAMPAS=[
- [330,'colectivo_cruza','colectivo1','Colectivo 130',1],[610,'arbol','arbol1','Tipa de Recoleta',-1],
- [1098,'tanque','tanque1','Tanque del ferrocarril',-1],[1198,'camion_troncos','troncos1','Camión de durmientes',1],[1480,'losa','losa1','Techo del galpón',-1],
- [1730,'tanque','tanque2','Tanque de agua de la 31',1],[2070,'andamio','andamio1','Losa a medio hacer',1],[2570,'cisterna','garrafas1','Camión de garrafas',-1],[2700,'colectivo','reparto1','Camión de reparto',1],
- [2834,'contenedores','cont1','Contenedores de la Dársena D',1],[3102,'vagon','vagon2','Tren de carga',-1],[3886,'contenedores','cont2','Pila de contenedores',-1],[3985,'grua_carga','grua1','Grúa de contenedores',1],[4130,'silo','silo1','Silo de la Central',-1],[4470,'cisterna','cisterna1','Camión cisterna',1],[4830,'grua_carga','grua2','Grúa del dique',-1],
- [5200,'cisterna','cisterna2','Camión arenero',-1],[5620,'kiosco','chori1','Carrito de choripán',1],[6050,'arbol','arbol2','Eucalipto de la Costanera',-1],[6450,'helicoptero','heli1','Helicóptero de la tele',1],[6880,'pasarela','muelle1','Pasarela del río',1],[7200,'colectivo','micro1','Micro de turismo',-1],
- [7640,'pantalla','vuelos1','Pantalla de vuelos',1],[7902,'andamio','obra1','Obra de la terminal',-1],[8876,'contenedores','valijas1','Contenedores de valijas',-1],[9075,'cisterna','combus1','Camión de combustible',1],[9250,'tanque','tanque3','Tanque de incendios',-1],[9620,'fachada','hangar1','Frente del hangar',1],
- [10270,'colectivo_cruza','colectivo2','Colectivo 37',1],[10820,'pantalla','apuestas1','Pantalla de apuestas',1],[11338,'tanque','tanque4','Tanque del Hipódromo',-1],[11680,'andamio','prensa1','Torre de prensa',1],[12240,'pantalla','lago1','Pantalla del lago',-1],
- [12440,'palmera','palmera2','Palmera del lago',1],[12850,'kiosco','botes1','Puesto de botes',1],[13610,'palmera','palmera1','Palmera del Planetario',1],[13940,'tanque','tanque5','Tanque de riego',-1],
- [14240,'pantalla','cartel1','Pantalla de Figueroa Alcorta',1],[14850,'arbol','arbol6','Cerezo gigante',1],[14950,'cisterna','caudales1','Camión de caudales',1],[15400,'grua_carga','grua4','Grúa de obra',-1],[15582,'palmera','palmera3','Palmera de Las Heras',1],[16200,'colectivo','bondi1','Colectivo 60',-1],[16560,'fachada','fachada1','Balcones de Las Heras',1],[16940,'andamio','obra2','Obra de la Biblioteca',-1],[17420,'arbol','arbol8','Jacarandá de la Flor',1],
- [640,'pantalla','illia_pantalla','Cartel de la autopista',1,'illia'],[1180,'andamio','illia_obra','Obra de la autopista',-1,'illia'],[1880,'grua_carga','illia_grua','Grúa de la Central',1,'illia'],
- [860,'cisterna','avion_combus','Camión de bomberos',1,'avion'],[1400,'pantalla','avion_pantalla','Pantalla de Lugones',-1,'avion'],[1960,'colectivo','avion_micro','Micro de Dorrego',1,'avion'],
- [1060,'kiosco','lagos_choc','Carrito de garrapiñadas',1,'lagos'],[1440,'andamio','lagos_obra','Escenario del Rosedal',-1,'lagos'],
- [1200,'pantalla','plan_pantalla','Pantalla de Figueroa',1,'planetario'],[1480,'andamio','plan_obra','Obra de Palermo Chico',-1,'planetario']];
+ [440,'colectivo_cruza','colectivo1','Colectivo 130',1],
+ [620,'arbol','arbol1','Tipa de Recoleta',-1],
+ [720,'pantalla','retiro1','Cartel de Retiro',1],
+ [1040,'tanque','tanque1','Tanque del ferrocarril',-1],
+ [1200,'pantalla','troncos1','Cartel del ferrocarril',1],
+ [1440,'losa','losa1','Techo del taller',-1],
+ [1546,'vagon','vagon1','Coche en reparación',1],
+ [1850,'tanque','tanque2','Tanque de agua de la 31',1],
+ [1950,'andamio','andamio1','Losa a medio hacer',-1],
+ [2270,'cisterna','garrafas1','Camión de garrafas',-1],
+ [2386,'kiosco','feria1','Puesto de la feria',1],
+ [2496,'andamio','andamio2','Obra de la 31',-1],
+ [2606,'tanque','tanque6','Tanque de Perette',1],
+ [2816,'pantalla','castillo1','Cartel de Castillo',-1],
+ [2946,'camion_troncos','troncos2','Camión de troncos',-1],
+ [3060,'grua_carga','grua1','Grúa del puerto',1],
+ [3310,'cisterna','cisterna1','Camión cisterna',-1],
+ [3480,'contenedores','cont1','Carga del puerto',1],
+ [3610,'colectivo','micro2','Micro de Retiro',-1],
+ [3950,'silo','silo1','Silo de la Central',1],
+ [4120,'grua_carga','grua2','Grúa del dique',1],
+ [4310,'tanque','tanque7','Tanque de la Central',-1],
+ [4500,'cisterna','cisterna2','Camión arenero',1],
+ [4680,'pantalla','costa1','Pantalla de la Costanera',-1],
+ [4890,'kiosco','costa3','Puesto de la exposición',-1],
+ [5076,'losa','expo1','Techo del pabellón',-1],
+ [5170,'andamio','expo2','Escenario del parque',1],
+ [5360,'arbol','arbol2','Eucalipto de Parque Salguero',-1],
+ [5606,'kiosco','chori1','Carrito de choripán',1],
+ [5720,'pasarela','muelle1','Pasarela del río',1],
+ [5812,'colectivo','micro1','Micro de turismo',-1],
+ [6000,'cisterna','combus2','Camión de combustible',-1],
+ [6098,'helicoptero','heli1','Helicóptero de la tele',1],
+ [6288,'pantalla','costa2','Cartel de Aeroparque',-1],
+ [6468,'kiosco','chori2','Puesto de bondiola',1],
+ [6658,'colectivo_cruza','colectivo3','Colectivo 33',-1],
+ [6848,'arbol','arbol3','Tipa de la rambla',1],
+ [7028,'palmera','palmera4','Palmera de Aeroparque',-1],
+ [7384,'pantalla','vuelos1','Pantalla de vuelos',-1],
+ [7750,'andamio','plat2','Andamio de la terminal',-1],
+ [7855,'tanque','plat1','Grupo electrógeno',1],
+ [8058,'cisterna','combus1','Camión cisterna de pista',1],
+ [8194,'pantalla','pista1','Cartel luminoso de pista',-1],
+ [8308,'colectivo','micro3','Micro de pasajeros',1],
+ [8418,'tanque','tanque3','Tanque de incendios',-1],
+ [8674,'helicoptero','hangar1','Helicóptero privado',1],
+ [8885,'palmera','arbol9','Palmera de Sarmiento',1],
+ [9234,'cisterna','colectivo2','Camión de garrafas',1],
+ [9360,'marquesina','arbol4','Parada del 130',-1],
+ [9568,'kiosco','cartel1','Puesto de helados de Sarmiento',1],
+ [10020,'palmera','micro4','Palmera de Dorrego',-1],
+ [10307,'andamio','obra5','Gradas en obra',1],
+ [10577,'tanque','cartel4','Tanque de gas de Figueroa Alcorta',1],
+ [10788,'kiosco','pancho1','Carrito de panchos',-1],
+ [11010,'tanque','tanque4','Tanque del Hipódromo',1],
+ [11320,'andamio','prensa1','Torre de prensa',1],
+ [11530,'pantalla','tote1','Totalizador',1],
+ [11740,'palmera','palmera5','Palmera de Libertador',1],
+ [11870,'pantalla','bondi3','Pantalla del Hipódromo',-1],
+ [12283,'kiosco','botes1','Puesto de botes',1],
+ [12429,'palmera','palmera2','Palmera del lago',-1],
+ [12653,'pantalla','lago1','Pantalla del lago',-1],
+ [12763,'kiosco','garrapi1','Carrito de garrapiñadas',1],
+ [12869,'tanque','tanque8','Tanque del Rosedal',-1],
+ [13380,'kiosco','plan1','Carrito de pochoclo',-1],
+ [13895,'pantalla','plan3','Pantalla del Planetario',1],
+ [13987,'tanque','tanque5','Tanque de riego',1],
+ [14331,'pantalla','cartel2','Pantalla de Casares',1],
+ [14661,'tanque','reparto1','Tanque de Casares',-1],
+ [14830,'andamio','obra4','Obra de Casares',1],
+ [15500,'kiosco','arbol6','Puesto de sushi',1],
+ [15683,'cisterna','caudales1','Camión de caudales',1],
+ [15883,'grua_carga','grua4','Grúa de obra',-1],
+ [16010,'colectivo_cruza','colectivo4','Colectivo 67',1],
+ [16273,'fachada','fachada1','Balcones de Libertador',1],
+ [16453,'pantalla','cartel3','Pantalla de Libertador',-1],
+ [16623,'andamio','obra3','Obra de Pereyra Lucena',-1],
+ [16793,'cisterna','bondi1','Camión de garrafas de Las Heras',1],
+ [17227,'palmera','obra2','Palmera de Plaza Eva Perón',1],
+ [17414,'kiosco','flores1','Puesto de flores',1],
+ [17589,'arbol','arbol8','Jacarandá de la Flor',1],
+ [440,'pantalla','illia_pantalla','Cartel de la autopista',1,'illia'],
+ [800,'andamio','illia_obra','Obra de la autopista',-1,'illia'],
+ [1540,'grua_carga','illia_grua','Grúa de la Central',1,'illia'],
+ [660,'fachada','avion_hangar','Portón del hangar',1,'avion'],
+ [830,'cisterna','avion_combus','Camión de bomberos',-1,'avion'],
+ [1000,'tanque','avion_tanque','Tanque de combustible',1,'avion'],
+ [945,'kiosco','lagos_choc','Carrito de pochoclo',1,'lagos'],
+ [1150,'andamio','lagos_obra','Escenario del Rosedal',-1,'lagos'],
+ [1590,'pantalla','lagos_pantalla','Pantalla de Sarmiento',1,'lagos'],
+ [800,'kiosco','plan_micro','Carrito de helados',-1,'planetario'],
+ [1000,'pantalla','plan_pantalla','Pantalla de Figueroa',1,'planetario'],
+ [1250,'palmera','plan_arbol','Palmera del MALBA',-1,'planetario'],
+ [1450,'andamio','plan_obra','Obra de Palermo Chico',1,'planetario']];
 /** cuántos metros más allá del cordón va cada tipo, y si mira a la pista (si no, va a lo largo) */
 export const PUESTO={colectivo_cruza:[0,0],arbol:[2.7,0],vagon:[3,0],tanque:[2.5,1],camion_troncos:[9,0],losa:[3,0],andamio:[2.5,0],cisterna:[8.6,0],colectivo:[7,0],contenedores:[11,0],grua_carga:[12,1],silo:[6,1],kiosco:[1.7,0],helicoptero:[-1,0],pasarela:[1,0],pantalla:[2.6,0],fachada:[12,1],palmera:[2,0],marquesina:[2,0]};
-export const LUGARES=[['Floralis Genérica y Derecho',740,1470],['Playa vieja de Retiro',1735,1990],['Galpón abandonado',2130,2130],['Villa 31',2290,1850],['Playa de contenedores',2335,960],['Central Térmica Nuevo Puerto',1700,620],['Costa Salguero',430,220],['Club de Pescadores',-130,-430],['Hall y embarque de Aeroparque',-1000,-1192],['Plataforma y torre de control',-1050,-1100],['Pista de aterrizaje',-930,-760],['Hangares',-1090,-590],['Hipódromo de Palermo',-2100,-410],['Tribunas del Hipódromo',-2060,60],['Lagos de Palermo y Rosedal',-1500,145],['Planetario',-958,215],['Jardín Japonés',-650,790],['Parque Las Heras',-600,1762],['Biblioteca Nacional',370,1820]];
+export const LUGARES=[['Figueroa Alcorta',1100,1822],['Playa de vías de Retiro',1735,2068],['Taller de coches del San Martín',2130,2126],['Barrio 31',2200,1770],['Avenida Castillo',2150,1354],['Central Térmica Nuevo Puerto',1130,672],['Costa Salguero y el puente Ugarteche',560,200],['Club de Pescadores',-130,-430],['Aeroparque: hall de Arribos',-1000,-1190],['Aeroparque: plataforma',-1060,-1080],['Aeroparque: pista de aterrizaje',-800,-682],['Aviación privada',-590,-300],['Avenida Sarmiento',-600,-10],['Hipódromo de Palermo',-1985,128],['Lagos de Palermo y Rosedal',-1500,145],['Planetario',-930,130],['Avenida Casares',-440,365],['Jardín Japonés',-660,840],['Avenida del Libertador',-350,1282],['Biblioteca Nacional',370,1815]];
 export const ID='costanera_lagos';
 /** caminos que ya están construidos; los demás esperan a su parte */
-export const LISTAS=['illia','avion','lagos','planetario','pasillo','contenedores','potrero'];
-export const SUPERES=[{id:'autopista',tipo:'autopista_cae',nivel:2,nombre:'AUTOPISTA ILLIA',x:2041,z:1890,rumbo:0.6,objetivo:[2068,1930],vista:[25,150],abreRuta:'illia',corta:[[2060,1918],[1796,690]]},
- {id:'avion',tipo:'avion_cae',nivel:2,nombre:'AVIÓN DE AEROPARQUE',x:-1560,z:-1262,rumbo:-1.02,objetivo:[-1368,-1335],abreRuta:'avion',corta:[[-1345,-1350],[-1700,-228]]},
- {id:'lagos',tipo:'lagos_rompe',nivel:2,nombre:'TREN DE LOS LAGOS',x:-1712,z:262,rumbo:0.7,objetivo:[-1745,290],vista:[260,560],abreRuta:'lagos',corta:[[-1790,365],[-985,414]]},
- {id:'planetario',tipo:'planetario_abre',nivel:2,nombre:'PLANETARIO',x:-892,z:184,rumbo:0.4,objetivo:[-958,215],vista:[330,640],abreRuta:'planetario',corta:[[-944,300],[-230,1721]]}];
+export const LISTAS=['illia','avion','lagos','planetario','pasillo','bosques','plaza'];
+export const SUPERES=[{id:'autopista',tipo:'autopista_cae',nivel:2,nombre:'AUTOPISTA ILLIA',x:2041,z:1890,rumbo:0.6,objetivo:[2068,1930],vista:[25,150],propia:[25,340],abreRuta:'illia',corta:[[2060,1921],[1198,719]]},
+ {id:'avion',tipo:'avion_cae',nivel:2,nombre:'AVIÓN DE AEROPARQUE',x:-1128,z:-1050,rumbo:0,objetivo:[-1135,-1185],abreRuta:'avion',corta:[[-1127,-1128],[-516,-232]]},
+ {id:'lagos',tipo:'lagos_rompe',nivel:2,nombre:'TREN DE LOS LAGOS',x:-1712,z:262,rumbo:0.7,objetivo:[-1745,290],vista:[240,385],propia:[190,480],abreRuta:'lagos',corta:[[-1800,398],[-979,397]]},
+ {id:'planetario',tipo:'planetario_abre',nivel:2,nombre:'PLANETARIO',x:-892,z:184,rumbo:0.4,objetivo:[-975,215],vista:[350,570],propia:[300,640],abreRuta:'planetario',corta:[[-985,322],[-158,1462]]}];

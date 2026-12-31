@@ -49,9 +49,9 @@ Cliente: `[1][n][u32 t]` + n × 43 bytes. Servidor: `[2][n][u32 t]` + n × (`u16
 Con 8 autos: unos 6,5 KB/s de bajada por jugador.
 
 ## Arbitraje
-- **Detonación**: existe, no se usó, el auto es de quien la pide y está en carrera, alcanza la energía, está entre 150 m atrás y 900 m adelante, una SÚPER por jugador y no dos en menos de 10 s. Gana el primero que llega; se difunde a todos, incluido el que la pidió. Nadie la dispara antes de recibirla.
+- **Detonación**: existe, no se usó, el auto es de quien la pide y está en carrera, alcanza la energía, está entre 150 m atrás y 900 m adelante (1.900 una SÚPER), una SÚPER por rival de la máquina (las personas, las que puedan cargar) y no dos en menos de 10 s. Gana el primero que llega; se difunde a todos, incluido el que la pidió. Nadie la dispara antes de recibirla.
 - **Rearmado**: una trampa común vuelve a servir a los 25 s si no hay ninguna persona cerca (420 m antes, 260 m después). Las SÚPER, nunca.
-- **Energía**: el cliente informa la suya y el servidor acredita sólo aumentos creíbles (1 carga/s, 1,5 de golpe); los gastos los descuenta él.
+- **Energía**: las personas largan con dos cargas y los rivales con ninguna, igual en el cliente y en el servidor. el cliente informa la suya y el servidor acredita sólo aumentos creíbles (1 carga/s, 1,5 de golpe); los gastos los descuenta él.
 - **Progreso**: limitado a 200 m/s; antes de largar no puede ser positivo. La llegada se interpola entre muestras.
 - **Eliminación**: cada 20 s sale el de menor progreso.
 

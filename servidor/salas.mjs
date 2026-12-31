@@ -126,7 +126,7 @@ class Sala {
   preparar(bots) {
     this.estado = 'cargando'; this.cuentaEn = 0; this.datos = datosDe(this.config.circuito); this.meta = metaDe(this.config); this.semilla = randomInt(2 ** 31);
     this.largadaEn = 0; this.detonaciones = []; this.primero = 0; this.cierraEn = 0; this.prepEn = ahora(); this.anfitrionDesde = ahora();
-    const nuevo = (slot, jugador, d) => ({ slot, jugador, bot: !jugador, id: jugador?.id ?? `bot${slot}`, nombre: d.nombre, auto: d.auto, color: d.color, piloto: d.piloto, buf: Buffer.alloc(C.BYTES_AUTO), vista: null, t: 0, fresco: false, hay: false, progreso: 0, energia: 0, energiaDicha: 0, cupo: REGLAS.energiaDeGolpe, energiaT: 0, superUsada: false, fin: null, eliminado: 0, abandono: false });
+    const nuevo = (slot, jugador, d) => ({ slot, jugador, bot: !jugador, id: jugador?.id ?? `bot${slot}`, nombre: d.nombre, auto: d.auto, color: d.color, piloto: d.piloto, buf: Buffer.alloc(C.BYTES_AUTO), vista: null, t: 0, fresco: false, hay: false, progreso: 0, energia: jugador ? 2 : 0 /* las personas largan con dos cargas, igual que en logica.ts */, energiaDicha: jugador ? 2 : 0, cupo: REGLAS.energiaDeGolpe, energiaT: 0, superUsada: false, fin: null, eliminado: 0, abandono: false });
     this.autos = this.jugadores.filter((j) => j.conectado).map((j, i) => { j.slot = i; j.cargado = false; j.listo = false; return nuevo(i, j, j); });
     if (this.config.bots) {
       // autos parecidos al mejor de los que eligieron las personas, y nombres sin repetir
@@ -190,12 +190,12 @@ class Sala {
     if (a.eliminado || a.abandono || a.fin !== null || !a.hay || C.destruidoDe(a.vista, 0) > 0) return no('fuera');
     // la que quedó prendida se vuelve a volar con el mismo respiro que en LogicaCarrera, más un margen para que a todos ya se les haya recargado
     const previas = this.detonaciones.filter((x) => x.id === m.id), vez = previas.length + 1; if (vez > 1 && (!d.repite || ahora() - previas.at(-1).t < (d.repite[vez > 2 ? 1 : 0] + RESPIRO) * 1000 + REGLAS.margenRepetir)) return no('usada');
-    if (d.nivel === 2 && a.superUsada) return no('super_usada');
+    if (d.nivel === 2 && a.superUsada && !a.jugador) return no('super_usada');
     const costo = d.nivel === 2 ? 3 : 1, hoy = ahora();
     if (d.nivel === 2 && this.detonaciones.some((x) => x.nivel === 2 && hoy - x.t < REGLAS.entreSupers)) return no('otra_super');
     if (typeof m.energia === 'number' && m.energia >= 0 && m.energia <= 3) this.cargar(a, m.energia); // lo ganado desde el último paquete
     if (a.energia < costo - 0.02) return no('sin_energia');
-    const dist = this.datos.pista.delta(C.sPrincipalDe(a.vista, 0), d.s); if (dist < -150 || dist > (d.nivel === 2 ? 1400 : 900)) return no('lejos'); // la SÚPER se tira de más lejos: tiene que caer adelante de las personas. Eso lo controla LogicaCarrera (superAdelante) en la máquina que maneja al que la tira
+    const dist = this.datos.pista.delta(C.sPrincipalDe(a.vista, 0), d.s); if (dist < -150 || dist > (d.nivel === 2 ? 1900 : 900)) return no('lejos'); // la SÚPER se tira de más lejos: tiene que caer adelante de las personas. Eso lo controla LogicaCarrera (superAdelante) en la máquina que maneja al que la tira
     a.energia = Math.max(0, a.energia - costo); if (d.nivel === 2) a.superUsada = true;
     // a quién se la tiró y cómo le va lo decide quien la disparó, que es lo que vio en pantalla; todos muestran lo mismo
     const b = this.autos[entero(m.blanco, 0, 7, -1)], apuntada = b && b !== a && !b.eliminado && ['pleno', 'esquiva', 'tarde'].includes(m.destino);

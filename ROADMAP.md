@@ -184,6 +184,13 @@ Estados: `[ ]` pendiente · `[~]` en curso · `[x]` hecho y verificado. Al cierr
 - [x] **PARADA: Gustavo probó la Reserva nueva** ("quedó excelente, me encanta")
 - [x] Puerto Madero con sus edificios reales: docks, UCA, boulevard de la Torre YPF, plazas en los huecos y sin obras ni casitas (reglas 148 a 152)
 - [x] **PARADA: Gustavo probó los edificios y el boulevard** ("está perfecto, me gusta")
+- [x] «De la 31 a los lagos» rehecha sobre calles reales: taller del San Martín, Barrio 31, Avenida Castillo, Costanera con más trampas, Aeroparque por adentro, Hipódromo y lagos (reglas 153 a 161)
+- [x] Gustavo probó «De la 31 a los lagos» y pidió correcciones
+- [x] Correcciones de los lagos: Costa Salguero, Hipódromo, vuelta al Planetario, Jardín Japonés, Biblioteca, Derecho, Floralis y materiales con relieve (reglas 162 a 173)
+- [x] Gustavo probó la corregida y pidió la segunda lista
+- [x] Segunda lista: entrada del Hipódromo, Jardín Japonés como el real, Derecho de piedra, SÚPER siempre al alcance, cosas que vuelan en los lugares que se atraviesan (reglas 174 a 180)
+- [ ] **PARADA: Gustavo prueba la segunda corrección (también en el celular)**
+- [ ] Decidir la súper de la autopista: está muy cerca de la largada y en una sola vuelta casi nadie junta las tres cargas
 - [ ] 9 de Julio: difícil y media dan casi el mismo puesto (3,5 y 3,7 en 72 carreras cada una; ya pasaba en la versión publicada). Decidir si se endurece el difícil
 - [ ] Llevar las trampas nuevas a la 9 de Julio y la Costanera, si le gustan
 - [ ] Ver con Gustavo las sugerencias: que el carguero se hunda a la segunda vuelta y quede una sola pasada

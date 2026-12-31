@@ -73,7 +73,7 @@ function tiempoIdeal(t: Trazado, def: DefAuto, pista: Pista) {
   m.set(def.id, T); return T;
 }
 /** Ritmo en carrera. Cada rival tiene un lugar propio respecto del jugador y lo busca de a poco: el pelotón queda escalonado y no en malón. */
-const RITMO = { lento: 1.045, gana: 0.19, gana2: 0.06, /** con el manejo nuevo una persona le saca más jugo al auto: en difícil los rivales aprietan un poco más */ nuevo2: 0.05, brioso: -0.12, porMetro: 0.1 / 90, masLento: 0.14, masRapido: 0.15, cambio: 0.025, paso: 20, vaiven: 20, /** el pelotón no se acomoda alrededor de la persona sino algo adelante, más cuanto más difícil (m) */ adelante: 260 };
+const RITMO = { lento: 1.045, gana: 0.19, gana2: 0.165, /** con el manejo nuevo una persona le saca más jugo al auto: en difícil los rivales aprietan un poco más */ nuevo2: 0.05, brioso: -0.12, porMetro: 0.1 / 90, masLento: 0.14, masRapido: 0.17, cambio: 0.025, paso: 20, vaiven: 20, /** el pelotón no se acomoda alrededor de la persona sino algo adelante, más cuanto más difícil (m) */ adelante: 260 };
 /** Regla 55, nadie se escapa. Pasados estos metros por delante de la persona (2 a 3 s según la dificultad: ya casi nadie la puede atacar ni ella a él) el rival afloja de a poco, en todas las dificultades, hasta volver a estar a tiro. No clava los frenos ni espera parado: sigue corriendo, más lento. */
 const FUGA = { desde: 90, conDif: 50, /** m más allá de los cuales afloja todo */ rango: 90, /** parte de la velocidad */ afloja: 0.34, /** por segundo */ cambio: 0.028, /** s de anticipo: afloja al ver que se despega (la persona chocó), no cuando ya se fue */ anticipo: 3.5, /** m antes de la meta en que dejan de esperar y defienden el puesto, más cuanto más difícil: ahí ya no llegan a despegarse */ cierre: 2200 };
 /** cuándo se le puede volver a tirar una trampa adelante a cada jugador (reloj de los propios pilotos) */
@@ -116,7 +116,8 @@ export class PilotoIA {
   private vistos = new Map<string, number>(); private lados = new Map<string, number>(); private despistes = new Map<string, boolean>(); private lejos = false; private evita = ''; private derrapa = false; private vMeta = 60; private tRevisa = 0; private lado = 0; private media = 0; private audaz: number; private prev = 0; private pereza: number;
   private t = 0; private lugar: number; private fase: number; private el = 0; private ritmo = 1; private tRitmo = 0; private pedida = ''; private negadas = new Map<string, number>();
   /** lo que se apuran para volver cuando quedan atrás: más cuanto más difícil */
-  private apuro(pista: Pista) { return (pista.def.apuro ?? 0) * (0.5 + 1.25 * this.dif); }
+  private ajuste(pista: Pista) { return this.resta === Infinity && pista.def.sinMeta ? pista.def.sinMeta : pista.def; }
+  private apuro(pista: Pista) { return (this.ajuste(pista).apuro ?? 0) * (0.5 + 1.25 * this.dif); }
   constructor(def: DefAuto, dificultad: number, semilla: number) {
     this.lugar = (((semilla % 7) + 7) % 7) - 3; this.ahorra = this.lugar === 0 || this.lugar === 1;
     this.def = def; this.pereza = lim((def.masa - 1100) / 6000, 0, 0.2); this.dif = lim(dificultad, 0, 1); let s = (semilla * 2654435761) >>> 0 || 1;
@@ -232,7 +233,7 @@ export class PilotoIA {
       this.tRitmo = 0.4; const ref = this.referencia as EstadoFisico | null, f = (RITMO.lento - RITMO.gana * this.dif - (RITMO.gana2 + (manejoNuevo() ? RITMO.nuevo2 : 0)) * this.dif ** 3) * (1 + RITMO.brioso * lim(((ref?.auto ?? this.def).velMax - 60) / 20, 0, 1)); /* a los autos bravos una persona les saca más jugo: recuperan enseguida */ let meta = 0;
       if (ref) {
         this.ritmo = lim(tiempoIdeal(t, this.def, pista) / ((ref.auto ? tiempoIdeal(t, ref.auto, pista) : tiempoIdeal(t, this.def, pista)) * f), 0.7, 1.22);
-        const lugar = -this.lugar * RITMO.paso + RITMO.vaiven * Math.sin(this.t / (9 + this.audaz * 5) + this.fase); meta = lugar + RITMO.adelante * this.dif - (pista.def.holgura ?? 0) * Math.min(1, this.dif * 2) - pista.delta(ref.sPrincipal, e.sPrincipal);
+        const lugar = -this.lugar * RITMO.paso + RITMO.vaiven * Math.sin(this.t / (9 + this.audaz * 5) + this.fase); meta = lugar + RITMO.adelante * this.dif - (this.ajuste(pista).holgura ?? 0) * Math.min(1, this.dif * 2) - pista.delta(ref.sPrincipal, e.sPrincipal);
       } else { this.ritmo = 1 / f; let s = 0, c = 0; for (const r of rivales) if (r !== e) { s += pista.delta(e.sPrincipal, r.sPrincipal); c++; } meta = c ? s / c : 0; }
       this.media = this.elastico * lim(meta * RITMO.porMetro, -RITMO.masLento * (1 - 0.75 * this.dif) /* cuanto más difícil, menos lo espera */, RITMO.masRapido + this.apuro(pista));
       const lejos = ref ? pista.delta(ref.sPrincipal, e.sPrincipal) : 0; this.fuga = ref ? lim((lejos + (lejos > 40 ? FUGA.anticipo * lim(v - Math.hypot(ref.vx, ref.vz), 0, 25) : 0) - FUGA.desde - FUGA.conDif * this.dif) / FUGA.rango, 0, 1) * (this.resta < FUGA.cierre * this.dif ? 1 - 0.85 * this.dif : 1) : 0; if (this.fuga > 0) this.media += (-FUGA.afloja - this.media) * this.fuga;
@@ -282,8 +283,8 @@ export class PilotoIA {
   /** dos pilotos por carrera juntan las tres cargas para la SÚPER en vez de gastarlas; la tira el primero que pueda ponerla adelante de una persona */ private ahorra: boolean;
   private elegirDetonacion(e: EstadoAuto, rivales: readonly EstadoAuto[], pista: Pista, detonables: readonly Detonable[], energia: number) {
     this.blanco = null; this.eligio = null; const gente = (this.humanos ?? (this.referencia ? [this.referencia] : [])).filter((h) => h !== e && h.destruido <= 0), vMia = Math.max(15, Math.hypot(e.vx, e.vz));
-    let quedaSuper = false; for (const d of detonables) if (d.def.nivel === 2) { if (d.usado) continue; quedaSuper = true; if (energia < 3 || (this.negadas.get(d.def.id) ?? 0) > this.t) continue; const yo = pista.falta(e, d.def.ruta, d.s); if (yo > 120 && yo < 1300 && superAdelante(pista, d, gente) && convieneSuper(pista, d, rivales, gente)) return d.def.id; }
-    if (this.ahorra && quedaSuper && energia < 3.01) { if (this.superVista) this.ahorra = false; else return undefined; }
+    let quedaSuper = false; for (const d of detonables) if (d.def.nivel === 2) { if (d.usado) continue; quedaSuper = true; if (energia < 3 || (this.negadas.get(d.def.id) ?? 0) > this.t) continue; const yo = pista.falta(e, d.def.ruta, d.s); if (yo > 120 && yo < 1900 && superAdelante(pista, d, gente) && convieneSuper(pista, d, rivales, gente)) return d.def.id; }
+    if (this.ahorra && quedaSuper && (this.resta === Infinity || this.resta < pista.largo * 1.4) /* antes de la última vuelta las SÚPER son de las personas */ && energia < 3.01) { if (this.superVista) this.ahorra = false; else return undefined; }
     // ¿puede atacar a una persona? si va detrás de ella, o apenas adelante y la trampa cae cuando ya pasó
     let cerca = false; for (const h of gente) { const g = pista.delta(e.sPrincipal, h.sPrincipal); if (g > -60 && g < 330 && Math.hypot(h.vx, h.vz) > 18) cerca = true; }
     let bH: string | undefined, pH = -1, quien: EstadoAuto | null = null, bO: string | undefined, pO = 0.75 - 0.35 * this.dif;

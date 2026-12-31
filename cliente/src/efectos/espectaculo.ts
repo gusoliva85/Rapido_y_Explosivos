@@ -44,7 +44,7 @@ export async function crearEspectaculo(ctx: Contexto, def: DefCircuito, pista: P
   await vestirArboles(mats); const det = def.detonadores.map((d) => { const b = armar(d, T); b.reiniciar(); return b; });
   let dtU = 1 / 60; const a = fx.az, d = ctx.calidad.densidad, cerca = (x: number, z: number, r: number) => (fx.cam.x - x) ** 2 + (fx.cam.z - z) ** 2 < r * r, azar = (porSeg: number) => a.n() < porSeg * dtU * (0.4 + 0.6 * d);
   /** piso de tierra de la Reserva (mismo tramo que pinta el mundo); el resto es asfalto */
-  const tierra = (x: number, z: number) => (def.id === 'costanera_lagos' ? x < -1932 && z > -450 && z < 200 : def.id === 'puerto_madero_diques' && x > 552 && z > 168 && z < 692);
+  const tierra = (x: number, z: number) => (def.id === 'costanera_lagos' ? x > -2190 && x < -1712 && z > -130 && z < 140 && x + z * 0.6 < -1740 : def.id === 'puerto_madero_diques' && x > 552 && z > 168 && z < 692);
   const esp: Espectaculo = {
     detonables: det, fx,
     explosion: (x, y, z, e = 1) => fx.explosion(x, y, z, e),

@@ -2,6 +2,7 @@
 // Mirado sobre 37 fotos reales: naves de tres pisos con pilastras almohadilladas, balcones de hierro y arquitos; bóveda de cañón vidriada; piso crema con piezas terracota. Los murales son ORIGINALES, en el espíritu de los de 1946; las marcas son inventadas.
 import * as THREE from 'three';
 import type { Animacion, Obra } from './nueve';
+import { sueltos } from '../sueltos';
 import type { Pista } from '../../nucleo/pista';
 import { az, dentro, Malla, type Mat, type RGB, type V3 } from '../geo';
 import { BLA } from './peatonal';
@@ -237,6 +238,7 @@ function mesa(f: boolean): Tela {
 
 // ================= EL SALÓN =================
 export function interiorPacifico(o: Obra, plan: Plan): Animacion {
+  { const a = plan.s0, b = plan.s1, f = (s: number) => o.pista.muestra(s).y < -5.5, trampas = o.def.detonadores.filter((d) => !d.ruta).map((d) => d.objetivo); let ini = a; while (ini < b && !f(ini)) ini++; let fin = b; while (fin > ini && !f(fin)) fin--; /* patio de comidas lleno de mesas y sillas (regla 175) */ sueltos(o, ini + 2, fin - 2, 3.6, ['mesacafe'], { sem: 8, giro: 3, borde: 1.4, si: (_, x, __, z) => trampas.every((q) => Math.hypot(q[0] - x, q[1] - z) > 4) }); }
   const { bajo } = o, R = o.pista, S = new Tela(), PI0 = new Tela(), VI = new Malla(), { s0, s1 } = plan, gana = 0.8 - 0.28 * (o.U.uFarol.value as number), paso = R.principal.largo / R.principal.n;
   const E = (s: number, d: number, y: number): V3 => { const m = R.muestra(s); return [m.x - m.tz * d, y, m.z + m.tx * d]; }, yde = (s: number) => R.muestra(s).y, buscar = (x: number, desde: number, hasta: number, sg: number) => { let a = desde, b = hasta; for (let i = 0; i < 24; i++) { const m = (a + b) / 2; if ((R.muestra(m).x - x) * sg < 0) a = m; else b = m; } return a; };
   const sMed = R.sDe(672, -415), sA = buscar(XB, s0, sMed, 1), sB = buscar(XB, sMed, s1, -1);
@@ -344,7 +346,7 @@ export function interiorPacifico(o: Obra, plan: Plan): Animacion {
   // ---------- adentro no se dibuja la ciudad, salvo lo que asoma por las dos puertas ----------
   /** los sectores que traen los cordones y las flechas de la curva de acá adentro no se apagan nunca */ const propias = new Set([-3, -2].map((k) => `solido_${Math.floor(640 / o.solido.lado)},${k}`));
   type Pieza = { m: THREE.Mesh; c: THREE.Vector3; r: number; suelta: boolean }; let piezas: Pieza[] | null = null, apagado = false; const dir = new THREE.Vector3(), puertas = [plan.entra, plan.sale].map((Q) => ({ a: Q(-ARCO.w, 0, 0), b: Q(ARCO.w, 0, 0), m: Q(0, 0, 0), n: [Q(0, 0, 1)[0] - Q(0, 0, 0)[0], Q(0, 0, 1)[2] - Q(0, 0, 0)[2]] }));
-  const juntar = () => { const L2: Pieza[] = [], e = new THREE.Vector3(); o.grupo.traverse((q) => { const m = q as THREE.Mesh; if (!m.isMesh || m.name === 'cielo' || m.name.startsWith('pacifico') || m.userData.siempre || propias.has(m.name) || !m.geometry) return; const suelta = (m as THREE.InstancedMesh).isInstancedMesh === true || !m.frustumCulled; if (!m.geometry.boundingSphere) m.geometry.computeBoundingSphere(); const b = m.geometry.boundingSphere!; L2.push({ m, c: b.center.clone().applyMatrix4(m.matrixWorld), r: b.radius * e.setFromMatrixScale(m.matrixWorld).x, suelta }); }); return L2; };
+  const juntar = () => { const L2: Pieza[] = [], e = new THREE.Vector3(); o.grupo.traverse((q) => { const m = q as THREE.Mesh; if (!m.isMesh || m.name === 'cielo' || m.name.startsWith('pacifico') || m.name === 'rompibles' /* las mesas del patio de comidas; de lejos ya se apagan solas */ || m.userData.siempre || propias.has(m.name) || !m.geometry) return; const suelta = (m as THREE.InstancedMesh).isInstancedMesh === true || !m.frustumCulled; if (!m.geometry.boundingSphere) m.geometry.computeBoundingSphere(); const b = m.geometry.boundingSphere!; L2.push({ m, c: b.center.clone().applyMatrix4(m.matrixWorld), r: b.radius * e.setFromMatrixScale(m.matrixWorld).x, suelta }); }); return L2; };
   return (_dt, cam) => {
     const x = cam.position.x, z = cam.position.z, en = dentro(plan.huella, x, z) && cam.position.y < ALTO, ven = puertas.some((p) => { const u = x - p.m[0], v = z - p.m[2], a = u * p.n[0] + v * p.n[1]; return a > -1 && Math.hypot(u, v) < 150; }); g.visible = true; for (const h of g.children) if (!h.userData.siempre) h.visible = en || ven; if (en || ven) { cam.getWorldDirection(dir); repartir(cam.position, dir, en || puertas.some((p) => Math.hypot(x - p.m[0], z - p.m[2]) < 25)); } for (const v of V) { if (v.f && !v.f.count) v.f.visible = false; if (!v.g.count) v.g.visible = false; }
     if (!en) { if (apagado) { for (const p of piezas!) p.m.layers.enable(0); apagado = false; } return; }

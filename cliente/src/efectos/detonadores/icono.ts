@@ -83,7 +83,7 @@ export abstract class Icono extends Base {
   protected abstract caer(t: number): void;
   private cercaCam: boolean | null = null;
   /** de lejos los restos no proyectan sombra ni se dibujan los chicos */
-  override actualizar(dt: number) { super.actualizar(dt); const c = this.fx.cam, d = Math.hypot(c.x - this.def.x, c.z - this.def.z), s = d < 260; if (s !== this.cercaCam) { this.cercaCam = s; this.W.traverse((o) => { if ((o as THREE.Mesh).isMesh) o.castShadow = s && this.T.sombras; }); } const v = d < 340; for (const o of this.ruina.children) o.visible = v; if (this.cas && !v) this.cas.visible = false; else if (this.cas && this.usado && this.t > this.TC) this.cas.visible = true; }
+  override actualizar(dt: number) { super.actualizar(dt); const c = this.fx.cam, d = Math.hypot(c.x - this.def.x, c.z - this.def.z), s = d < 260; if (s !== this.cercaCam) { this.cercaCam = s; this.W.traverse((o) => { if ((o as THREE.Mesh).isMesh) o.castShadow = s && this.T.sombras && !o.userData.sinSombra; }); } const v = d < 340; for (const o of this.ruina.children) o.visible = v; if (this.cas && !v) this.cas.visible = false; else if (this.cas && this.usado && this.t > this.TC) this.cas.visible = true; }
   override liberar() { super.liberar(); this.W.traverse((o) => { const m = o as THREE.Mesh; if (m.isMesh) m.geometry.dispose(); }); this.W.removeFromParent(); }
 }
 

@@ -1,64 +1,56 @@
-# Costanera · De la 31 a los lagos (construida entera, a prueba)
+# De la 31 a los lagos (corregida con la lista de Gustavo, a prueba)
 
 ![Recorrido](costanera.png)
 
-17,6 km por lugares reales (OpenStreetMap, `datos/osm/costanera.json`). El trazado está en `datos/pistas/costanera.mjs` y el plano se rehace con `node herramientas/plano-borrador.mjs costanera docs/pistas/costanera.png`. El 30 % de la vuelta es curva, lo mismo que la 9 de Julio. Duración calculada con el ritmo de la 9 de Julio (no medida): unos 6 minutos, así que se propone **una sola vuelta** por carrera.
+17,6 km por calles reales (OpenStreetMap, `datos/osm/costanera.json`). El trazado está en `datos/pistas/costanera.mjs`; las esquinas se redondean con `datos/pistas/redondear.mjs` y el plano se rehace con `node herramientas/plano-borrador.mjs costanera docs/pistas/costanera.png`. Una vuelta lleva unos 6 minutos, así que va **una sola** por carrera.
 
-Reúne lo que el ROADMAP tenía separado como Aeroparque y Villa 31.
-
-## El recorrido
-| Metros | Tramo | Cómo se maneja | Qué se ve |
-|---|---|---|---|
-| 0 – 650 | Figueroa Alcorta | recta ancha de largada | Facultad de Derecho, Floralis |
-| 650 – 1.650 | **Fondo abandonado de Retiro** | zigzag entre trenes oxidados y **por adentro del galpón** | vagones pintados, yuyos, vías muertas, la autopista encima |
-| 1.650 – 2.550 | **Villa 31** | angosto (17 m), con muros bajos pegados, esquinas cerradas | casas de ladrillo a 3 y 4 pisos, escaleras caracol, tanques, cables, canchita |
-| 2.550 – 4.900 | **Puerto** | laberinto de contenedores y recta junto al agua | grúas pórtico, trenes de carga, Central Térmica Nuevo Puerto, dique |
-| 4.900 – 7.400 | **Costanera** | rapidísima, con el río a la derecha | amarras con veleros, clubes náuticos, Costa Salguero, carritos, Club de Pescadores, aviones que bajan |
-| 7.400 – 8.200 | **Aeroparque por adentro** | se rompe el vidrio, mostradores, control y sala de embarque | pantallas, cintas de valijas, ventanal a los aviones |
-| 8.200 – 9.350 | **Plataforma y pista** | entre los aviones y por la pista de aterrizaje | aviones con mangas, torre de control, luces de pista |
-| 9.350 – 10.000 | **Hangares** | al lado de los hangares, entre contenedores, camiones y avionetas | avión en reparación, avionetas |
-| 10.000 – 12.000 | **Hipódromo de Palermo** | pista de arena, cruce entre los lagos, recta final | tribunas, disco de llegada, gateras |
-| 12.000 – 13.300 | **Lagos de Palermo y Rosedal** | curvas largas bordeando el agua | puente blanco, botes, Rosedal |
-| 13.300 – 14.000 | **Planetario** | vuelta cerrada alrededor | cúpula iluminada, meteoritos, lago |
-| 14.000 – 14.800 | **Jardín Japonés** | por los puentes, angosto | puente rojo, carpas, faroles, casa de té |
-| 14.800 – 16.050 | **Parque Las Heras** | bajada por el barrio y S adentro del parque | canchas, gomeros, edificios altos |
-| 16.050 – 17.592 | **Biblioteca Nacional y Floralis** | por debajo de la Biblioteca y al pie de la Flor | el gigante de cemento sobre cuatro patas, pétalos de metal |
-
-Contraste buscado: hasta el metro 4.900 todo es óxido, ladrillo y contenedor; de ahí en adelante, río, vidrio, parques y mármol.
-
-Agregados que no estaban en el pedido: Facultad de Derecho, Central Térmica, Club de Pescadores, hangares, Biblioteca Nacional, Monumento de los Españoles, MALBA y Autopista Illia. Ciudad Universitaria queda afuera: está unos 2 km más allá.
-
-## Desniveles
-Cinco, en `datos/pistas/costanera.mjs` (debajo del recorrido): paso sobre las vías del puerto (3.580 a 3.900), lomo de la Costanera (6.110 a 6.350), puente Labruna (9.870 a 10.300), puente del Jardín Japonés (14.350 a 14.490) y las barrancas de Las Heras y la Biblioteca (14.950 a 15.300 y 16.500 a 16.920).
-
-## Licencia con el mapa real
-Entre Costa Salguero y el Club de Pescadores hay un relleno de 200 a 450 m que esconde el río. `ribera.ts` acerca la orilla a la vereda entre los metros 5.230 y 6.600: la gracia de la Costanera es ir al lado del agua.
+## El recorrido (metros aproximados)
+| Metros | Tramo | Qué se ve |
+|---|---|---|
+| 0 – 1.000 | Figueroa Alcorta y Libertador | Facultad de Derecho, Floralis, tribunas |
+| 1.000 – 1.600 | **Playa de vías de Retiro y taller del San Martín** | se rompe el alambrado, se entra por el portón de tablas y se sale por la pared de ladrillo; locomotoras sobre fosas, vagones levantados, puente grúa |
+| 1.600 – 2.700 | **Barrio 31** | casas de ladrillo altas, losas a medio hacer, cables, ropa tendida |
+| 2.700 – 3.900 | **Avenida Castillo** | camiones estacionados, paredones, grúas del puerto atrás |
+| 3.900 – 4.830 | **Costanera Norte** | Central Térmica, dársena, primeros clubes |
+| 4.830 – 5.350 | **Costa Salguero** | los carteles desvían; pabellón 3 con el salón del automóvil, vidrio al entrar y al salir, pasto de Parque Salguero |
+| 5.350 – 7.150 | **Puente Ugarteche, Parque Carrasco y Costanera** | río a la derecha, carritos, Club de Pescadores, avión que pasa bajo |
+| 7.150 – 7.500 | **Vereda y hall de Aeroparque** | letras AEROPARQUE, vidrio de Arribos |
+| 7.500 – 8.900 | **Plataforma, pista 13/31 y aviación privada** | aviones, micros, torre, hangares; portón de rejas |
+| 8.900 – 10.850 | **Sarmiento, Figueroa Alcorta y Dorrego** | parque y arcos del viaducto |
+| 10.850 – 11.600 | **Hipódromo de Palermo** | Dorrego sigue derecho; se sube el cordón, vereda y pasto, y se rompe la reja; curva y recta del óvalo, Tribuna Oficial por adentro, pórtico |
+| 11.600 – 13.160 | **Libertador, lagos y Rosedal** | puentes, botes, corredores, flores |
+| 13.160 – 13.830 | **Vuelta al Planetario** | lajas, cúpula de cerca, lago |
+| 13.830 – 14.900 | **Sarmiento y Casares** | el Planetario reflejado en el lago |
+| 14.900 – 15.240 | **Jardín Japonés** | Shureimon y camino de torii sobre Casares; sendero angosto con el lago a la izquierda, puente de troncos sin barandas, zigzag, casas de té, ajedrez |
+| 15.240 – 16.780 | **Libertador, Pereyra Lucena y Las Heras** | edificios altos |
+| 16.780 – 17.080 | **Biblioteca Nacional** | rampa, sala de lectura, Plaza Eva Perón |
+| 17.080 – 17.591 | **Floralis y largada** | flor de acero, Derecho |
 
 ## Las cuatro SÚPER
 | | Qué pasa | Por dónde se sigue |
 |---|---|---|
-| **Autopista Illia** | se quiebran las columnas y un tramo cae sobre la villa; la losa caída queda de rampa | se sube a la autopista y se corre **por arriba de la 31**, viendo los techos, hasta bajar en el puerto (2.304 m) |
-| **Avión** | pasa rozando la terminal con los motores prendidos fuego, clava la trompa en la plataforma y se parte en tres | **por adentro del fuselaje partido**, entre las butacas, pista a fondo, Lugones y Figueroa Alcorta (2.445 m) |
-| **Tren de los lagos** | vuelan los arcos del viaducto con el tren encima; los coches caen con los arcos y se desparraman al costado | por pedazos del viaducto que quedaron de rampa: **dos saltos sobre los lagos** con el Rosedal en el medio, y vuelta al Monumento de los Españoles (1.745 m) |
-| **Planetario** | revienta el anillo, la cúpula se parte al medio y queda abierta como un huevo | se trepa por la explanada levantada, se pasa **por adentro de la cúpula** a 9 m de alto, se salta el lago y se sigue por el MALBA y Coronel Díaz (2.509 m) |
+| **Autopista Illia** | se quiebran las columnas y un tramo cae sobre la villa; la losa queda de rampa | por arriba de la 31 hasta el puerto (1.831 m) |
+| **Avión de Aeroparque** | baja con los motores prendidos fuego, clava la trompa en la plataforma y se parte en tres | por adentro del fuselaje, la pista y el frente de los hangares (1.318 m) |
+| **Tren de los lagos** | vuelan los arcos del viaducto con el tren encima | dos saltos sobre los lagos (1.770 m) |
+| **Planetario** | revienta el anillo y la cúpula se parte al medio | por adentro de la cúpula, a 9 m de alto (2.054 m) |
 
-Los contenedores que caen quedan como trampas comunes del puerto, repetidas y variadas.
+Las rutas de dos SÚPER seguidas no se pueden pisar sobre la principal (lagos termina en 13.160 y Planetario empieza en 13.174): si se pisan, los rivales descartan una y se clavan contra el corte.
+
+La de la autopista está a 1.840 m de la largada: en una carrera de una vuelta casi nadie llega ahí con las tres cargas.
 
 ## Atajos
-- **El pasillo de la 31**: 8 m de ancho, ahorra 150 m.
-- **La calle de los contenedores**: 8 m, ahorra 170 m.
-- **La canchita de Las Heras**: ahorra 25 m, sin curvas.
+El pasillo de la 31 (235 m), los Bosques (509 m) y la plaza de la Biblioteca (359 m).
 
 ## Trampas comunes
-Lista y ubicación en `datos/pistas/costanera.mjs`; después de tocarla, `node herramientas/armar-circuito.mjs costanera` y el contrato. Hay 46 en la vuelta y 10 en los caminos que abren las SÚPER. Los árboles piden calles de 19,5 m o más y nada puede quedar a la salida de una curva: por eso la villa y las curvas del puerto tienen pocas.
+81 en la vuelta (cada 219 m en promedio) y 13 en los caminos que abren las SÚPER. Después de tocar la lista: `node herramientas/armar-circuito.mjs costanera` y el contrato. Las que barren la calle van en rectas anchas; a la salida de una curva no va ninguna que deje restos: por eso la vuelta al Planetario y la salida del Jardín Japonés casi no tienen; en el Jardín no va ninguna, el sendero es más angosto que lo que necesitan. Los puestos que sirven los dice `node herramientas/buscar-puesto.mjs costanera <trampa>:<tipos>:<desde>-<hasta>`.
 
 ## Estado
-Las tres partes están hechas. Falta que Gustavo pruebe la vuelta completa.
+Corregida con la segunda lista de Gustavo (31/12/2026, reglas 174 a 180).
 
 ## Dónde está cada cosa
-- `cliente/src/mundo/costanera/villa.ts`: 984 casas sobre su planta real. `illia.ts`: las dos calzadas elevadas (la parte que se cae va aparte). `playon.ts`: vías muertas, trenes oxidados y el galpón. `puerto.ts`: contenedores, pórticos, barco y Central Térmica. `vias.ts`: tiende las vías del mapa y estaciona trenes.
+- `cliente/src/mundo/costanera/villa.ts`: 984 casas sobre su planta real. `illia.ts`: las dos calzadas elevadas (la parte que se cae va aparte). `playon.ts`: vías muertas, trenes oxidados y el galpón. `taller.ts`: taller del San Martín. `castillo.ts`: Avenida Castillo. `puerto.ts`: pórticos, barco y Central Térmica. `aeroparque.ts`: terminal, plataforma, pista y hangares. `perimetro.ts`: alambrado, luces y el corte de la Costanera. `avion.ts`: aviones y vehículos de rampa. `vias.ts`: tiende las vías del mapa y estaciona trenes.
 - Los edificios bajos alrededor de la 31 y del puerto se deciden en `herramientas/mundo_mapa.mjs`. Las torres del fondo no se ponen a menos de 420 m de la pista.
-- `aeroparque.ts` y `avion.ts` (aviones, mangas, vehículos de rampa) · `rio.ts` (carritos, pescadores, clubes) · `hipodromo.ts` · `viaducto.ts` (arcos, bares y trenes; `CORTE` es lo que se cae) · `rosedal.ts` · `planetario.ts` · `japones.ts` · `heras.ts` · `recoleta.ts` (Biblioteca, Floralis, Derecho, monumentos de rotonda) · `manzanas.ts` (rellena las cuadras que el mapa trae vacías).
-- `clubes.ts` (amarras, clubes y galpones de la llegada) · `fondo.ts` (torres, arboledas, fuentes, veleros y lo que llena descampados) · `ribera.ts` (orilla del río). `miradores` en `zona.ts`: tramos con cordón bajo del lado del agua en vez de reja.
+- `aeroparque.ts` y `avion.ts` (aviones, mangas, vehículos de rampa) · `rio.ts` (carritos, pescadores, clubes) · `hipodromo.ts` · `viaducto.ts` (arcos, bares y trenes; `CORTE` es lo que se cae) · `rosedal.ts` · `planetario.ts` · `japones.ts` · `recoleta_hitos.ts` (Biblioteca, Derecho, Floralis) · `recoleta.ts` (Bellas Artes, MALBA, monumentos) · `manzanas.ts` (rellena las cuadras que el mapa trae vacías).
+- `clubes.ts` (amarras, clubes y galpones de la llegada) · `fondo.ts` (torres, arboledas, fuentes, veleros y lo que llena descampados) · `salguero.ts` (Costa Salguero y parques) · `desvio.ts` (vallas y cartel que desvían) · `orillas.ts` (corre la orilla de un lago uno o dos metros donde la calzada la pisa) · `letras.ts` (letras corpóreas). `miradores` en `zona.ts`: tramos con cordón bajo del lado del agua en vez de reja.
 - `cosas.ts`: objetos repetidos y sus ayudas (`libre`, `trampa`, `enAgua`, `despejar`, `ronda` para lo que se mueve en fila). `pisos.ts`: pisos pintados (arena, plataforma, tablones).
 - SÚPER: `cliente/src/efectos/detonadores/{autopista,avion,lagos,planetario}.ts`. Las tres últimas salen de `rampa.ts`: losas que vuelan y caen en su lugar, costados de escombro y, al terminar, todo junto en un par de mallas para no pasarse del presupuesto.

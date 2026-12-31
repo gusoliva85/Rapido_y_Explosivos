@@ -46,7 +46,7 @@ export type TipoDetonador =
 export interface DefDetonador {
   id: string;
   tipo: TipoDetonador;
-  /** 1 = común (gasta 1 carga) · 2 = SÚPER (gasta las 3, una sola vez por carrera, cambia el recorrido) */
+  /** 1 = común (gasta 1 carga) · 2 = SÚPER (gasta las 3 y cambia el recorrido) */
   nivel: 1 | 2;
   nombre: string;
   /** posición del objeto en planta y hacia dónde cae/actúa (rumbo) */
@@ -61,7 +61,7 @@ export interface DefDetonador {
   corta?: [[number, number], [number, number]];
 }
 export interface DefCircuito {
-  /** metros que se le descuentan al lugar que buscan los rivales por delante de la persona. Es para vueltas largas de una sola pasada, donde no hay una segunda para recuperar */ holgura?: number; /** cuánto más rápido (parte de la velocidad) pueden ir los rivales para volver cuando quedan atrás. Para pistas cortas y cargadas de trampas, donde no hay calle para recuperar lo que pierden */ apuro?: number;
+  /** metros que se le descuentan al lugar que buscan los rivales por delante de la persona. Es para vueltas largas de una sola pasada, donde no hay una segunda para recuperar */ holgura?: number; /** cuánto más rápido (parte de la velocidad) pueden ir los rivales para volver cuando quedan atrás. Para pistas cortas y cargadas de trampas, donde no hay calle para recuperar lo que pierden */ apuro?: number; /** los mismos dos ajustes cuando no hay meta (eliminación): son pocos segundos y quedar atrás te saca */ sinMeta?: { holgura: number; apuro: number };
   id: string;
   zona: IdZona;
   nombre: string;

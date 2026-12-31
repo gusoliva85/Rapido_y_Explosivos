@@ -11,6 +11,8 @@ const src = join(dirname(fileURLToPath(import.meta.url)), '../src'), dir = mkdte
 writeFileSync(ent, `export { armar } from '${src}/efectos/detonadores/armar'; export { Pista } from '${src}/nucleo/pista'; export { ladoLibre } from '${src}/interfaz/lugares'; export { CIRCUITOS } from '${src}/datos/circuitos'; export { LogicaCarrera, REPETIBLES } from '${src}/carrera/logica'; export { fisicaArcade } from '${src}/carrera/fisica-arcade'; export { PilotoIA } from '${src}/autos/ia'; export { AUTOS } from '${src}/autos/catalogo'; export * as THREE from 'three';`);
 let M; try { const b = await rolldown({ input: ent, platform: 'node', logLevel: 'silent', resolve: { modules: [join(src, '../../node_modules'), 'node_modules'] } }); await b.write({ file: join(dir, 's.mjs'), format: 'esm', codeSplitting: false }); M = await import(pathToFileURL(join(dir, 's.mjs')).href); } finally { rmSync(dir, { recursive: true, force: true }); }
 const { armar, ladoLibre, Pista, CIRCUITOS, THREE, LogicaCarrera, REPETIBLES, fisicaArcade, PilotoIA, AUTOS } = M;
+// herramientas/buscar-puesto.mjs prueba muchos lugares de una: reemplaza las trampas por las que quiere medir
+if (process.env.CANDIDATOS) { const { readFileSync } = await import('node:fs'); Object.values(CIRCUITOS).find((c) => c.id === process.argv[2]).detonadores = JSON.parse(readFileSync(process.env.CANDIDATOS, 'utf8')); }
 // dobles de lo que solo existe con pantalla
 const nada = new Proxy(function () {}, { get: (_, k) => (k === Symbol.toPrimitive ? () => 0 : nada), apply: () => nada, set: () => true });
 globalThis.document = { createElement: () => ({ width: 1, height: 1, getContext: () => nada }) };
@@ -58,6 +60,7 @@ for (const def of Object.values(CIRCUITOS).filter((c) => !process.argv[2] || c.i
     if (d.tipo !== 'abre_atajo') { if (hud !== ladoZona) F.push(`el Hud dice ${hud} y el lado libre es ${ladoZona}`); if (pasa < LIBRE) F.push(`con los restos quedan ${pasa.toFixed(1)} m del lado indicado`); } if (fuera) F.push('pieza grande fuera de la zona letal: ' + peor); if (resto > an / 2) F.push(`los restos ocupan ${resto.toFixed(1)} m de ${an.toFixed(1)}`);
     tabla.push({ trampa: d.id, ancho: +an.toFixed(1), aviso: +t0.toFixed(2), letal: +letal.toFixed(2), libre: Number.isFinite(libre) ? +libre.toFixed(1) : 'toda', restos: R.length, libreDespues: Number.isFinite(paso) ? +paso.toFixed(1) : 'toda',  trampaA: b.lado > 0 ? 'der' : 'izq', hud: d.tipo === 'abre_atajo' ? '-' : hud, resultado: F.length ? 'FALLA' : 'ok' }); if (F.length) { mal++; console.log(`FALLA ${d.id}: ${F.join(' · ')}`); }
   }
+  if (process.env.CANDIDATOS) { console.log('LISTO'); process.exit(0); }
   // SÚPER: lo que sigue siendo letal después del cambio de recorrido no puede alcanzar a un auto que entra a la ruta nueva a 80 m/s
   for (const d of def.detonadores.filter((x) => x.nivel === 2)) {
     const pista = entera, b = armar(d, { fx, mats, pista, densidad: 0.8, sombras: false }); b.reiniciar(); const r = pista.ruta(d.abreRuta); let luz = Infinity;

@@ -209,3 +209,37 @@ Lo que ya le gusta y no se toca: el video de la caída ("está perfecto, muy par
 150. **No se dejan espacios vacíos al costado.** Si en la realidad no hay edificio, hay plaza, árboles o vereda con algo.
 151. **Una avenida con boulevard se hace con sus dos calles y las plazas del medio** (Macacha Güemes, al pie de la Torre YPF).
 152. **Llenar no puede costar fluidez.** Lo que está lejos o fuera de cuadro no se dibuja, y toda la vuelta tiene que entrar en el presupuesto de dibujos y triángulos.
+
+## La tercera pista rehecha: «De la 31 a los lagos»
+153. **El nombre de la pista se ve bien grande al empezar**: «De la 31 a los lagos».
+154. **Las calles son las que hay.** No se inventan chicanas ni curvas dobles en una avenida: si en la realidad es recta, es recta, y las curvas salen de doblar en una esquina o de un desvío nuestro con carteles y vallas.
+155. **Lo nuestro son los límites y los carteles; el piso es el del lugar.** Adentro de un hall hay piso de hall, en la plataforma hormigón con su pintura, en el pasto pasto. Ninguna raya de carrera ni dibujo de pista fuera de la calle.
+156. **La Villa 31 se siente llena**: más casas y más altas, ladrillo sin revocar, pisos a medio hacer. Pocas curvas y algunas rectas.
+157. **Nada de laberinto de contenedores.** El puerto se pasa por la Avenida Castillo: camiones estacionados, paredones y las grúas atrás.
+158. **El taller de trenes se reconoce**: locomotoras sobre las fosas, vagones levantados, puente grúa, ruedas y el cartel de la línea.
+159. **La Costanera norte conserva el río, el Club de Pescadores y los veleros tal cual**, con una trampa cada 200 m más o menos. Del otro lado van el alambrado de Aeroparque, la pista a la vista y los aviones que despegan.
+160. **A Aeroparque se entra rompiendo el vidrio de Arribos** (la avenida sigue derecho; a la vereda nos desvían nuestros carteles) y se sale a la plataforma rompiendo el de embarque. Afuera, movimiento de aeropuerto de verdad: aviones, micros, carritos, camiones, gente y torre. Sin contenedores.
+161. **De Aeroparque se sale sin explosión**: se rompe un portón de rejas, se cruza el pasto, la vereda y el cordón, y se toma la Avenida Sarmiento.
+
+## Lagos, segunda vuelta de correcciones
+162. **Las calles y la geometría reales se respetan; la avenida sigue derecho y nuestra señalización te desvía** hacia el acceso verdadero de cada lugar. Vale para todas las pistas. Cada desvío lleva vallas, conos, tránsito parado y un cartel que nombra adónde se entra (`costanera/desvio.ts`).
+163. **Las rejas y molinetes vuelan; las puertas de madera sólo donde existen.** Nada de maderas inventadas en entradas que en la realidad son de hierro.
+164. **Nada de decoración fantasiosa**: ni planetas gigantes ni arcos de neón. De día los edificios se ven limpios; las luces propias se prenden al atardecer y de noche.
+165. **La Costanera Norte entra a Costa Salguero**: pabellón con salón del automóvil (vidrio al entrar y al salir), pasto de Parque Salguero, río al costado en el Puente Ugarteche. Un avión pasa bajo y aterriza camino a Aeroparque.
+166. **Aeroparque queda como está**, con las letras corpóreas AEROPARQUE en la entrada.
+167. **Hipódromo**: se entra desde Dorrego por la reja, se corre el óvalo de arena con palos blancos y apenas un poco de polvillo, la recta final frente a las tribunas, la Tribuna Oficial por adentro con molinetes que vuelan y se sale por el pórtico de piedra.
+168. **Lagos de Palermo**: puentecitos, botes a remo y a pedal, gente que corre y pasea, siempre cuidando el rendimiento.
+169. **Planetario**: se le da casi la vuelta entera, entre el edificio y el lago, sobre lajas. De noche la cúpula se llena de puntos de luz y se refleja en el agua.
+170. **Jardín Japonés**: entrada real con reja, granza en todo el piso, azaleas y baranda baja de caña para que se vea el lago, puentes rojos y de madera, centro japonés de un lado y casa de té del otro, ajedrez gigante (sólo el piso) y cerco verde en todo el perímetro. Sin paredes.
+171. **Biblioteca Nacional**: por la plaza y la rampa, un piso arriba, se atraviesa la sala de lectura entre las cuatro patas y se baja por Plaza Eva Perón.
+172. **Facultad de Derecho y Floralis con su forma verdadera**: catorce columnas, escalinata ancha y alas con ventanas; seis pétalos espejados apenas volcados, sobre el estanque, con luz roja adentro de noche.
+173. **Relieve en los edificios importantes** con materiales libres (CC0): arena, granza, granito, lajas, madera, hojas.
+
+## Al alcance del jugador y lugares con contenido (31/12, segunda prueba de los lagos; valen para todas las pistas)
+174. **Las SÚPER tienen que estar siempre al alcance del jugador.** Son suyas antes que de los rivales: cada una se le ofrece varios segundos, en cualquier vuelta en la que llegue con las tres cargas, y puede tirar más de una por carrera si vuelve a cargar. Las personas largan con dos cargas, para llegar con las tres a la primera. Ningún rival tira una SÚPER mientras una persona la tenga lista o todavía le quede otra pasada para usarla.
+175. **Todo lugar que se atraviesa tiene lo suyo en el piso y sale volando**: mesas y sillas en el patio de comidas de Pacífico, butacas sueltas en el Teatro Colón, filas de asientos, valijas y carritos en Aeroparque, cajones en el taller y en la 31. Un lugar vacío queda pobre. Excepción pedida: la Biblioteca Nacional no.
+176. **La entrada a un lugar nunca parece una calle.** Si de verdad ahí no entran autos, se ve la avenida que sigue derecho y uno sube el cordón, cruza vereda y pasto, y rompe la reja.
+177. **Jardín Japonés como el real**: se entra por el portal rojo de Okinawa (Shureimon), al lado del camino de los torii de Casares. Adentro, sendero angosto con adornos por el borde del terreno, el lago enorme siempre a la izquierda con todos sus puentes, y el de troncos sin barandas bien destacado. La salida quedó aprobada.
+178. **Facultad de Derecho cerca de la avenida y de piedra de verdad** (bloques, juntas, chorreaduras); lisa parece de cartón. Las dimensiones quedaron aprobadas.
+179. **El cartel con el nombre del lugar aparece al llegar**, cuando ya se lo ve; nunca antes de doblar hacia él.
+180. **Ninguna trampa puede colgar el juego**: si la calzada es más angosta de lo que necesita, no va ahí (lo dice `buscar-puesto.mjs`).

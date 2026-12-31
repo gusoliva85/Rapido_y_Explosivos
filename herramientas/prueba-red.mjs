@@ -52,7 +52,7 @@ try {
   const lar = R.slice(0, 6).map((r) => espera(r, 'largada')); for (let i = 0; i < 6; i++) R[i].cargado(); const L = await Promise.all(lar); const en = L[0].en;
   await dormir(1700); const rel = R.slice(0, 6).map((r) => r.ahora()); probar('relojes sincronizados', Math.max(...rel) - Math.min(...rel) < 15, `dif. ${(Math.max(...rel) - Math.min(...rel)).toFixed(1)} ms, latencia ${R[0].latencia.toFixed(1)} ms`);
   // movimiento conocido: permite medir el error de interpolación contra la verdad
-  const VEL = [180, 176, 172, 168, 164, 160, 150, 35 /* un bot lento: sigue cerca de la cisterna cuando se puede repetir */], corre = new Array(8).fill(true), energia = new Array(8).fill(0);
+  const VEL = [180, 176, 172, 168, 164, 160, 150, 35 /* un bot lento: sigue cerca de la cisterna cuando se puede repetir */], corre = new Array(8).fill(true), energia = [2, 2, 2, 2, 2, 2, 0, 0] /* las personas largan con dos cargas */;
   const verdad = (slot, t, sale = estadoVacio()) => { const d = Math.max(0, (t - en) / 1000) * VEL[slot], q = pista.punto(pista.envolver(pista.sLargada + d), slot - 3.5); sale.x = q.x; sale.z = q.z; sale.y = q.m.y; sale.rumbo = q.rumbo; sale.vx = q.m.tx * VEL[slot]; sale.vz = q.m.tz * VEL[slot]; sale.s = sale.sPrincipal = pista.envolver(pista.sLargada + d); sale.lateral = slot - 3.5; return { d, sale }; };
   const listas = R.map(() => []), pelota = Array.from({ length: 8 }, (_, k) => ({ slot: k, estado: estadoVacio(), progreso: 0, energia: 0 })), errores = [], visto = estadoVacio();
   const reloj = setInterval(() => { for (let i = 0; i < 6; i++) { const r = R[i]; if (!r.carrera || !corre[i]) continue; const l = listas[i]; l.length = 0; const t = Math.round(r.ahora());
@@ -60,7 +60,8 @@ try {
     if (i === 5 && t > en + 600) for (let k = 0; k < 8; k++) if (k !== 5 && corre[k] && r.estadoDe(k, visto)) { const v = verdad(k, r.ahora() - r.retardo).sale; errores.push(Math.hypot(v.x - visto.x, v.z - visto.z)); } } }, 16);
   await dormir(1200);
   const no = (r) => Promise.race([espera(r, 'detonacion_no').then((m) => m.motivo), espera(r, 'detonacion', (d) => d.slot === r.miSlot).then(() => 'si')]);
-  let q = no(R[2]); R[2].detonar('fachada1', 0); probar('sin energía no detona', (await q) === 'sin_energia');
+  let q; /* las personas largan con dos cargas: sin ninguna, sólo un rival */ { const h = R.slice(0, 6).find((r) => r.soyAnfitrion); q = Promise.race([espera(h, 'detonacion_no', (m) => m.slot === 6).then((m) => m.motivo), espera(h, 'detonacion', (d) => d.slot === 6).then(() => 'si')]); h.detonar('fachada1', 0, 6); q = await q; } probar('sin energía no detona', q === 'sin_energia', q);
+  q = no(R[2]); R[2].detonar('carguero', 2); q = await q; probar('con las dos cargas de la largada no alcanza para la SÚPER', q === 'sin_energia', q);
   q = no(R[2]); R[2].detonar('nada', 3); probar('trampa inexistente', (await q) === 'no_existe');
   q = no(R[2]); R[2].detonar('fachada1', 3, 4); probar('no se puede detonar con el auto de otro', (await q) === 'ajeno');
   energia[1] = energia[3] = 1; await dormir(200); const vistos = R.map(() => 0); R.slice(0, 6).forEach((r, i) => r.en('detonacion', (d) => { if (d.id === 'cisterna1') vistos[i]++; }));
@@ -69,7 +70,7 @@ try {
   { // la cisterna queda prendida: enseguida no, pasada la explosión más tres segundos sí. La tira el bot lento, por medio del anfitrión
     const desde = performance.now(), pide = () => { const h = R.slice(0, 6).find((r) => r.soyAnfitrion); const p = Promise.race([espera(h, 'detonacion_no', (m) => m.slot === 7).then((m) => m.motivo), espera(h, 'detonacion', (d) => d.slot === 7).then((d) => 'si, vez ' + d.vez)]); h.detonar('cisterna1', 1, 7); return p; };
     energia[7] = 1; await dormir(200); const pronto = await pide(); repetir = (async () => { await dormir(8300 - (performance.now() - desde)); let otra = await pide(); const antes8 = otra; while (otra === 'usada' && performance.now() - desde < 14000) { await dormir(100); otra = await pide(); } const t = (performance.now() - desde) / 1000; await dormir(100); probar('la repetible: enseguida no, después sí y les llega a todos', pronto === 'usada' && antes8 === 'usada' && otra === 'si, vez 2' && t > 8.7 && t < 9.7 && vistos[1] === 2 && vistos[2] === 2, `${pronto} / ${antes8} / ${otra} a los ${t.toFixed(1)} s`); })(); }
-  q = no(R[4]); energia[4] = 3; R[4].detonar('carguero', 3); q = await q; probar('energía inventada de golpe no habilita la SÚPER', q === 'sin_energia', q);
+  energia[6] = 3; { const h = R.slice(0, 6).find((r) => r.soyAnfitrion); q = Promise.race([espera(h, 'detonacion_no', (m) => m.slot === 6).then((m) => m.motivo), espera(h, 'detonacion', (d) => d.slot === 6).then(() => 'si')]); h.detonar('carguero', 3, 6); q = await q; } probar('energía inventada de golpe no habilita la SÚPER', q === 'sin_energia', q);
   // caída definitiva de 4 (abandono a los 15 s) y corte breve del anfitrión
   corre[4] = false; const ab = espera(R[0], 'abandono', () => true, 17000), c0 = performance.now(); { const w = R[4]; w.reconectar = () => {}; w.simularCorte(); }
   await dormir(500); const mig = espera(R[2], 'anfitrion'), vuelve = espera(R[0], 'preparar', (p) => p.reanudado), reg = espera(R[2], 'regreso'); R[0].simularCorte(); const nuevoA = await mig; await dormir(60); // a R1 el aviso le llega por otro socket

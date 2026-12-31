@@ -18,7 +18,7 @@ Estos tres archivos son compartidos: **no los edites**; si necesitás un cambio,
 | `servidor/`, `src/red/` | carreras en línea: servidor WebSocket, cliente de red y `enlace.ts`, que lo une con la carrera (`docs/PROTOCOLO.md`) |
 
 ## Reglas del juego
-8 corredores. Derrapar, chupar rueda, saltar y esquivar llenan energía (3 cargas). 1 carga = detonación común o atajo. 3 cargas = SÚPER (una por carrera y por jugador), cambia el recorrido. Los que quedan en la zona letal vuelan y reaparecen en ~2,5 s.
+8 corredores. Derrapar, chupar rueda, saltar y esquivar llenan energía (3 cargas). 1 carga = detonación común o atajo. 3 cargas = SÚPER, cambia el recorrido: las personas pueden tirar más de una si vuelven a cargar; cada rival, una sola y sólo cuando ninguna persona la puede usar (regla 174). Los que quedan en la zona letal vuelan y reaparecen en ~2,5 s.
 
 ## Rendimiento (obligatorio)
 - PC de referencia: AMD Vega integrada, 1080p a 60 fps en `alto`. Celular gama media: 30-60 fps en `bajo`/`medio`.
@@ -90,6 +90,9 @@ Contrato de las trampas comunes (nivel 1):
 - **A quién atacan** (`autos/ia.ts`): cada rival sortea antes del ataque si va contra una persona (`FOCO` = 70 %) y espera a que se dé; si no la tiene a tiro (no está entre 60 m atrás y 330 m adelante de él), va por los otros. `reparto` corrige el sorteo con lo que pasó de verdad. `RESPIRA`: segundos entre dos trampas contra la misma persona, sumando a todos los rivales.
 - **En línea**, persona es el jugador y todo auto remoto sin `Corredor.bot`: `Enlace.poblar` marca `bot` en los autos que maneja la máquina de otro. `LogicaCarrera.personas()` los da.
 - **SÚPER adelante** (`carrera/logica.ts`): `superALaVista` calcula dónde va a estar la persona cuando termina el video (con `golpeEn`). Si la tira un rival usa `superAdelante`: a la vista de una persona por lo menos y ninguna pegada al desvío ni adentro del tramo que se corta; tampoco mientras pasa por una trampa o sus restos. Dos pilotos por carrera (`ahorra`) juntan las tres cargas para eso.
+- **SÚPER primero para las personas** (regla 174): `LEJOS_PROPIA` es desde cuántos metros se le ofrece al jugador; `esDeUnaPersona` frena a los rivales mientras alguien la tenga lista o le quede otra vuelta. Si una SÚPER dura poco tiempo ofrecida, se le ajusta `propia` en el circuito.
+- **Cosas que vuelan** (regla 175): `mundo/rompibles-tipos.ts` y `rompibles.ts` (mesas, butacas, asientos, valijas, carritos…); `mundo/sueltos.ts` las siembra a lo largo de un tramo. Los interiores que apagan la ciudad (Pacífico, Colón) dejan afuera de la poda a las mallas `rompibles`.
+- **Superficies** (cuarto valor del material): .024 es piedra en sillares; .03 granito; .06 hojas; .09 madera.
 - **Nadie se escapa** (regla 55, `autos/ia.ts`): `RITMO` acomoda al pelotón junto y algo adelante de la persona; `FUGA` hace aflojar de a poco al que pasa los 100 a 135 m de ventaja (2 a 3 s), y cerca de la meta lo suelta en las dificultades altas. El anticipo mira también si se está despegando (la persona chocó). El progreso cuenta también lo que se corre un auto al reaparecer: si no, puesto y lugar real se separan.
 - **Autos**: `autosRivales` prepara a los modelos inferiores hasta el 97,5 % del auto del jugador.
 - `node herramientas/carrera-real.mjs <carpeta>` corre una carrera completa en el juego, anota cada trampa, los cuadros por segundo y los errores, y saca fotos.
@@ -106,6 +109,12 @@ Contrato de las trampas comunes (nivel 1):
 - SÚPER que dejan un camino con lo que se cayó: heredar de `Rampa` (`efectos/detonadores/rampa.ts`): `calleRota`, `tablero`, `apoyos`, `pieza` (modelos del mundo) y `sellar()` al final del constructor en lugar de `pose(0)`.
 - Lo que se cae va en `o.cae.<nombre>` (`mundo.ts`, tabla `CAE`); `enlace.caido` dice qué rutas ya se abrieron para frenar animaciones (los trenes).
 - Recorrido y trampas: `datos/pistas/costanera.mjs` → `herramientas/armar-circuito.mjs costanera`; mapa: `herramientas/mundo_mapa.mjs costanera_lagos` (volver a correrlo si cambia el recorrido).
+- Desvíos: `costanera/desvio.ts` corta la calle real con vallas, conos, tránsito y cartel; sirve para cualquier esquina. Puertas (`datos/puertas.ts`): vidrio, reja, tablas y `molinete`, que vuela entero.
+- Superficies de `Mat[3]` por debajo de .1: .03 granito, .06 hojas de cerco, .09 madera. Pisos con relieve propio en `costanera/pisos.ts`: arena, granza, tablas, laja.
+- Reflejo del Planetario: se calcula en el sombreador del agua (`terreno.ts`, `uCupula`) sin dibujar nada de más; se apaga cuando la SÚPER tira la cúpula.
+- Puertas rompibles: sólo se dibujan las de las entradas a menos de 170 m. Pieza grande y plana de una SÚPER hecha con `cuadro` (dos caras): marcarla `userData.sinSombra`, si no su propia sombra la llena de rayas.
+- `mirar-lugar.mjs --peso` dice qué es lo que más triángulos lleva en cada toma.
+- `herramientas/buscar-puesto.mjs` prueba muchos lugares para una trampa contra el contrato y dice cuáles sirven.
 - Lámina del barrio: `herramientas/lamina-barrio.mjs` hornea `barrio.webp` (y la de 1024 para gráficos bajos); `costanera/lamina.ts` da las zonas. Alfa 0 recorta y un alfa intermedio marca lo que se prende de noche.
 - Muro bajo de hormigón: borde `murito` en los suelos de la zona. Viaducto: donde la ruta `illia` va alta no lleva vereda ni faldón, el piso es el de la autopista.
 - Súper `autopista_cae`: `efectos/detonadores/autopista.ts` baja las losas de a tramos de 14 m hasta apoyar justo sobre la ruta nueva.

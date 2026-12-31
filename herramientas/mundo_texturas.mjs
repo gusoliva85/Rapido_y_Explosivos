@@ -13,10 +13,10 @@ async function indice(id) { return JSON.parse(readFileSync(await bajar('https://
 const canal = async (f, n) => sharp(f).removeAlpha().resize(n, n).raw().toBuffer();
 
 // Superficies: <capa>_c.webp = color, <capa>_n.webp = (normal x, normal y, rugosidad)
-export const SUPERFICIES = { asfalto: 'asphalt_02', baldosa: 'concrete_pavers_02', adoquin: 'cobblestone_square', pasto: 'leafy_grass', hormigon: 'concrete_wall_008', ladrillo: 'red_brick', revoque: 'grey_plaster_02', paver: 'herringbone_pavement_02', tierra: 'gravelly_sand' };
-const SOLO = process.env.SOLO; // SOLO=tierra rehace una sola superficie
+export const SUPERFICIES = { asfalto: 'asphalt_02', baldosa: 'concrete_pavers_02', adoquin: 'cobblestone_square', pasto: 'leafy_grass', hormigon: 'concrete_wall_008', ladrillo: 'red_brick', revoque: 'grey_plaster_02', paver: 'herringbone_pavement_02', tierra: 'gravelly_sand', arena: 'dense_sand', piedrita: 'clean_pebbles', granito: 'granite_tile_03', laja: 'stone_pavers', madera: 'weathered_brown_planks' };
+const SOLO = process.env.SOLO; // SOLO=tierra,arena rehace nada más que esas superficies
 for (const [capa, id] of Object.entries(SUPERFICIES)) {
-  if (SOLO && SOLO !== capa) continue;
+  if (SOLO && !SOLO.split(',').includes(capa)) continue;
   const j = await indice(id), n = 1024, c = await bajar(j.Diffuse['1k'].jpg.url, id + '_c.jpg'), nor = await bajar(j.nor_gl['1k'].jpg.url, id + '_n.jpg'), r = await bajar(j.Rough['1k'].jpg.url, id + '_r.jpg');
   await sharp(c).resize(n, n).webp({ quality: 86 }).toFile(join(TEX, capa + '_c.webp'));
   const N = await canal(nor, n), R = await canal(r, n), S = Buffer.alloc(n * n * 3);

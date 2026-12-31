@@ -60,7 +60,7 @@ export const TIRO_MIN = 110, TIRO_MAX = 430;
  *  `margen`: metros de sobra hasta el desvío en el momento del golpe, mínimo y máximo. Con varias personas (en línea): si la tira una persona alcanza con que quede adelante de ella; si la tira un piloto de la máquina,
  *  tiene que quedar adelante de una por lo menos y ninguna puede estar pegada al desvío ni adentro del tramo que se corta (`superAdelante`). */
 export function metrosAlDesvio(pista: Pista, d: Detonable, e: EstadoAuto) {
-  const v0 = Math.max(22, Math.hypot(e.vx, e.vz)), v = Math.min(75, v0 + Math.max(4, (58 - v0) * 0.3)); /* el que viene lento va a llegar acelerando */ return pista.delta(e.sPrincipal, pista.ruta(d.def.abreRuta!).desde) - v * (d.golpeEn ?? d.cambiaRutaEn ?? d.duracion * 0.6);
+  const v0 = Math.max(22, Math.hypot(e.vx, e.vz)), v = Math.min(75, v0 + Math.max(4, (58 - v0) * 0.3)); /* el que viene lento va a llegar acelerando */ const s = pista.ruta(d.def.abreRuta!).desde; /* por el camino que abrió otra SÚPER se cuenta lo que falta andar, no la recta */ return (e.ruta === 'principal' ? pista.delta(e.sPrincipal, s) : pista.falta(e, undefined, s)) - v * (d.golpeEn ?? d.cambiaRutaEn ?? d.duracion * 0.6);
 }
 export function superALaVista(pista: Pista, d: Detonable, e: EstadoAuto, min = 30, max = 130, /** vale también viniendo por una ruta que abrió otra SÚPER */ porRutas = false, vista = d.def.vista) {
   if (e.destruido > 0 || (e.ruta !== 'principal' && !(porRutas && e.ruta !== d.def.abreRuta))) return false; const q = metrosAlDesvio(pista, d, e); [min, max] = vista ?? [min, max]; if (q < min || q > max) return false;
@@ -70,6 +70,10 @@ export function superALaVista(pista: Pista, d: Detonable, e: EstadoAuto, min = 3
 export function enAlcance(pista: Pista, d: Detonable, e: EstadoAuto) {
   if (!d.impacto || e.destruido > 0) return false; const s = pista.envolver(e.sPrincipal + Math.max(20, Math.hypot(e.vx, e.vz)) * (d.golpeEn ?? 0)), m = pista.muestra(s); return d.impacto.some((I) => Math.hypot(m.x - I.x, m.z - I.z) < I.radio);
 }
+/** metros de sobra hasta el desvío con los que ya se le ofrece a una persona: así tiene 5 segundos o más para decidirse (regla 174) */
+const LEJOS_PROPIA = 340;
+/** s de carrera en que no se ofrecen trampas comunes: saliendo del montón, todavía acelerando, se la come el que la tira */
+const ARRANQUE = 16;
 /** lo menos que le tiene que faltar a una persona para el desvío cuando pega la que tiró la máquina: ahí empieza lo que explota */
 const CERCA = 45;
 /** a cuántos agarra: el que la tira se salva */
@@ -141,7 +145,7 @@ export class LogicaCarrera {
     // (los cajones pintados en calzada.ts hacen esta misma cuenta) grilla en cuatro carriles si la calle da (dos si es angosta): cada uno sale con aire a los costados y sin nadie pegado adelante
     const atras = 8 + Math.floor(lugar / 2) * 9 + (lugar % 2) * 4.5, ancho = this.pista.muestra(this.pista.envolver(this.pista.sLargada - atras)).ancho, a = Math.min(3.2, (ancho / 2 - 2.4) / 3), lat = (lugar % 2 ? 1 : -1) * (a < 1.7 ? Math.min(3.6, ancho / 2 - 2.4) : a * (lugar % 4 < 2 ? 1 : 3));
     const e = this.fis.estadoInicial(this.pista, this.pista.envolver(this.pista.sLargada - atras), lat);
-    const c: Corredor = { id, nombre, jugador, remoto, def, color, e, ia, entrada: { acelerar: 0, frenar: 0, direccion: 0, derrape: false }, eventos: [], energia: 0, superUsada: false, progreso: -atras, sPrev: e.sPrincipal, vuelta: 1, tiempoVuelta: 0, mejorVuelta: 0, termino: 0, eliminado: false, puesto: lugar + 1, destrozos: 0, bloqueoDet: 8, caido: false, contramano: 0, acum: {}, acciones: accionesNuevas() };
+    const c: Corredor = { id, nombre, jugador, remoto, def, color, e, ia, entrada: { acelerar: 0, frenar: 0, direccion: 0, derrape: false }, eventos: [], energia: ia ? 0 : 2 /* las personas largan con dos cargas (servidor/salas.mjs hace lo mismo): así llegan con las tres cargas a la primera SÚPER, aunque esté cerca de la largada (regla 174) */, superUsada: false, progreso: -atras, sPrev: e.sPrincipal, vuelta: 1, tiempoVuelta: 0, mejorVuelta: 0, termino: 0, eliminado: false, puesto: lugar + 1, destrozos: 0, bloqueoDet: 8, caido: false, contramano: 0, acum: {}, acciones: accionesNuevas() };
     this.corredores.push(c); this.orden.push(c); this.estados.push(e); return c;
   }
   largar() { this.fase = this.libre ? 'corriendo' : 'cuenta'; this.reloj = 0; }
@@ -241,10 +245,10 @@ export class LogicaCarrera {
   ofertaDe(c: Corredor, nivel?: 1 | 2): Oferta | null {
     let mejor: Oferta | null = null, puntaje = -Infinity; if (c.e.destruido > 0 || c.eliminado) return null; // hecho pedazos no se le ofrece nada: el botón no haría caso
     for (const d of this.detonables) {
-      if (d.usado || (nivel && d.def.nivel !== nivel)) continue; if (!this.alcanza(c, d)) continue; if (this.libre && d.def.nivel === 2 && this.activas.some((a) => a.d.def.nivel === 2)) continue; // recién tiró una: la próxima se ofrece cuando termina
+      if (d.usado || (nivel && d.def.nivel !== nivel)) continue; if (!this.alcanza(c, d)) continue; if (d.def.nivel === 1 && !this.libre && this.tiempo < ARRANQUE) continue; if (this.libre && d.def.nivel === 2 && this.activas.some((a) => a.d.def.nivel === 2)) continue; // recién tiró una: la próxima se ofrece cuando termina
       const dist = this.falta(c.e, d);
       if (d.def.nivel === 2 && d.def.abreRuta) { // se ofrece con tiempo para VERLA y llegar al desvío cuando ya se abrió
-        if (this.pasadaLaMeta(c, d) || !superALaVista(this.pista, d, c.e, 25, 200, this.libre, d.def.propia ?? d.def.vista)) continue; // y con el golpe todavía adelante cuando termina el video
+        if (this.pasadaLaMeta(c, d) || !superALaVista(this.pista, d, c.e, 25, LEJOS_PROPIA, true /* también al que viene por el camino que abrió otra */, d.def.propia ?? d.def.vista)) continue; // y con el golpe todavía adelante cuando termina el video
       } else if ((d.def.tipo === 'abre_atajo' || this.libre) && (dist < 135 || dist > TIRO_MAX)) continue;
       const v = d.def.nivel === 1 && d.def.tipo !== 'abre_atajo' ? this.victima(c, d) : null; if (d.def.nivel === 1 && d.def.tipo !== 'abre_atajo' && !v && !this.libre /* solo en la pista: se ofrecen igual, para ver cómo explota cada una */) continue;
       let rivales = d.impacto ? cuantosAgarra(this.pista, d, this.corredores.filter((r) => r !== c && !r.eliminado).map((r) => r.e)) : 0; if (!d.impacto) for (const r of this.corredores) if (r !== c && !r.eliminado && Math.abs(this.falta(r.e, d) - Math.hypot(r.e.vx, r.e.vz) * 0.9) < 55) rivales++;
@@ -263,7 +267,7 @@ export class LogicaCarrera {
     if (d.def.nivel === 2) {
       if (this.activas.some((a) => a.d.def.nivel === 2)) return false; // de a una por vez
       // los rivales no le roban el espectáculo al jugador: una sola SÚPER entre todos y nunca al principio
-      if (!c.jugador && !c.remoto && (this.tiempo < 50 || this.corredores.some((x) => !x.jugador && x.superUsada))) return false;
+      if (!c.jugador && !c.remoto && (this.tiempo < 50 || this.corredores.some((x) => !x.jugador && x.superUsada) || this.esDeUnaPersona(d))) return false;
     }
     // los rivales no le vacían la pista al jugador: con carga, le dejan dos de cada tres trampas que tiene adelante
     if (d.def.nivel === 1 && !c.jugador && !c.remoto && !this.jugador.eliminado && this.jugador.energia >= 1 && !this.apunta(d) /* la que es para él, sí */) { const j = this.jugador, q = this.falta(j.e, d); if (q > 90 && q < 900 && (this.detonables.indexOf(d) + j.vuelta) % 3 !== 0) return false; }
@@ -279,11 +283,16 @@ export class LogicaCarrera {
     return { blanco: v.a, destino: v.tarde ? 'tarde' : this.azar() < PLENO.justo - (PLENO.justo - PLENO.temprano) * v.antes - PLENO.dificil * this.cfg.dificultad * v.antes ? 'pleno' : 'esquiva' };
   }
   detonar(d: Detonable, c: Corredor | null, orden: Orden | null = c && !this.arbitro ? this.apuntar(c, d) : null) {
-    if (d.usado) return; if (c) { c.energia = d.def.nivel === 2 ? 0 : c.energia - 1; if (d.def.nivel === 2) { c.superUsada = true; if (c.ia) for (const x of this.corredores) if (x.ia) x.ia.superVista = true; } }
+    if (d.usado) return; if (c) { c.energia = d.def.nivel === 2 ? 0 : c.energia - 1; if (d.def.nivel === 2) { if (c.ia || c.bot) c.superUsada = true; /* una persona puede tirar todas las que llegue a cargar */ if (c.ia) for (const x of this.corredores) if (x.ia) x.ia.superVista = true; } }
     d.usado = true; d.ritmo = 1; d.reloj = 0; d.blanco = null; d.destino = undefined;
     if (orden) { { d.blanco = orden.blanco.e; d.destino = orden.destino; { const k = this.cita(d); d.cita = { s: k.s, lateral: d.destino === 'esquiva' ? k.lado * Math.max(4, Math.abs(k.lateral)) : k.lateral, t: d.destino === 'esquiva' && d.barre && (d.vez ?? 1) < 2 ? (d.aviso ?? 0) - 0.4 /* un barrido no se esquiva de costado: pasa justo antes de que salga */ : k.t + (d.aviso ?? 0) - (d.destino === 'esquiva' ? 0.3 : 0) }; } this.sincronizar(d); } }
     if (d.def.nivel === 1 && !d.def.abreRuta) this.usadas.set(d, this.tiempo); d.disparar(); this.activas.push({ d, t: 0, autor: c, tocados: new Set(), esquivado: new Set(), roces: new Map(), pagado: new Set(), cambio: false, restos: 0 }); this.sal.detonado?.(d, c);
   }
+  /** Las SÚPER son primero de las personas (regla 174): un rival sólo tira la que ya nadie va a poder tirar, porque no le queda otra pasada o porque llega sin las tres cargas */
+  private esDeUnaPersona(d: Detonable) {
+    return this.enCarrera().some((c) => { if (c.energia >= ENERGIA_MAX) return true; if (this.cfg.modo === 'eliminacion') return this.corredores.filter((x) => !x.eliminado).length > 3; /* todavía le quedan vueltas */ if (this.cfg.modo !== 'carrera') return false; const otra = c.progreso + this.pista.delta(c.e.sPrincipal, this.pista.ruta(d.def.abreRuta!).desde) + this.pista.largo; return otra < this.meta - 60; });
+  }
+  private enCarrera() { return this.corredores.filter((c) => (c.jugador || c.remoto) && !c.eliminado && !c.termino); }
   /** repetible y sin Math.random: sale de la hora y del lugar de los autos */
   private azar() { let h = 0; for (const c of this.corredores) h += c.e.x * 12.9898 + c.e.z * 78.233; const r = Math.sin(h + this.tiempo) * 43758.5453; return r - Math.floor(r); }
   /** Acomoda el aviso para que el golpe coincida con el auto elegido, aunque frene o acelere en el camino. Nunca pasan más de 3 s. */

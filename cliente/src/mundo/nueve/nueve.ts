@@ -19,6 +19,7 @@ import { congreso, propios as A8 } from './congreso';
 import { vereda, propios as A9 } from './vereda';
 import { propios as A10 } from './hamburguesa';
 import type { Rompibles } from '../rompibles';
+import { sueltos } from '../sueltos';
 import { propios as CO } from '../costanera/propios';
 
 /** lo que cada lugar deja encargado y se pone después, con los modelos comunes */
@@ -40,5 +41,7 @@ export type Animacion = (dt: number, cam: THREE.Camera) => void;
 export const HECHOS = new Set<string>([...A1, ...A2, ...A3, ...A4, ...A5, ...A6, ...A7, ...A8, ...A9, ...A10, ...CO]);
 export function construirNueve(base: Omit<Obra, 'letreros'>): Animacion | null {
   const o: Obra = { ...base, letreros: new Letreros(base.bajo) }, o2: Obra = { ...base, letreros: new Letreros(base.bajo) } /* segunda lámina de carteles: la primera ya está llena */, o3: Obra = { ...base, letreros: new Letreros(base.bajo) } /* y tercera, para el Congreso */, A: (Animacion | null | void)[] = [avenida(o), colon(o), sanMartin(o), peatonal(o), mayo(o), retiro(o2), florida(o2), vereda(o2), congreso(o3)]; o.letreros.construir(o.U, o.grupo); o2.letreros.construir(o.U, o.grupo); o3.letreros.construir(o.U, o.grupo);
+  // Teatro Colón, por adentro: butacas arrancadas de la platea en medio del pasillo y del foyer (regla 175)
+  if (o.pista.rutas.some((r) => r.id === 'subte')) { sueltos(o, 733, 752, 5, ['butacas', 'libros'], { ruta: 'subte', sem: 5, giro: 1.4 }); sueltos(o, 756, 818, 3.1, ['butacas'], { ruta: 'subte', sem: 6, giro: 0.8, borde: 1.8 }); }
   const v = A.filter((a): a is Animacion => !!a); return v.length ? (dt, cam) => { for (const f of v) f(dt, cam); } : null;
 }

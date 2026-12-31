@@ -47,7 +47,7 @@ export class Enlace {
     const suyos = this.prep.autos.filter((a) => !a.bot).map((a) => AUTOS.find((x) => x.id === a.auto) ?? AUTOS[0]), vara = suyos.reduce((a, b) => (b.velMax > a.velMax ? b : a), suyos[0] ?? AUTOS[0]), preparados = autosRivales(AUTOS, vara, 7);
     for (const a of this.prep.autos) {
       const mio = a.slot === this.prep.slot, def = mio ? miDef : a.bot ? preparados.find((x) => x.id === a.auto) ?? autoPorId(a.auto) : autoPorId(a.auto);
-      const c = L.agregar(a.id, mio ? 'Vos' : a.nombre, def, a.color, null, mio, Math.max(0, this.prep.grilla.indexOf(a.slot)), !mio); c.bot = a.bot; this.porSlot[a.slot] = c; this.slotDe.set(c, a.slot); this.envio.push({ slot: a.slot, estado: c.e, progreso: 0, energia: 0 });
+      const c = L.agregar(a.id, mio ? 'Vos' : a.nombre, def, a.color, null, mio, Math.max(0, this.prep.grilla.indexOf(a.slot)), !mio); c.bot = a.bot; if (a.bot) c.energia = 0; /* las dos cargas de arranque son de las personas; el servidor cuenta igual */ this.porSlot[a.slot] = c; this.slotDe.set(c, a.slot); this.envio.push({ slot: a.slot, estado: c.e, progreso: 0, energia: 0 });
       (c.e as { auto?: DefAuto }).auto = def; // la IA mide su ritmo contra este auto
     }
     this.repartirBots();

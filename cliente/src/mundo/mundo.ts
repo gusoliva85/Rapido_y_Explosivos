@@ -24,9 +24,9 @@ import { construirColonAdentro } from './nueve/colon_adentro';
 import { leer, Relieve } from './recorrido';
 import { costanera, elegirZona, madero, nueve, Z } from './zona';
 import { VERDES } from './costanera/fondo';
-import { ribera } from './costanera/ribera';
 import { construirCostanera } from './costanera/costanera';
 import { construirNueve, type Enlace, type Siembra } from './nueve/nueve';
+import { orillas } from './costanera/orillas';
 import { Rompibles } from './rompibles';
 
 export interface Mundo {
@@ -43,7 +43,7 @@ export async function crearMundo(ctx: Contexto, def: DefCircuito, pista: Pista, 
   const [mapa, metas, cielo, modelos] = await Promise.all([fetch(`/mapas/${def.zona}.json`).then((r) => r.json()) as Promise<Mapa>, fetch('/cielos/cielos.json').then((r) => r.json()), ld.loadAsync(`/cielos/${horario}.webp`), cargarModelos(), cargarTexturas(U, nivel, ctx.render)]);
   const atm = new Atmosfera(ctx, U, horario, cielo, metas[horario]); grupo.add(atm.luz, atm.luz.target, atm.cielo); atm.crearEntorno();
  
-  if (costanera()) ribera(mapa, pista);
+  if (costanera()) orillas(mapa, pista);
   if (pm) mapa.diques.push(...LAGUNAS);
   const solido = new Sectores(), bajo = nivel === 'bajo', avisos = new Carteles(), mat = materialSolido(U, nivel === 'bajo'), diques = pm ? ajustarDiques(mapa, pista) : Z.agua ? mapa.diques : [], relieve = new Relieve(pista, diques); leer(pista); if (pm) mapa.verdes.push(...verdesMadero(pista), { t: 'reserva', p: RESERVA }, { t: 'plaza', p: [560, 806, 574, 764, 656, 759, 662, 766, 688, 770, 680, 788, 640, 802, 600, 811] }, { t: 'plaza', p: [586, 838, 640, 828, 690, 812, 712, 796, 726, 770, 790, 772, 800, 870, 600, 885] }); if (costanera()) for (const p of VERDES) mapa.verdes.push({ t: 'pitch', p });
   // el módulo de efectos arma la cubierta y las rampas sobre el agua
@@ -75,7 +75,7 @@ export async function crearMundo(ctx: Contexto, def: DefCircuito, pista: Pista, 
   const lejos = grupo.children.filter((o) => /^calzada_|^lomas/.test(o.name)) as THREE.Mesh[], alcance = bajo ? 480 : 900, cuadros = calz.cambios.flatMap((c) => [...c.viejo.children, ...c.nuevo.children]).filter((o) => o.name.startsWith('cuadro_')) as THREE.Mesh[], podar = (c: THREE.Vector3) => { for (const m of cuadros) { const b = m.geometry.boundingSphere!; m.visible = Math.hypot(b.center.x - c.x, b.center.z - c.z) < 420 + b.radius; } for (const m of lejos) { const b = m.geometry.boundingSphere!; m.visible = Math.hypot(b.center.x - c.x, b.center.z - c.z) < alcance + b.radius; } };
   return {
     grupo, exposicion: atm.clima.exposicion, sol: atm.dirSol, luz: atm.luz, rompibles, enlace,
-    actualizar(dt, cam) { U.uTiempo.value += dt; atm.actualizar(cam); util.actualizar(cam); solido.elegir(cam.position.x, cam.position.z); elegirCae(cam.position.x, cam.position.z); podar(cam.position); calz.actualizar(U.uTiempo.value); trinchera?.actualizar(dt, cam.position.x, cam.position.z); animar?.(dt, cam); pajaros?.actualizar(dt, cam.position.x, cam.position.z); adentro?.actualizar(cam); rompibles.actualizar(cam.position.x, cam.position.z); },
+    actualizar(dt, cam) { U.uTiempo.value += dt; if (agua && costanera()) agua.mat.uniforms.uCupula.value = cae.planetario.mallas[0]?.userData.caido ? 0 : 1; /* sin cúpula no hay reflejo */ atm.actualizar(cam); util.actualizar(cam); solido.elegir(cam.position.x, cam.position.z); elegirCae(cam.position.x, cam.position.z); podar(cam.position); calz.actualizar(U.uTiempo.value); trinchera?.actualizar(dt, cam.position.x, cam.position.z); animar?.(dt, cam); pajaros?.actualizar(dt, cam.position.x, cam.position.z); adentro?.actualizar(cam); rompibles.actualizar(cam.position.x, cam.position.z); },
     cambiarRecorrido(id) { if (!calz.cambios.some((c) => c.id === id)) marcar(id, true); /* en una SÚPER las marcas cambian con el golpe, no antes */ },
     romper(id) { enlace.cayendo = null; marcar(id, true); rompibles.abrir(id, true); (enlace.caido ??= new Set()).add(id); if (id === 'cubierta') puente(true); if (id === 'bajo') trinchera?.romper(true); caer(id, true); if (id === 'subte') nacer(true); },
     reiniciar() { rompibles.reiniciar(); enlace.ultima = false; enlace.caido?.clear(); enlace.cayendo = null; for (const c of calz.cambios) marcar(c.id, false); puente(false); caer(null, false); nacer(false); trinchera?.romper(false); for (const [id, c] of calz.cierres) c.visible = !def.alternas.find((a) => a.id === id)!.abierta; for (const f of calz.flechas.values()) f.visible = false; },

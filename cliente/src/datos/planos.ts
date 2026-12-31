@@ -17,7 +17,7 @@ export const PLANOS: Record<string, PlanoSuper> = {
   // desde la calle de la 31, retrocediendo: saltan los pilares y las dos calzadas se vienen abajo de a pedazos hasta quedar de rampa (golpea a los 3,3 s)
   autopista: { desde: 0.12, hasta: 3.1, fovDe: 58, fov: 68, de: [2061, 2.2, 1914], a: [2082, 4, 1941], miraDe: [2030, 10, 1892], miraA: [2034, 5, 1896] },
   // delante del morro y a un costado: el avión entra en picada con las turbinas prendidas y se agranda hasta tapar el cielo (toca a los 3,7 s)
-  avion: { desde: 0.12, hasta: 3.45, fovDe: 17, fov: 50, de: [-1606, 3, -1206], a: [-1618, 4.5, -1188], miraDe: [-1290, 96, -1430], miraA: [-1530, 32, -1280] },
+  avion: { desde: 0.12, hasta: 3.45, fovDe: 17, fov: 50, de: [-1105, 3, -981], a: [-1096, 4.5, -962], miraDe: [-1129, 96, -1368], miraA: [-1127, 32, -1085] },
   // desde el pasto, cerca del viaducto: la explosión levanta apenas el tren, los arcos ceden abajo y los coches caen uno atrás de otro y se desparraman (golpea a los 3,6 s)
   lagos: { desde: 0.12, hasta: 3.35, fovDe: 44, fov: 60, de: [-1772, 3, 322], a: [-1768, 4.5, 303], miraDe: [-1826, 8, 298], miraA: [-1782, 4, 258] },
   // desde la avenida: los vidrios saltan en ronda y la cúpula se abre en dos con el cielo de adentro prendido (golpea a los 3,5 s)

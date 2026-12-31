@@ -14,7 +14,8 @@ export interface Zona {
   /** centro del horizonte de edificios sueltos y desde qué x no se levanta nada (río) */ horizonte: [number, number, number];
   /** tramos de calle con baldosa de peatonal: de punto a punto */ baldosa: [P2, P2][];
   /** tramos con el lado derecho abierto hacia el agua: en vez de reja, un cordón bajo */ miradores?: [P2, P2][];
-  /** piso y borde propios de un lugar, de punto a punto: 8 baldosa, 9 polvo de ladrillo, 10 andén con rieles, 11 damero de mármol, 12 granito, 13 plataforma de andén, 14 baldosa crema del hall de Retiro, 15 lo pinta el lugar (costanera/pisos.ts) · borde: seto, anden, marmol, balaustrada */ suelos: [P2, P2, 4 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15, string][];
+  /** piso y borde propios de un lugar, de punto a punto: 8 baldosa, 9 polvo de ladrillo, 10 andén con rieles, 11 damero de mármol, 12 granito, 13 plataforma de andén, 14 baldosa crema del hall de Retiro, 15 lo pinta el lugar (costanera/pisos.ts) · borde: seto, bambu, anden, marmol, balaustrada */ suelos: [P2, P2, 4 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15, string][];
+  /** tramos con la vereda izquierda sin árboles, para que se vea lo que hay atrás */ despejada?: [P2, P2][];
   /** tramos (s) de vereda con jacarandás */ jacarandas: P2[];
   /** carteles grandes que cambian: índice del cartel y [texto, fondo, letra, bajada] */ publicidad: Record<number, [string, string, string, string]>;
   /** carteles chicos propios (desde el 16); si no hay, van los de la Costanera */ chicos?: [string, string, string, string][];
@@ -54,15 +55,20 @@ const CHC: [string, string, string, string][] = [
   ['PELIGRO', '#ffd21f', '#101010', 'vías en desuso · no pasar'], ['ZONA FISCAL', '#f3efe2', '#a3161a', 'puerto · acceso restringido'], ['REMISES 24 HS', '#e4561b', '#ffffff', 'viajes al centro'], ['POLLERÍA DOÑA MARTA', '#f2b705', '#8c0f14', 'pollo entero · milanesas'],
   ['CASCO OBLIGATORIO', '#0a5ea8', '#ffffff', 'área de carga'], ['ELECTRÓNICA JR', '#7a0f8c', '#ffffff', 'reparo celulares'], ['SALTEÑAS', '#c8201c', '#ffe9a8', 'de carne y de pollo'], ['PAMPERA', '#0d2c6b', '#ffffff', ''],
   ['CANAL 14', '#7a0f8c', '#ffffff', 'EN VIVO'], ['FRENO', '#f4f4f0', '#101010', ''], ['VAMOS TITO', '#f6d21a', '#14306e', ''], ['¡AGUANTE LA CHATA!', '#ffffff', '#c01f1f', 'peña de Lanús Este'], ['PRENSA', '#111111', '#ffffff', ''], ['LARGADA', '#e5121f', '#ffffff', 'GRAN PREMIO EXPLOSIVO']];
-/** De la 31 a los lagos: Recoleta, Retiro abandonado, Villa 31, puerto, Costanera, Aeroparque, Hipódromo y Palermo */
+/** De la 31 a los lagos: Recoleta, vías y taller de Retiro, Barrio 31, Castillo, Costanera, Aeroparque, Palermo y Libertador */
 const COSTANERA: Zona = {
   id: 'costanera', plano: [-2560, -1640, 2760, 2420], ocupa: [-2420, -1560, 5020, 3860], sombra: [-2460, -1560, 2660, 2360], agua: true, horizonte: [0, 700, 5200], suelo: 4300, detalle: 1.6, mar: [-4300, -4300, 4300, 4300], cubos: [[-820, -2.4, 200], [1100, -2.4, 520], [200, -2.4, -560], [-2020, -2.4, -90]],
-  baldosa: [], jacarandas: [[230, 420], [14950, 15100], [16250, 16400]],
-  miradores: [[[1090, 648], [830, 487]], [[230, 72], [125, -3]], [[50, -260], [-130, -428]], [[-240, -522], [-430, -728]], [[-500, -808], [-580, -880]], [[-1640, 190], [-1545, 157]], [[-1500, 145], [-1425, 160]], [[-1290, 225], [-1190, 257]]],
-  suelos: [[[1500, 2070], [2288, 2160], 4, ''], [[2283, 2088], [2293, 1632], 0 as number as 8 /* asfalto, con las medianeras del barrio */, 'murito'], /* Aeroparque: hall, plataforma y pista, hangares */ [[-820, -1058], [-1318, -1358], 15, 'cristal'], [[-1318, -1358], [-1345, -610], 15, 'plastico'], /* Hipódromo: arena y palos blancos */ [[-1965, -337], [-1932, 200], 15, 'blanca'], /* Rosedal: rejita verde de los lagos */ [[-1770, 325], [-618, 652], 0 as number as 8, 'verja'], /* Jardín Japonés: granza, tablas y baranda roja */ [[-618, 652], [-735, 889], 15, 'roja']],
+  baldosa: [], jacarandas: [[200, 400], [15490, 15670], [15830, 15970]],
+  despejada: [[[-110, -424], [-560, -900]]],
+  miradores: [[[1240, 745], [870, 497]], [[20, -310], [-130, -428]], [[-240, -510], [-440, -740]], [[-500, -818], [-560, -900]], [[-1640, 190], [-1545, 148]], [[-1500, 145], [-1425, 163]], [[-1290, 215], [-1190, 253]]],
+  // lo que va fuera de la calle tiene el piso real del lugar; el 0 con borde es asfalto con el borde de ahí
+  suelos: [[[1578, 2114], [2036, 2081], 4, ''], /* el taller */ [[2036, 2081], [2229, 2174], 15, 'plastico'], [[2229, 2174], [2270, 2110], 4, ''], [[2270, 2110], [2400, 1492], 0 as number as 8 /* asfalto, con las medianeras del barrio */, 'murito'],
+    /* Aeroparque: vereda, hall, plataforma, pista y pasto */ [[-845, -1183], [-868, -1190], 8, 'plastico'], [[-868, -1190], [-1131, -1204], 15, 'cristal'], [[-1131, -1204], [-392, -158], 15, 'plastico'],
+    /* Costa Salguero: pabellón, parque, puente y Parque Carrasco */ [[712, 467], [66, -264], 15, 'plastico'],
+    /* Hipódromo: arena y palos blancos */ [[-1722, -116], [-1772, -69.5], 15, 'plastico'], [[-1772, -69.5], [-2184, 62], 15, 'blanca'], /* por adentro de la Tribuna Oficial, el portón y el empedrado */ [[-2184, 62], [-2252, 178], 15, 'plastico'], /* Rosedal: rejita verde de los lagos */ [[-1770, 316], [-1000, 446], 0 as number as 8, 'verja'], /* la vuelta al Planetario, por las lajas del parque */ [[-988, 428], [-866, 342], 15, 'verja'], /* Jardín Japonés: piedritas y cañas bajas, para ver el lago */ [[-556, 761.5], [-598, 759], 15, 'plastico'], [[-598, 759], [-769, 900], 15, 'bambu'], [[-769, 900], [-786, 966], 15, 'seto'], /* explanada de la Biblioteca */ [[226, 1938], [357, 1827], 8, 'balaustrada'], /* la sala de lectura */ [[357, 1827], [375.5, 1808], 15, 'marmol'], [[375.5, 1808], [440, 1740], 8, 'balaustrada']],
   publicidad: { ...VIALES, 13: ['ESTA NOCHE EXPLOTA', '#10103a', '#ff8a1c', 'final en vivo desde los lagos'] },
   chicos: CHC,
-  inicios: [[985, 1753, 'largada'], [1290, 1935, 'avenida'], [1465, 2058, 'estacion'], [2300, 1712, 'puerto'], [2405, 1465, 'puerto'], [1230, 745, 'avenida'], [560, 360, 'carritos'], [-60, -370, 'carritos'], [-590, -890, 'estacion'], [-1410, -555, 'avenida'], [-1760, -215, 'estacion'], [-1935, 360, 'parque'], [-1860, 397, 'estacion'], [-1040, 415, 'parque'], [-948, 320, 'estacion'], [-705, 100, 'parque'], [-650, 570, 'estacion'], [-710, 1022, 'avenida'], [-675, 1625, 'parque'], [-320, 1724, 'centro'], [255, 1905, 'parque'], [590, 1572, 'estacion']],
+  inicios: [[900, 1712, 'largada'], [1300, 1950, 'avenida'], [1560, 2108, 'estacion'], [2272, 2100, 'estacion'], [1328, 808, 'avenida'], [712, 467, 'estacion'], [58, -268, 'carritos'], [-60, -386, 'carritos'], [-784, -1154, 'estacion'], [-448, -147, 'avenida'], [-760, 65, 'parque'], [-1450, -168, 'avenida'], [-1716, -122, 'estacion'], [-2252, 178, 'avenida'], [-1855, 390, 'estacion'], [-988, 428, 'estacion'], [-866, 342, 'parque'], [-572, 765, 'estacion'], [-786, 966, 'avenida'], [172, 1604, 'centro'], [222, 1938, 'parque'], [530, 1566, 'estacion']],
 };
 const ZONAS: Partial<Record<IdZona, Zona>> = { puerto_madero: MADERO, nueve_julio: NUEVE, costanera: COSTANERA };
 /** zona que se está armando */

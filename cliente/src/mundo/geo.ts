@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 export type RGB = [number, number, number];
-/** rugosidad, metal, emisión (0..0.7 = siempre encendido; >0.75 = sigue a los faroles), superficie (0 lisa, .2 chapa acanalada, .4 hormigón, .6 lona o media sombra, .8 revoque) */
+/** rugosidad, metal, emisión (0..0.7 = siempre encendido; >0.75 = sigue a los faroles), superficie (0 lisa, .03 granito, .06 hojas de seto, .09 madera, .2 chapa acanalada, .4 hormigón, .6 lona o media sombra, .8 revoque) */
 export type Mat = [number, number, number, number?];
 export type V3 = [number, number, number];
 export const SECTOR = 220;
@@ -77,9 +77,10 @@ export class Sectores {
   medio(x: number, z: number) { return (this.mitad ??= new Sectores(110, Sectores.medioAlcance)).en(x, z); }
   /** celulares: los sectores fusionados también se apagan lejos (0 = nunca) */
   tope = 0;
-  elegir(x: number, z: number) { if (this.tope) for (const m of this.mallas) { const b = m.geometry.boundingSphere!; m.visible = Math.hypot(b.center.x - x, b.center.z - z) < this.tope + b.radius; } for (const m of this.mitad?.mallas ?? []) { const b = m.geometry.boundingSphere!; m.visible = Math.hypot(b.center.x - x, b.center.z - z) < this.mitad!.alcance + b.radius * 0.6; } for (const m of this.detalle?.mallas ?? []) { const b = m.geometry.boundingSphere!; m.visible = Math.hypot(b.center.x - x, b.center.z - z) < this.detalle!.alcance + b.radius * 0.6; } }
+  private sombra = false;
+  elegir(x: number, z: number) { if (this.tope) for (const m of this.mallas) { const b = m.geometry.boundingSphere!; m.visible = Math.hypot(b.center.x - x, b.center.z - z) < this.tope + b.radius; } for (const m of this.mitad?.mallas ?? []) { const b = m.geometry.boundingSphere!, d = Math.hypot(b.center.x - x, b.center.z - z); m.visible = d < this.mitad!.alcance + b.radius * 0.6; /* la sombra de un cesto a más de una cuadra no se nota y costaba dibujarlo dos veces */ if (this.mitad!.sombra) m.castShadow = d < b.radius + 55; } for (const m of this.detalle?.mallas ?? []) { const b = m.geometry.boundingSphere!; m.visible = Math.hypot(b.center.x - x, b.center.z - z) < this.detalle!.alcance + b.radius * 0.6; } }
   en(x: number, z: number) { const k = Math.floor(x / this.lado) + ',' + Math.floor(z / this.lado); let m = this.mapa.get(k); if (!m) this.mapa.set(k, (m = new Malla())); return m; }
-  construir(mat: THREE.Material, grupo: THREE.Object3D, nombre: string, sombra = true) { for (const [k, m] of this.mapa) { if (!m.n) continue; const o = new THREE.Mesh(m.geometria(), mat); o.name = nombre + k; o.castShadow = sombra; o.receiveShadow = true; o.matrixAutoUpdate = false; grupo.add(o); this.mallas.push(o); } this.mapa.clear(); this.detalle?.construir(mat, grupo, 'detalle_', false); this.mitad?.construir(mat, grupo, 'medio_'); }
+  construir(mat: THREE.Material, grupo: THREE.Object3D, nombre: string, sombra = true) { this.sombra = sombra; for (const [k, m] of this.mapa) { if (!m.n) continue; const o = new THREE.Mesh(m.geometria(), mat); o.name = nombre + k; o.castShadow = sombra; o.receiveShadow = true; o.matrixAutoUpdate = false; grupo.add(o); this.mallas.push(o); } this.mapa.clear(); this.detalle?.construir(mat, grupo, 'detalle_', false); this.mitad?.construir(mat, grupo, 'medio_'); }
 }
 export async function cargarModelos(): Promise<Map<string, Modelo>> {
   const [L, b] = await Promise.all([fetch('/modelos/utileria.json').then((r) => r.json()) as Promise<{ nombre: string; o: number; v: number; i: number }[]>, fetch('/modelos/utileria.bin').then((r) => r.arrayBuffer())]), M = new Map<string, Modelo>();
