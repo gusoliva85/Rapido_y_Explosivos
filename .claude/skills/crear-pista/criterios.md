@@ -27,6 +27,7 @@ Un puente o sendero peatonal real se puede ensanchar, pero está donde está (14
 - Una trampa cada 150 a 250 m, repartidas y con mecánicas mezcladas (129, 139). Es algo real de esa calle, deja siempre un carril libre y se ve venir (5, 12).
 - Nunca donde se aterriza de un salto (114).
 - SÚPER: cambia cerca de 1/5 de la vuelta sin alargarla (22, 132), rompe la calle misma y parece un accidente (131), lo pesado cae pesado (144), deja secuela (143) y no va pegada a otra (133).
+- Pega unos 2 s antes de que llegue la persona y agarra a los que van adelante (200). Lo que la provoca (avión, tren, cúpula) se ve venir, cae con peso y queda tirado a la vista (201 a 204).
 - El camino que abre es lo que quedó roto: escombros, sin calle marcada, con flechas luminosas y pilares (121, 127). La parte rota dura (146).
 - Muy cerca de la largada nadie llega con las tres cargas: a menos de 2,5 km no sirve en una carrera de una vuelta.
 
@@ -46,3 +47,5 @@ Un puente o sendero peatonal real se puede ensanchar, pero está donde está (14
 - Nada fantasioso para "decorar": ni planetas gigantes ni arcos de neón.
 - Todo a escala contra el auto (70). Gente de cuerpo entero, haciendo algo, a distancia (106).
 - Monumentos iluminados de noche como en la realidad.
+- Sonido: completar `cliente/src/datos/sonido.ts` con los tramos bajo techo y los pisos propios (199).
+- Atajos tapados por barricada con luz (190); divisiones sin punta (191); lo liviano no traba (186).

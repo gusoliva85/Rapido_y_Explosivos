@@ -13,7 +13,7 @@ const FICHAS: Record<Accion, Ficha> = {
   sobrepaso: { nombre: '¡SUBISTE!', color: '#ff9bd2', d: 'M12 22V4M4 12l8-8 8 8' },
 };
 /** segundos: respiro antes de soltar la pelotita (un contravolante no corta el derrape en dos) y vuelo. Sumados, lo que se atrasa la barra: menos de 0,6 */
-const RESPIRO = 0.14, VUELO = 0.46, ESTELA = 26, COLA = 0.62 /* parte del vuelo que ocupa la estela */, PUNTOS = 1000 /* una barra */, ALTO = 3.7, QUEDA = 2 /* segundos que el cartel sigue a la vista después de terminar */, LUZ = '#63cdff';
+const RESPIRO = 0.14, VUELO = 0.46, ESTELA = 26, COLA = 0.62 /* parte del vuelo que ocupa la estela */, PUNTOS = 1000 /* una barra */, ALTO = 3.7, GRANDE = 1.4 /* tamaño del trazo de luz y del destello al llegar (regla 194) */, QUEDA = 2 /* segundos que el cartel sigue a la vista después de terminar */, LUZ = '#63cdff';
 interface Cartel { k: Accion; f: Ficha; n: HTMLElement; caja: HTMLElement; nom: Element; pts: Element; estado: 'no' | 'vivo' | 'sale'; /** total ya soltado o cobrado */ enviado: number; /** total al aparecer */ base: number; quieto: number; lugar: number; ve: number; texto: string; llena: boolean; solto: boolean; an: Animation | null }
 interface Pelota { monto: number; x: number; y: number; t: number; /** se gastó en el aire: se apaga */ apaga: number }
 
@@ -91,11 +91,11 @@ export class Acciones {
       const v = 1 - p.apaga, q: [number, number][] = []; for (let i = 0; i <= ESTELA; i++) q.push(this.lugar(p, p.t - (i / ESTELA) * COLA, fx, fy));
       // tubo de neón: resplandor ancho y suave, y adentro trazos cada vez más finos y más blancos. Se afina en las dos puntas: no hay cabeza ni bola
       const an = (i: number) => Math.sin(Math.PI * Math.min(1, ((i + 0.6) / ESTELA) * 3) / 2) * (1 - i / ESTELA) ** 1.1;
-      for (let i = 0; i < ESTELA; i++) { const R = 0.9 + 2.9 * an(i); g.globalAlpha = 0.42 * v * an(i); g.drawImage(this.luz, q[i][0] - R, q[i][1] - R, 2 * R, 2 * R); }
+      for (let i = 0; i < ESTELA; i++) { const R = (0.9 + 2.9 * an(i)) * GRANDE; g.globalAlpha = 0.42 * v * an(i); g.drawImage(this.luz, q[i][0] - R, q[i][1] - R, 2 * R, 2 * R); }
       for (const [color, w, op] of [['#0f9bff', 0.85, 0.5], ['#5fd2ff', 0.52, 0.9], ['#ffffff', 0.27, 1]] as const) { // cinta de una pieza: bordes lisos y un solo relleno por capa
-        g.fillStyle = color; g.globalAlpha = op * v; g.beginPath(); for (const s of [1, -1]) for (let k = 0; k <= ESTELA; k++) { const i = s > 0 ? k : ESTELA - k, a = q[Math.max(0, i - 1)], b = q[Math.min(ESTELA, i + 1)], l = Math.hypot(a[0] - b[0], a[1] - b[1]) || 1, f = (w * an(i) * s) / l; g.lineTo(q[i][0] + (b[1] - a[1]) * f, q[i][1] + (a[0] - b[0]) * f); } g.closePath(); g.fill(); }
+        g.fillStyle = color; g.globalAlpha = op * v; g.beginPath(); for (const s of [1, -1]) for (let k = 0; k <= ESTELA; k++) { const i = s > 0 ? k : ESTELA - k, a = q[Math.max(0, i - 1)], b = q[Math.min(ESTELA, i + 1)], l = Math.hypot(a[0] - b[0], a[1] - b[1]) || 1, f = (w * GRANDE * an(i) * s) / l; g.lineTo(q[i][0] + (b[1] - a[1]) * f, q[i][1] + (a[0] - b[0]) * f); } g.closePath(); g.fill(); }
     }
-    for (let i = 0; i < this.chispazos.length; i++) { const c = this.chispazos[i]; c.t += dt / 0.38; if (c.t >= 1) { this.chispazos.splice(i--, 1); continue; } const R = 2.2 + 2.6 * c.t; g.globalAlpha = (1 - c.t) ** 1.5; g.drawImage(this.luz, c.x - R * 1.5, c.y - R * 0.75, R * 3, R * 1.5); g.drawImage(this.luz, c.x - R * 0.6, c.y - R * 0.6, R * 1.2, R * 1.2); }
+    for (let i = 0; i < this.chispazos.length; i++) { const c = this.chispazos[i]; c.t += dt / 0.38; if (c.t >= 1) { this.chispazos.splice(i--, 1); continue; } const R = (2.2 + 2.6 * c.t) * GRANDE; g.globalAlpha = (1 - c.t) ** 1.5; g.drawImage(this.luz, c.x - R * 1.5, c.y - R * 0.75, R * 3, R * 1.5); g.drawImage(this.luz, c.x - R * 0.6, c.y - R * 0.6, R * 1.2, R * 1.2); }
     g.globalAlpha = 1;
   }
 }

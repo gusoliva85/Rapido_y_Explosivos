@@ -6,12 +6,14 @@ import { Malla, az, type Mat, type RGB, type V3 } from './geo';
 import { materialSolido, type Uniformes } from './materiales';
 import { ROMPIBLES, toca, type TipoRompible } from './rompibles-tipos';
 
+/** hasta acá es una cosa liviana, y cuánta velocidad pueden sacar todas juntas por segundo */
+const LIVIANO = 0.025, TOPE_LEVE = 0.012;
 const TOPE = 40 /* puestos por zona: cada uno es un vec4 de uniforme */, ZONA = 170, HIERRO: RGB = [0.05, 0.052, 0.056], MADERA: RGB = [0.27, 0.14, 0.06], BLA: RGB = [0.62, 0.61, 0.57], MT: Mat = [0.45, 0.5, 0], PI: Mat = [0.5, 0, 0], LONA: Mat = [0.85, 0, 0, 0.6], MA: Mat = [0.8, 0, 0];
 /** colores de toldos y sombrillas, siempre con blanco */
 const TOLDOS: RGB[] = [[0.6, 0.03, 0.03], [0.03, 0.26, 0.55], [0.03, 0.32, 0.13], [0.72, 0.36, 0.02]];
 interface Item { t: TipoRompible; x: number; y: number; z: number; ru: number; zona: Zona; i: number; roto: number }
 interface Zona { x: number; z: number; r: number; S: Malla; piv: number[]; n: number; u: THREE.Vector4[]; m: THREE.Mesh | null; /** ruta de una SÚPER: hasta que no se abre, no están */ ruta: string }
-export interface GolpeRompible { t: TipoRompible; x: number; y: number; z: number; /** por cuánto se multiplica la velocidad */ factor: number; ruido: [string, number] }
+export interface GolpeRompible { t: TipoRompible; x: number; y: number; z: number; /** por cuánto se multiplica la velocidad */ factor: number; /** sillas, valijas, conos: vuelan sin sacudir al auto (regla 186) */ liviano: boolean; ruido: [string, number] }
 
 /** tiro libre con un pique y algo de roce, resuelto con cuentas: mismo resultado a cualquier cantidad de cuadros por segundo */
 const VUELO = `
@@ -97,11 +99,14 @@ export class Rompibles {
       for (const v of Z.u) v.set(-1, 0, 0, 0); const mat = meter(materialSolido(U, bajo), 'rompible' + bajo, true), m = (Z.m = new THREE.Mesh(g, mat)); if (!bajo) m.customDepthMaterial = meter(new THREE.MeshDepthMaterial({ side: THREE.DoubleSide }), 'rompible_sombra', false); m.castShadow = !bajo; m.receiveShadow = true; m.matrixAutoUpdate = false; m.name = 'rompibles'; grupo.add(m); Z.S = new Malla(); Z.piv = [];
     }
   }
-  private g: GolpeRompible = { t: 'mesa', x: 0, y: 0, z: 0, factor: 1, ruido: ['golpe', 0.4] };
+  /** lo que cada auto viene perdiendo por cosas livianas: se olvida de a poco */ private gasto = new WeakMap<object, { t: number; v: number }>();
+  private g: GolpeRompible = { t: 'mesa', x: 0, y: 0, z: 0, factor: 1, liviano: true, ruido: ['golpe', 0.4] };
   /** Se fija si un auto se llevó algo puesto y lo hace saltar. Devuelve el golpe (el mismo objeto siempre: leerlo en el momento) o nada. */
   tocar(e: { x: number; y: number; z: number; vx: number; vz: number; rumbo: number }): GolpeRompible | null {
-    if (!this.U) return null; let g: GolpeRompible | null = null; for (const Z of this.zonas) { if (Z.ruta && !this.abiertas.has(Z.ruta)) continue; if (Math.hypot(e.x - Z.x, e.z - Z.z) > Z.r + 6 || Math.hypot(e.vx, e.vz) < 2) continue;
-      for (const q of this.items) { if (q.zona !== Z || q.roto >= 0 || Math.abs(e.y - q.y) > 2.5 || !toca(q.t, q.x, q.z, q.ru, e.x, e.z, e.rumbo)) continue; q.roto = this.U.uTiempo.value; Z.u[q.i].set(q.roto, e.vx, e.vz, (q.i * 1.37) % 6); const R = ROMPIBLES[q.t]; if (!g) { g = this.g; g.factor = 1; } g.factor *= 1 - R.frena; g.t = q.t; g.x = q.x; g.y = q.y + 0.8; g.z = q.z; g.ruido = R.ruido; } }
+    if (!this.U) return null; let g: GolpeRompible | null = null, leve = 0; for (const Z of this.zonas) { if (Z.ruta && !this.abiertas.has(Z.ruta)) continue; if (Math.hypot(e.x - Z.x, e.z - Z.z) > Z.r + 6 || Math.hypot(e.vx, e.vz) < 2) continue;
+      for (const q of this.items) { if (q.zona !== Z || q.roto >= 0 || Math.abs(e.y - q.y) > 2.5 || !toca(q.t, q.x, q.z, q.ru, e.x, e.z, e.rumbo)) continue; q.roto = this.U.uTiempo.value; Z.u[q.i].set(q.roto, e.vx, e.vz, (q.i * 1.37) % 6); const R = ROMPIBLES[q.t]; if (!g) { g = this.g; g.factor = 1; g.liviano = true; } if (R.frena > LIVIANO) { g.factor *= 1 - R.frena; g.liviano = false; } else leve += R.frena; g.t = q.t; g.x = q.x; g.y = q.y + 0.8; g.z = q.z; g.ruido = R.ruido; } }
+    // cincuenta sillas seguidas no pueden frenar cincuenta veces: entre todas sacan como mucho TOPE_LEVE, que se recupera en un segundo
+    if (g && leve) { const T = this.U.uTiempo.value; let q = this.gasto.get(e); if (!q) this.gasto.set(e, (q = { t: T, v: 0 })); q.v = Math.max(0, q.v - Math.max(0, T - q.t) * TOPE_LEVE); q.t = T; const saca = Math.min(leve, TOPE_LEVE - q.v); q.v += saca; g.factor *= 1 - saca; }
     return g;
   }
   /** vuelven a estar enteros cuando nadie mira: lejos de la cámara y después de un rato */

@@ -5,7 +5,7 @@ export const PASO = 2; // metros entre muestras
 export interface Ruta {
   id: string; n: number; largo: number; cerrada: boolean; abierta: boolean;
   x: Float32Array; y: Float32Array; z: Float32Array; tx: Float32Array; tz: Float32Array;
-  ancho: Float32Array; curva: Float32Array; // curvatura con signo (1/m), + = dobla a la derecha
+  ancho: Float32Array; /** cuánto sube el piso por metro hacia la derecha: 0 salvo en losas torcidas */ incl: Float32Array; /** agujeros que se esquivan, en metros de la ruta y de costado */ pozos: Pozo[]; curva: Float32Array; // curvatura con signo (1/m), + = dobla a la derecha
   vacio: Uint8Array;
   /** calle partida que se salta, con derrumbe o chapas abajo: sólo aspecto */
   labio: Uint8Array;
@@ -17,19 +17,23 @@ export interface Ruta {
   madre?: Ruta; ma: number; mb: number;
   /** ruta alterna: metros sobre la principal, desde `desde`, que equivalen a cada muestra */
   sp?: Float32Array;
+  /** atajo: metro en que ya se despegó del todo a la ida, y las dos trompas de la isla que lo separa de la calle (centro, y hacia dónde mira la que viene de frente) */
+  boca?: number; trompas?: { x: number; z: number; tx: number; tz: number; ancho: number }[];
   /** muestras que dibuja el módulo de efectos y no el mundo */
   propio: Uint8Array;
 }
+/** `resto`: la misma forma, como la mira la IA para rodearla */
+export interface Pozo { s0: number; s1: number; izq: number; der: number; resto: Obstaculo }
 /** lo que hace falta saber de un auto para medirle distancias */
 export interface EnRuta { ruta: string; s: number; sPrincipal: number }
 /** distancia de algo a lo que este auto no puede llegar por donde va */
 export const LEJOS = 1e6;
-export interface Muestra { x: number; y: number; z: number; tx: number; tz: number; ancho: number; curva: number; pendiente: number; vacio: boolean }
+export interface Muestra { x: number; y: number; z: number; tx: number; tz: number; ancho: number; curva: number; pendiente: number; vacio: boolean; incl: number; /** cómo cambia la inclinación por metro */ tuerce: number }
 export interface Proyeccion { ruta: Ruta; s: number; sPrincipal: number; lateral: number; /** >0 = fuera del corredor */ exceso: number; m: Muestra }
 
 function trazar(pts: PuntoRuta[], cerrada: boolean): Omit<Ruta, 'id' | 'abierta' | 'desde' | 'hasta' | 'ma' | 'mb'> {
   const P: number[][] = []; let a = 16;
-  for (const p of pts) { a = p[2] ?? a; P.push([p[0], p[1], a, p[3] ?? 0]); }
+  for (const p of pts) { a = p[2] ?? a; P.push([p[0], p[1], a, p[3] ?? 0, p[4] ?? 0]); }
   const N = P.length, q = (i: number) => (cerrada ? P[((i % N) + N) % N] : P[Math.max(0, Math.min(N - 1, i))]);
   const fino: number[][] = [];
   for (let i = 0; i < (cerrada ? N : N - 1); i++) { // Catmull-Rom centrípeto: sin rulos en puntos desparejos
@@ -44,23 +48,23 @@ function trazar(pts: PuntoRuta[], cerrada: boolean): Omit<Ruta, 'id' | 'abierta'
         m1 *= d2; m2 *= d2; const t2 = t * t, t3 = t2 * t;
         r.push((2 * t3 - 3 * t2 + 1) * p1[c] + (t3 - 2 * t2 + t) * m1 + (-2 * t3 + 3 * t2) * p2[c] + (t3 - t2) * m2);
       }
-      r.push(p1[2] + (p2[2] - p1[2]) * t, p1[3] + (p2[3] - p1[3]) * t); fino.push(r);
+      r.push(p1[2] + (p2[2] - p1[2]) * t, p1[3] + (p2[3] - p1[3]) * t, p1[4] + (p2[4] - p1[4]) * t); fino.push(r);
     }
   }
   fino.push(cerrada ? fino[0].slice() : P[N - 1].slice());
   const ac = [0]; for (let i = 1; i < fino.length; i++) ac.push(ac[i - 1] + Math.hypot(fino[i][0] - fino[i - 1][0], fino[i][1] - fino[i - 1][1]));
   const largo = ac[ac.length - 1], n = cerrada ? Math.round(largo / PASO) : Math.round(largo / PASO) + 1, paso = largo / (cerrada ? n : n - 1);
-  const F = () => new Float32Array(n), x = F(), y = F(), z = F(), tx = F(), tz = F(), ancho = F(), curva = F();
+  const F = () => new Float32Array(n), x = F(), y = F(), z = F(), tx = F(), tz = F(), ancho = F(), incl = F(), curva = F();
   for (let i = 0, j = 0; i < n; i++) {
     const s = Math.min(largo, i * paso); while (j < ac.length - 2 && ac[j + 1] < s) j++;
     const t = (s - ac[j]) / Math.max(1e-6, ac[j + 1] - ac[j]), A = fino[j], B = fino[j + 1];
-    x[i] = A[0] + (B[0] - A[0]) * t; z[i] = A[1] + (B[1] - A[1]) * t; ancho[i] = A[2] + (B[2] - A[2]) * t; y[i] = A[3] + (B[3] - A[3]) * t;
+    x[i] = A[0] + (B[0] - A[0]) * t; z[i] = A[1] + (B[1] - A[1]) * t; ancho[i] = A[2] + (B[2] - A[2]) * t; y[i] = A[3] + (B[3] - A[3]) * t; incl[i] = A[4] + (B[4] - A[4]) * t;
   }
   const v = (i: number) => (cerrada ? (i + n) % n : Math.max(0, Math.min(n - 1, i)));
   for (let i = 0; i < n; i++) { const dx = x[v(i + 1)] - x[v(i - 1)], dz = z[v(i + 1)] - z[v(i - 1)], l = Math.hypot(dx, dz) || 1; tx[i] = dx / l; tz[i] = dz / l; }
   // derecha = (-tz, tx): mirando al sur (0,1), la derecha es el oeste (-1,0)
   for (let i = 0; i < n; i++) { const a = v(i - 3), b = v(i + 3); curva[i] = (tx[a] * tz[b] - tz[a] * tx[b]) / (6 * paso); }
-  return { n, largo, cerrada, fondo: Math.min(0, ...y), x, y, z, tx, tz, ancho, curva, vacio: new Uint8Array(n), labio: new Uint8Array(n), propio: new Uint8Array(n) };
+  return { n, largo, cerrada, fondo: Math.min(0, ...y), x, y, z, tx, tz, ancho, incl, pozos: [], curva, vacio: new Uint8Array(n), labio: new Uint8Array(n), propio: new Uint8Array(n) };
 }
 
 const CELDA = 24;
@@ -86,11 +90,19 @@ export class Pista {
       if (M) { r.madre = M; r.ma = this.cercana(M, p0[0], p0[1]) * this.paso(M); r.mb = this.cercana(M, p1[0], p1[1]) * this.paso(M); const k = (M.hasta - M.desde) / M.largo; r.desde = M.desde + r.ma * k; r.hasta = M.desde + r.mb * k; }
       else { r.desde = this.sDe(p0[0], p0[1]); r.hasta = this.sDe(p1[0], p1[1]); if (def.cerrado && r.hasta < r.desde) r.hasta += this.principal.largo; }
       for (const [lista, marca] of [[a.vacios, r.vacio], [a.labio, r.labio]] as const) for (const [u, w] of lista ?? []) { const i = this.cercana(r, u[0], u[1]), j = this.cercana(r, w[0], w[1]); for (let k = Math.min(i, j); k <= Math.max(i, j); k++) marca[k] = 1; }
+      for (const q of a.pozos ?? []) { const p = this.paso(r), i = this.cercana(r, ...q.de), j = this.cercana(r, ...q.a), c = (i + j) >> 1, o = (q.izq + q.der) / 2; r.pozos.push({ s0: i * p, s1: j * p, izq: q.izq, der: q.der, resto: { x: r.x[c] - r.tz[c] * o, z: r.z[c] + r.tx[c] * o, rumbo: Math.atan2(r.tx[c], r.tz[c]), largo: (j - i) * p, ancho: q.der - q.izq, alto: 1, desde: 0 } }); }
       for (const [u, w] of a.propios ?? []) { const i = this.cercana(r, u[0], u[1]), j = this.cercana(r, w[0], w[1]); r.propio.fill(1, Math.min(i, j), Math.max(i, j) + 1); }
-      r.sp = this.equivalencia(r); this.rutas.push(r); this.indexar(this.rutas.length - 1);
+      if (a.abierta && !M) this.redondear(r); r.sp = this.equivalencia(r); this.rutas.push(r); this.indexar(this.rutas.length - 1);
     }
     for (const r of this.rutas) this.porId.set(r.id, r);
     this.sLargada = this.sDe(def.largada[0], def.largada[1]);
+  }
+  /** Un atajo se despega de la calle de a poco y dejaba una cuña filosa en el medio. Se ensancha contra la calle hasta que la isla tiene `TROMPA` metros, y ahí arranca redondeada: se ve de lejos y se pasa por cualquiera de los dos lados. */
+  private redondear(r: Ruta) {
+    const TROMPA = 4.2, P = this.principal, R = TROMPA, paso = this.paso(r), aire: number[] = [], lado: number[] = []; for (let i = 0; i < r.n; i++) { let m = Infinity, l = 0; for (let j = 0; j < P.n; j++) { const dx = P.x[j] - r.x[i], dz = P.z[j] - r.z[i]; if (Math.abs(dx) > 40 || Math.abs(dz) > 40) continue; const d = Math.hypot(dx, dz) - (P.ancho[j] + r.ancho[i]) / 2; if (d < m) { m = d; l = dx * -r.tz[i] + dz * r.tx[i] > 0 ? 1 : -1; } } aire.push(m); lado.push(l); }
+    const suma = new Float32Array(r.n); r.trompas = [];
+    for (const d of [1, -1]) { let i = d > 0 ? 0 : r.n - 1; const va = () => i >= 0 && i < r.n; while (va() && aire[i] <= 0) i += d; while (va() && aire[i] < TROMPA) { suma[i] = aire[i]; i += d; } if (!va()) return; const i0 = i, l = lado[i0], o = l * (r.ancho[i0] / 2 + aire[i0] / 2); r.trompas.push({ x: r.x[i0] - r.tz[i0] * o, z: r.z[i0] + r.tx[i0] * o, tx: r.tx[i0] * d, tz: r.tz[i0] * d, ancho: aire[i0] }); for (let q = 0; q < R && va(); q += paso, i += d) suma[i] = Math.max(0, aire[i] - Math.sqrt(R * R - (R - q) ** 2)); if (d > 0) r.boca = i * paso; }
+    for (let i = 0; i < r.n; i++) if (suma[i] > 0) { const o = (lado[i] * suma[i]) / 2; r.x[i] += -r.tz[i] * o; r.z[i] += r.tx[i] * o; r.ancho[i] += suma[i]; }
   }
   get largo() { return this.principal.largo; }
   ruta(id: string) { return this.porId.get(id) ?? this.principal; }
@@ -103,7 +115,7 @@ export class Pista {
   }
   private saltos = new Map<Ruta, number>();
   /** s sobre la principal del punto más cercano */
-  sDe(x: number, z: number) { return this.cercana(this.principal, x, z) * this.paso(this.principal); }
+  sDe(x: number, z: number, r = this.principal) { return this.cercana(r, x, z) * this.paso(r); }
   private paso(r: Ruta) { return r.largo / (r.cerrada ? r.n : r.n - 1); }
   envolver(s: number) { const L = this.largo; return this.def.cerrado ? ((s % L) + L) % L : Math.max(0, Math.min(L, s)); }
   /** distancia con signo a→b por el camino más corto */
@@ -113,8 +125,10 @@ export class Pista {
     let u = s / p; if (r.cerrada) u = ((u % r.n) + r.n) % r.n; else u = Math.max(0, Math.min(r.n - 1.0001, u));
     const i = Math.floor(u), j = r.cerrada ? (i + 1) % r.n : Math.min(r.n - 1, i + 1), t = u - i, k = (a: Float32Array) => a[i] + (a[j] - a[i]) * t;
     const tx = k(r.tx), tz = k(r.tz), l = Math.hypot(tx, tz) || 1;
-    return { x: k(r.x), y: k(r.y), z: k(r.z), tx: tx / l, tz: tz / l, ancho: k(r.ancho), curva: k(r.curva), pendiente: (r.y[j] - r.y[i]) / p, vacio: r.vacio[i] === 1 };
+    return { x: k(r.x), y: k(r.y), z: k(r.z), tx: tx / l, tz: tz / l, ancho: k(r.ancho), curva: k(r.curva), pendiente: (r.y[j] - r.y[i]) / p, vacio: r.vacio[i] === 1, incl: k(r.incl), tuerce: (r.incl[j] - r.incl[i]) / p };
   }
+  /** el agujero que hay en ese lugar de la ruta. `m` lo agranda a lo largo (para mirar adelante) y `c` a los costados */
+  pozo(r: Ruta, s: number, lateral: number, m = 0, c = 0): Pozo | null { for (const q of r.pozos) if (s > q.s0 - m && s < q.s1 + m && lateral > q.izq - c && lateral < q.der + c) return q; return null; }
   sPrincipalDe(r: Ruta, s: number) { return r === this.principal ? s : this.envolver(r.desde + this.enTabla(r, s)); }
   private enTabla(r: Ruta, s: number) { const u = Math.max(0, Math.min(r.n - 1.0001, s / this.paso(r))), i = Math.floor(u), t = r.sp!; return t[i] + (t[i + 1] - t[i]) * (u - i); }
   /** Donde la alterna todavía va encima de la calle de la que sale (o ya volvió), el avance es el mismo en las dos: si no, al pasar de una a otra saltaba hasta 57 m y con él los puestos. En el medio se reparte parejo. */

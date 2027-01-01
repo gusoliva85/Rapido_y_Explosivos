@@ -19,7 +19,7 @@ Segunda versión (25/12): la primera pasaba **al lado** de los lugares y era muy
 | Santa Fe y Libertador | recta larga y curvas encadenadas | Palacio Paz, Círculo Militar |
 | **Estación Retiro** | arriba de los rieles, rampa a la plataforma, hall de la boletería y salida por la puerta del frente | trenes a los dos lados, nave de hierro, boletería, el tren que arranca al lado |
 | **Torre de los Ingleses** | rodeo cerrado por el sur | el reloj de cerca |
-| **Plaza San Martín** | bordea la barranca y Malvinas, sube la escalinata, cruza la plaza por las baldosas, da la vuelta al pie del monumento y baja a Florida | San Martín a caballo, Kavanagh, Malvinas, gomero |
+| **Plaza San Martín** | bordea la barranca y Malvinas, sube la escalinata, cruza la plaza por lajas claras con pétalos de jacarandá, da la vuelta al pie del monumento y baja a Florida | San Martín a caballo, Kavanagh, Malvinas, gomero |
 | Florida | peatonal angosta, vidrieras pegadas a la pista | Harrods, puestos de diarios |
 | **Galerías Pacífico** | se entra por el arco, se baja la rampa de las escaleras, se da la vuelta en el subsuelo y se sube a Florida | hall, patio de comidas, **fuente de granito** bajo la cúpula, locales de ropa |
 | Esquina de Florida y Corrientes | atajo opcional por la vereda, rompiendo mesas y puestos (166 m) | toldos, flores, diarios |
@@ -28,7 +28,7 @@ Segunda versión (25/12): la primera pasaba **al lado** de los lugares y era muy
 | Diagonal Norte | recta en diagonal | cúpulas, fachadas iguales |
 | **Plaza de Mayo** | una sola vuelta, amplia, pegada a la Casa Rosada | Catedral, Casa Rosada, Pirámide, Cabildo |
 | Av. de Mayo | recta con una S al cruzar la 9 de Julio | cafés, el Quijote, Palacio Barolo |
-| **Congreso** | por el medio de la plaza y trepada a la explanada | Monumento a los Dos Congresos, Palacio, columnas |
+| **Congreso** | Avenida de Mayo dobla a Rivadavia como en la realidad y los carteles desvían a la plaza: cordón, baranda baja, polvo de ladrillo con eje de lajas y bancos, cruce de Virrey Cevallos y otra baranda; después las rejas del palacio, la rampa de siempre y rejas al bajar | Monumento a los Dos Congresos, Palacio, columnas |
 | Rivadavia | recta de regreso | |
 
 ## Trampas comunes (31 en la vuelta y 10 en los caminos nuevos)

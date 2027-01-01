@@ -12,7 +12,7 @@ export class Tejido {
   pano(a: V3, b: V3, c: V3, d: V3, w: number, h: number, u0 = 0) { const n = this.pos.length / 3; this.pos.push(...a, ...b, ...c, ...d); this.uv.push(u0, 0, u0 + w, 0, u0 + w, h, u0, h); this.idx.push(n, n + 1, n + 2, n, n + 2, n + 3); }
   construir(grupo: THREE.Object3D, noche: number): THREE.Mesh | null {
     if (!this.idx.length) return null; const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(this.pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(this.uv, 2)); g.setIndex(this.idx); g.computeBoundingSphere();
-    const k = 0.5 - 0.36 * noche, m = new THREE.MeshBasicMaterial({ color: new THREE.Color(k, k * 1.02, k * 1.03), transparent: true, depthWrite: false, side: THREE.DoubleSide });
+    const k = 0.5 - 0.36 * noche, m = new THREE.MeshBasicMaterial({ color: new THREE.Color(k, k * 1.02, k * 1.03), transparent: true, depthWrite: false, forceSinglePass: true, side: THREE.DoubleSide });
     m.onBeforeCompile = (s) => { s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vTj;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvTj=uv;'); s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec2 vTj;\n${TEJIDO}`).replace('#include <color_fragment>', 'diffuseColor.a*=tejido(vTj)*.95;'); }; m.customProgramCacheKey = () => 'tejido';
     const M = new THREE.Mesh(g, m); M.name = 'alambrado'; M.matrixAutoUpdate = false; M.renderOrder = 61; grupo.add(M); return M;
   }

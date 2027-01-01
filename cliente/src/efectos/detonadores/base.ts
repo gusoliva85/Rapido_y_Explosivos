@@ -52,6 +52,7 @@ export abstract class Base implements Detonable {
     P.push({ x, z, radio: nucleo, desde: TC - 0.05, hasta: TC + 0.3, tipo: 'letal', fuerza: 1 });
     const rompe = (m: ReturnType<typeof pi.muestra>, k: number, ve: boolean) => { const d = Math.hypot(m.x - x, m.z - z); if (d > tramo && k > boca) return; const radio = m.ancho / 2 + 9, t = TC + Math.min(0.24, d / 1000) /* corre desde el golpe para afuera */; this.impacto!.push({ x: m.x, z: m.z, radio }); P.push({ x: m.x, z: m.z, radio, desde: t, hasta: t + 0.14, tipo: 'letal', fuerza: 1 });
       if (ve && d > 45) { const l = Math.sin(k) * m.ancho * 0.3, X = m.x - m.tz * l, Z = m.z + m.tx * l, y = m.y; this.en(t, () => { F.derrumbe(X, y, Z, 9, 11, 9, 3, 6); F.explosion(X, y + 1.5, Z, 1.3, { semilla: 420 + k, mudo: true, escombros: 14, humo: 0.4, onda: false }); }); } };
+    for (let k = -64; k < 0; k += 16) rompe(pi.muestra(pi.envolver(a + k)), k, k % 32 === 0); // los que le llevan unos metros al que la tira, y todavía no llegaron al desvío
     for (let k = 0; k <= L; k += 16) rompe(pi.muestra(pi.envolver(a + k)), k, k % 32 === 0);
     for (let k = 40; k < Math.min(500, r.largo - 20); k += 16) rompe(pi.muestra(k, r.id), k, k % 48 === 40); /* el camino nuevo lo abre el golpe: el que ya se había metido queda abajo */
     P.push({ x, z, radio: sacudon, desde: TC + 0.4, hasta: TC + 0.9, tipo: 'onda', fuerza: 18 });

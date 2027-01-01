@@ -44,6 +44,8 @@ export class Controles {
     const h = (detonar ? 1 : 0) | (sup ? 2 : 0); if (h === this.hab) return; this.hab = h;
     this.bDet.classList.toggle('listo', detonar); this.bSup.classList.toggle('listo', sup);
   }
+  /** la SÚPER quedó tirada: el botón revienta en luz y se apaga */
+  activada() { this.bSup.animate([{ transform: 'scale(1)', filter: 'brightness(3)' }, { transform: 'scale(1.5)', filter: 'brightness(2.4)', offset: 0.3 }, { transform: 'scale(1)', filter: 'brightness(1)' }], { duration: 520, easing: 'ease-out' }); }
   /** Equivale a apretar DETONAR o SÚPER; lo usa el HUD cuando tocan el rombo en pantalla. */
   pedir(nivel: 1 | 2) { if (!this.activo) return; if (nivel === 2) this.flanco.super = true; else this.flanco.detonar = true; }
   /** Vibración del mando o del teléfono. fuerza 0..1 */

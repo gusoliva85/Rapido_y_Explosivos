@@ -7,7 +7,7 @@ const yo = L.agregar('yo', 'Vos', auto, 0, null, true, 0), ia = new PilotoIA(aut
 let minima = 3, nan = false, muertes = 0, antes = 0, lento = 0;
 for (let t = 0; t < MIN * 60; t += dt) {
   const q = ia.decidir(yo.e, [yo.e], pista, D, dt, 3), v = Math.hypot(yo.e.vx, yo.e.vz), despacio = Math.floor(t / 90) % 2 === 0; if (despacio && v > 16) { q.entrada.acelerar = 0; lento += dt; } // tramos a paso de paseo y tramos a fondo
-  for (const n of [2, 1]) { const o = L.ofertaDe(yo, n); if (!o) continue; ofrecidas.add(o.d.def.id); L.pedirDetonacion(o.d.def.id, yo); }
+  for (const n of [2, 1]) { const o = L.ofertaDe(yo, n); if (!o) continue; ofrecidas.add(o.d.def.id); if (n === 2) L.pedirSuper(o.d.def.id, yo); else L.pedirDetonacion(o.d.def.id, yo); }
   L.paso(dt, q.entrada); if (L.ofertaDe(yo)) minima = Math.min(minima, yo.energia); if (!Number.isFinite(yo.e.x + yo.e.z + yo.progreso)) { nan = true; break; } if (yo.e.destruido > 0 && antes <= 0) muertes++; antes = yo.e.destruido;
 }
 const S = def.detonadores.filter((d) => d.nivel === 2).length; probar('no termina nunca', !fin && L.fase === 'corriendo', `${(yo.progreso / pista.largo).toFixed(1)} vueltas en ${MIN} min`); probar('la posición no se rompe', !nan); probar('se ofrecen trampas sin rivales', voladas.size - supers.size > 5, `${voladas.size - supers.size} distintas`); probar('se pueden tirar todas las SÚPER', supers.size === S, `${supers.size} de ${S}: ${[...supers].join()}`); L.paso(dt, { acelerar: 0, frenar: 0, direccion: 0, derrape: false }); probar('la barra vuelve a estar llena', yo.energia === 3 && !yo.superUsada); probar('da vueltas', yo.progreso > pista.largo, `${muertes} choques`);

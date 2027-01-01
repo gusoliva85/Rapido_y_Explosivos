@@ -23,8 +23,10 @@ export interface Contexto {
 // ---------- Circuitos ----------
 export type IdZona = 'puerto_madero' | 'aeroparque' | 'mercado_central' | 'parque_ciudad' | 'villa_31' | 'caballito' | 'nueve_julio' | 'costanera';
 export type Horario = 'amanecer' | 'dia' | 'atardecer' | 'noche';
-/** [x, z, ancho?, altura?]; si se omiten, se heredan ancho del punto anterior y altura 0 */
-export type PuntoRuta = [number, number, number?, number?];
+/** [x, z, ancho?, altura?, inclinación?]; si se omiten, se heredan ancho del punto anterior y altura 0. Inclinación: cuánto sube el piso por cada metro hacia la derecha (losas torcidas) */
+export type PuntoRuta = [number, number, number?, number?, number?];
+/** agujero en el piso: entre qué puntos del camino, y de qué a qué costado (metros desde el eje, + = derecha). El que pasa por arriba se cae y se destruye */
+export type DefPozo = { de: [number, number]; a: [number, number]; izq: number; der: number };
 export interface DefRutaAlterna {
   id: string;
   nombre: string;
@@ -32,6 +34,8 @@ export interface DefRutaAlterna {
   abierta: boolean; // estado al largar
   /** tramos sin piso (saltos), de punto a punto en planta */
   vacios?: [[number, number], [number, number]][];
+  /** pedazos de piso que faltan, sin ocupar todo el ancho: se esquivan */
+  pozos?: DefPozo[];
   /** donde la calle se parte y se salta, pero abajo hay derrumbe y no vacío: es sólo aspecto */
   labio?: [[number, number], [number, number]][];
   /** ramal de otra alterna: se abre junto con ella, y sus puntas caen sobre ESA ruta (cubierta o bodega: elige el que maneja) */
@@ -182,7 +186,7 @@ export interface ConfigCarrera {
 }
 export interface FilaPosicion { id: string; nombre: string; puesto: number; jugador: boolean; eliminado: boolean; tiempo: number; distancia: number; /** en línea: se fue antes de terminar */ abandono?: boolean; /** en línea: aspecto del piloto de esa persona */ piloto?: string }
 export interface ResultadoCarrera { config: ConfigCarrera; filas: FilaPosicion[]; puesto: number; creditos: number; destrozos: number; mejorVuelta: number }
-export interface EstadoHUD { /** a cuántos destroza la SÚPER si se tira ahora */ agarra?: number;
+export interface EstadoHUD { /** la SÚPER ya está apretada y sale sola cuando se está llegando */ armada?: boolean; /** a cuántos destroza la SÚPER si se tira ahora */ agarra?: number;
   velocidad: number; // km/h
   energia: number; // 0..3 cargas (fraccional)
   superUsada: boolean;

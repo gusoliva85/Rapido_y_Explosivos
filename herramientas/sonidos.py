@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
 """Arma los choques, las explosiones y la música del juego con grabaciones libres.
-Uso: python3 -I herramientas/sonidos.py <carpeta con los originales de freesound, <número>.mp3> [--musica <carpeta con los temas>]
+Uso: python3 -I herramientas/sonidos.py <carpeta con los originales de freesound, <número>.mp3> [--musica <carpeta con los temas>] [--solo <expresión>]
+`--solo`: arma nada más que los que coinciden (ej. "restos|hondo|piso"). Lo que pide un original que no está en la carpeta se saltea y se avisa.
 Los originales y sus licencias están en docs/CREDITOS.md. Necesita numpy y ffmpeg.
 Regla 33: UNA grabación buena, casi sin tocar. Nada de fuegos artificiales estirados, puertas de auto ni saturación."""
-import subprocess, sys, numpy as np
+import re, subprocess, sys, numpy as np
 from pathlib import Path
-SR, O = 44100, Path(sys.argv[1]); PUB = Path(__file__).resolve().parent.parent / 'cliente/public'; crudos = {}
+SR, O = 44100, Path(sys.argv[1]); PUB = Path(__file__).resolve().parent.parent / 'cliente/public'; crudos = {}; faltan = set(); SOLO = sys.argv[sys.argv.index('--solo') + 1] if '--solo' in sys.argv else ''
 def leer(f): return np.frombuffer(subprocess.run(['ffmpeg', '-v', 'error', '-i', str(f), '-f', 'f32le', '-ac', '2', '-ar', str(SR), '-'], capture_output=True, check=True).stdout, np.float32).reshape(-1, 2).astype(float)
 def norm(x): return x / max(1e-9, np.abs(x).max())
 def filtro(x, g):
@@ -15,6 +16,7 @@ paso_alto = lambda fc, o=4: lambda f: (f / fc) ** o / (1 + (f / fc) ** o)
 paso_bajo = lambda fc, o=4: lambda f: 1 / (1 + (f / fc) ** o)
 def toma(n, desde, dura, v=1.0, cae=0.0, sostiene=0.0, golpe=True):
     """Un pedazo de la grabación `n` a velocidad `v`. `golpe`: arranca justo en el impacto. `cae`: segundos en que se apaga, después de `sostiene`."""
+    if n not in crudos and not (O / f'{n}.mp3').exists(): faltan.add(n); return np.zeros((int(dura * SR), 2)) + 1e-6
     if n not in crudos: crudos[n] = leer(O / f'{n}.mp3')
     x = crudos[n][int(desde * SR):int((desde + dura) * SR)]
     if golpe: e = np.abs(x).max(1); x = x[max(0, int(np.argmax(e > e[:int(.3 * SR)].max() * .5)) - 60):]
@@ -38,6 +40,8 @@ def limitar(x, db):
     for i, v in enumerate(m): s = max(v, 1 + (s - 1) * k); g[i] = s
     return x / np.convolve(np.pad(g, (w // 2, w - w // 2 - 1), 'edge'), np.ones(w) / w, 'valid')[:, None]
 def guardar(x, nombre, cola, sube=0.0, canales=2, kbps=128):
+    if faltan: print(f'{nombre:20} no: falta el original {sorted(faltan)}'); faltan.clear(); return
+    if SOLO and not re.search(SOLO, nombre): return
     x = limitar(filtro(x, paso_alto(30)), sube)
     if canales == 1: x = x.mean(1, keepdims=True)
     x = norm(x); e = np.abs(x).max(1); x = x[max(0, int(np.argmax(e > .1)) - 40):].copy(); x[:40] *= np.linspace(0, 1, 40)[:, None]; b = int(cola * SR); x[-b:] *= np.cos(np.linspace(0, np.pi / 2, b))[:, None] ** 2; f = PUB / f'sonidos/{nombre}.mp3'; nivel = .92
@@ -90,8 +94,38 @@ G(cuerpo(color(toma(212689, 0, 2.8), 0, 3, 2), .1), 'agua_1', .8, 2); G(color(to
 G(color(peso(.2, .7), 2), 'aterrizaje_1', .3, 2, 1, 96)
 # --- raspón: chapa contra chapa, y el bucle que suena mientras el auto va pegado a la pared
 for i, d in enumerate((2.93, 6.0), 1): G(color(toma(675850, d, 1.1, .85, .35, .3), 3, 0, -6), f'raspon_{i}', .4, 3, 1, 96)
-x = color(crudos[675850][int(5.1 * SR):int(8.7 * SR)], 3, 0, -8); m = int(.6 * SR); u = np.linspace(0, 1, m)[:, None]; y = x[:-m].copy(); y[:m] = y[:m] * np.sqrt(u) + x[-m:] * np.sqrt(1 - u); y = limitar(filtro(np.concatenate([y] * 3), paso_alto(40)), 6)[len(y):2 * len(y)]
-subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'f32le', '-ac', '1', '-ar', str(SR), '-i', '-', '-c:a', 'flac', str(PUB / 'sonidos/bucle_raspado_1.flac')], input=(norm(y.mean(1)) * .8).astype(np.float32).tobytes(), check=True)  # sin mp3: el mp3 agrega un silencio y se nota la vuelta
+def bucle(x, nombre, sr=SR, mezcla=.6):
+    """Bucle sin costura, en FLAC: el mp3 agrega un silencio y se nota la vuelta."""
+    m = int(mezcla * SR); u = np.linspace(0, 1, m)[:, None]; y = x[:-m].copy(); y[:m] = y[:m] * np.sqrt(u) + x[-m:] * np.sqrt(1 - u); y = limitar(filtro(np.concatenate([y] * 3), paso_alto(40)), 6)[len(y):2 * len(y)]
+    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'f32le', '-ac', '1', '-ar', str(SR), '-i', '-', '-ar', str(sr), '-sample_fmt', 's16', '-c:a', 'flac', str(PUB / f'sonidos/bucle_{nombre}_1.flac')], input=(norm(y.mean(1)) * .8).astype(np.float32).tobytes(), check=True); print(f'bucle_{nombre}  {len(y) / SR:.2f} s')
+toma(675850, 0, .1)
+if not faltan and re.search(SOLO, 'bucle_raspado'): bucle(color(crudos[675850][int(5.1 * SR):int(8.7 * SR)], 3, 0, -8), 'raspado')
+faltan.clear()
+# --- capas del choque (regla 195). El golpe sigue siendo UNA grabación: `hondo` va en el mismo instante pero sólo con lo que está abajo de 130 Hz, y los `restos` entran después, cuando el golpe ya se oyó.
+for i, (v, cae) in enumerate([(.7, .22), (.6, .3), (.8, .17)], 1): G(filtro(toma(449062, .6, 1.2, v, cae, .05), paso_bajo(130, 4)), f'hondo_{i}', .3, 2, 1, 96)
+def restos(n, desde, seg, v=1., cae=.35, sost=.25, alto=180, db=0): return color(filtro(toma(n, desde, seg, v, cae, sost), paso_alto(alto)), 0, 0, db)
+for i, a in enumerate([(703248, .9, 1.5, 1, .4, .3), (530209, .25, 1.3, .82, .35, .5, 180, -3), (703247, 1.1, 1.6, 1.08, .4, .3), (675911, 3.15, 1.3, .95, .35, .3)], 1): G(restos(*a), f'restos_chapa_{i}', .5, 2, 1, 96)
+for i, a in enumerate([(675854, 3.45, 1.4, 1, .4, .4), (675854, .2, 1.3, 1.06, .35, .35), (675854, 1.45, 1.4, .94, .4, .35)], 1): G(restos(*a, 300, -3), f'restos_vidrio_{i}', .5, 1, 1, 96)
+for i, a in enumerate([(655368, 2.25, 1.5, .9, .4, .5), (655368, 3.1, 1.4, 1, .4, .4), (655368, 4.1, 1.3, .85, .35, .4)], 1): G(restos(*a, 120, -3), f'restos_piedra_{i}', .5, 2, 1, 96)
+for i, a in enumerate([(66780, 0, 1.1, .85, .3, .3), (856631, 0, 1.1, .8, .35, .4), (66780, 0, 1.0, 1.05, .25, .25)], 1): G(restos(*a, 120, -2), f'restos_madera_{i}', .4, 2, 1, 96)
+for i, a in enumerate([(321671, .6, 1.0, 1.2, .25, .2), (321671, 9.1, 1.0, 1.1, .25, .25), (321671, 4.0, .9, 1.3, .25, .2)], 1): G(restos(*a, 250, 0), f'restos_hojas_{i}', .4, 2, 1, 96)
+# --- más versiones de cada golpe, para que no se repitan: los otros impactos de las mismas grabaciones
+G(color(capas(1.5, (toma(675911, 2.75, 1.5, .97, .45, .35), 1, 0), (peso(.35, .85), .8, 0)), 4, -2, -1), 'choque_fuerte_4', .6, 4)
+G(color(capas(1.7, (toma(346299, 3.6, 1.7, .86, .45, .35), 1, 0), (peso(.35, .75), .7, 0)), 4, -1, -2), 'choque_fuerte_5', .7, 4)
+G(color(capas(1.3, (toma(675911, 3.7, 1.3, .9, .3, .25), 1, 0), (peso(.25, .9), .7, 0)), 3, 0, -4), 'choque_medio_4', .5, 4)
+G(color(capas(1.2, (toma(420356, 0, 1.2, 1.06, .28, .2), 1, 0), (peso(.25, 1), .8, 0)), 3, 0, -5), 'choque_medio_5', .5, 4)
+for i, (n, d, v, b) in enumerate([(675911, 3.7, .95, .9), (420356, 0, 1, 1)], 4): G(color(capas(.45, (filtro(toma(n, d, .45, v, .07, .04), paso_bajo(1300, 3)), 1, 0), (peso(.08, b), .7, 0)), 2, 0, 0), f'choque_leve_{i}', .2, 1, 1, 96)
+for i, (v, cae) in enumerate([(.62, .22), (.8, .18)], 2): G(color(peso(cae, v), 2), f'aterrizaje_{i}', .3, 2, 1, 96)
+# --- pisos: cubiertas reales sobre ripio y sobre adoquín, y pasto que se aplasta. Se aplanan para que el bucle no suba y baje
+def parejo(x): e = np.sqrt(np.maximum(filtro((x ** 2).mean(1, keepdims=True).repeat(2, 1), lambda f: 1 / (1 + (f / 1.2) ** 4)), 1e-9)); return x / e
+if re.search(SOLO, 'piso_bucle'):
+    for n, a, b, nom, alto, bajo in ((251662, 4, 8.6, 'tierra', 90, 7000), (528562, 4.6, 8.8, 'adoquin', 70, 7000)):
+        toma(n, 0, .1)
+        if not faltan: bucle(filtro(parejo(crudos[n][int(a * SR):int(b * SR)]), lambda f: paso_alto(alto)(np.maximum(f, 1)) * paso_bajo(bajo)(f)), nom, 22050)
+        faltan.clear()
+    toma(321671, 0, .1)
+    if not faltan: L = int(4.2 * SR); bucle(filtro(parejo(sum(crudos[321671][int(d * SR):int(d * SR) + L] for d in (.3, 4.1, 7.7, 9.9, 13.2, 15.6))), lambda f: paso_alto(200)(np.maximum(f, 1)) * paso_bajo(8000)(f)), 'pasto', 22050)  # seis pasadas encimadas: se borran las pisadas
+    faltan.clear()
 if '--musica' in sys.argv:
     M = Path(sys.argv[sys.argv.index('--musica') + 1])  # nivel parejo entre temas; los puntos de vuelta están en cliente/src/audio/musica.ts
     for n, f in (('adrenalina', 'm_hyper.wav'), ('pulso', 'm_dnb.mp3'), ('epica', 'm_boss.wav'), ('suspenso', 'm_perpetual.mp3')):

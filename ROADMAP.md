@@ -136,6 +136,7 @@ Estados: `[ ]` pendiente · `[~]` en curso · `[x]` hecho y verificado. Al cierr
 - [x] Costanera con las cuatro súper: los rivales también las tiran (en 3 de cada 4 carreras), siempre a la vista; dificultad media en puesto 3; más desniveles, clubes y marinas sobre el río, ribera pegada al camino (reglas 80 a 91). Un juez aparte aprobó la parte visual
 - [x] Costanera, parte 2: Costanera, Aeroparque e Hipódromo; súper del avión
 - [x] Costanera, parte 3: lagos con el tren elevado, Planetario, Jardín Japonés, Las Heras y Biblioteca; súper del tren y del Planetario
+- [x] Quinta lista (1/1/2027, reglas 205 a 211): SÚPER que avisa que se activó, carteles sólo si se pasa, Illia con huecos, tren con guías, Planetario más corto y por el Jardín Japonés
 - [ ] **PARADA: Gustavo prueba la vuelta completa de la Costanera con las cuatro SÚPER**
 - [x] Manejo nuevo según `docs/FISICAS_Y_MANEJO.md`, con el anterior guardado en `respaldo/manejo-v1` y elegible en Opciones
 - [ ] **PARADA: Gustavo prueba el manejo nuevo** y lo compara con el clásico
@@ -191,9 +192,16 @@ Estados: `[ ]` pendiente · `[~]` en curso · `[x]` hecho y verificado. Al cierr
 - [x] Segunda lista: entrada del Hipódromo, Jardín Japonés como el real, Derecho de piedra, SÚPER siempre al alcance, cosas que vuelan en los lugares que se atraviesan (reglas 174 a 180)
 - [x] Gustavo probó la segunda corrección y pidió la tercera lista
 - [x] Tercera lista: edificios completos, nada suelto salvo donde él pide, filas de asientos en Aeroparque y el Colón, Jardín Japonés como sus fotos, costados de Derecho y plataforma ancha (reglas 175 y 181 a 185)
-- [ ] **PARADA: Gustavo prueba la tercera corrección (también en el celular)**
+- [x] **PARADA: Gustavo probó la tercera corrección** ("mejoró bastante, me gusta mucho cómo quedó"; pidió la cuarta lista)
+- [x] Cuarta lista, «De la 31 a los lagos»: lo liviano no frena ni sacude; Retiro con la avenida derecho y desvío a la reja; Costa Salguero real por adentro con Comic Con; Club de Pescadores con más presencia; primera parte de los lagos con vista, flores, senderos y puentecitos; agua más celeste; atajos tapados con barricada que se rompe y tiene luz; divisiones sin punta filosa
+- [x] Cuarta lista, 9 de Julio (31/12): pisos y plantas nuevos en Plaza San Martín y Plaza del Congreso (los cercos parecen papel); entrada a la Plaza del Congreso con la calle que sigue y desvío por carteles, rompiendo rejas o bancos; rejas reales del Congreso para subir y para bajar (la rampa no se toca); mejores leones y figuras del Congreso; repaso de texturas viejas en todo el circuito
+- [x] Barra de explosiones: se larga en cero, por andar no se carga, se llena mucho más despacio y el trazo de luz es más grande (regla 194). Rivales reajustados en las tres pistas para que la dificultad siga igual con menos trampas
+- [x] Costa Salguero rehecho (1/1): calle interna real, un salón grande y Comic Con de anime con personajes propios (reglas 188 y 195). Cómo estaba antes: rama local `respaldo-2026-12-31`
+- [x] Sonido (1/1): choques por capas, versiones, la explosión manda, eco por lugar, pisos y marchas (reglas 196 a 199)
+- [x] Tres SÚPER de la Costanera rehechas sobre el boceto aprobado (1/1): avión que aterriza y va a los hangares, tren que descarrila y se cruza por los coches, bola del Planetario que rueda; todas las SÚPER de las tres pistas pegan a tiempo (reglas 200 a 204)
+- [ ] **PARADA: Gustavo prueba las tres SÚPER nuevas, la cuarta lista, Costa Salguero nuevo y los sonidos**
 - [ ] Barrio 31: aliviarlo un poco (llega a 921 mil triángulos en alto y 325 mil en bajo; el tope es 900 y 300)
-- [ ] «De la 31 a los lagos»: la dificultad tampoco separa los puestos (ya pasaba en la versión publicada)
+- [x] «De la 31 a los lagos»: la dificultad no separaba los puestos (ya pasaba en la versión publicada)
 - [ ] SÚPER del Obelisco: `prueba-rutas` marca 16 de 78 autos destruidos (ya pasaba en la versión publicada)
 - [ ] Decidir la súper de la autopista: está muy cerca de la largada y en una sola vuelta casi nadie junta las tres cargas
 - [ ] 9 de Julio: difícil y media dan casi el mismo puesto (3,5 y 3,7 en 72 carreras cada una; ya pasaba en la versión publicada). Decidir si se endurece el difícil
@@ -201,7 +209,7 @@ Estados: `[ ]` pendiente · `[~]` en curso · `[x]` hecho y verificado. Al cierr
 - [ ] Ver con Gustavo las sugerencias: que el carguero se hunda a la segunda vuelta y quede una sola pasada
 - [ ] Carguero, después de la súper: `prueba-paredes` marca bordes sin nada dibujado en la cubierta y la bodega
 - [ ] Aplicar las reglas 121 a 127 a las súper de Puerto Madero (torre y carguero)
-- [ ] Aplicar las reglas 121 a 127 a las súper de la Costanera (autopista en la Villa 31, avión, lagos y planetario)
+- [ ] Aplicar las reglas 121 a 127 a las súper de la Costanera (falta la autopista en la Villa 31; avión, tren y Planetario hechas)
 - [ ] Repasar con esa referencia los lugares que se atraviesan en Puerto Madero y la Costanera
 
 ## Fase 5 · Temporada

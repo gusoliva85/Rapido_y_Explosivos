@@ -3,7 +3,7 @@ import { COSTANERA } from './costanera.ts';
 const S = 0, N = Math.PI, E = Math.PI / 2, O = -Math.PI / 2; // rumbos
 export const CIRCUITOS: Record<string, DefCircuito> = {
   puerto_madero_diques: {
-    id: 'puerto_madero_diques', zona: 'puerto_madero', nombre: 'Puerto Madero', cerrado: true, holgura: -120, apuro: 0.2,
+    id: 'puerto_madero_diques', zona: 'puerto_madero', nombre: 'Puerto Madero', cerrado: true, holgura: 60, apuro: 0, sinMeta: { holgura: 260, apuro: 0 },
     largada: [-413, 180],
     principal: [
       // Av. Ing. Huergo / Madero hacia el norte (largada)
@@ -103,7 +103,7 @@ export const CIRCUITOS: Record<string, DefCircuito> = {
     despejar: [[-303, 20, 27], [-396, -60, 20], [-395, -30, 20], [104, -690, 30], [-622, -960, 14], [-303, 95, 11], [213.7, 869.7, 9], [204, 867.5, 9], [215.5, 902, 9], [206, 903, 9], [73.4, -935, 9], [-308, 560, 9]],
   },
   nueve_julio_obelisco: {
-    id: 'nueve_julio_obelisco', zona: 'nueve_julio', nombre: '9 de Julio · Vuelta del Obelisco', cerrado: true,
+    id: 'nueve_julio_obelisco', zona: 'nueve_julio', nombre: '9 de Julio · Vuelta del Obelisco', cerrado: true, holgura: 40, apuro: 0, sinMeta: { holgura: 220, apuro: 0 },
     largada: [13, 390],
     // 9 de Julio, Teatro Colón, Santa Fe, por adentro de la estación Retiro, vuelta a la Torre de los Ingleses, barranca de Plaza San Martín, Florida y las Galerías Pacífico, Corrientes, Diagonal Norte, una vuelta amplia a Plaza de Mayo, Av. de Mayo, Quijote, plaza y explanada del Congreso, Rivadavia
     principal: [

@@ -1,8 +1,9 @@
+import { Oidos } from '../datos/sonido';
 import * as THREE from 'three';
 import { crearMundo, type Mundo } from '../mundo/mundo'; // primero: ajusta la niebla de THREE para todos los materiales
 import { Rejas, SALIDA } from '../mundo/reserva';
 import { Puertas } from '../efectos/puertas';
-import { PUERTAS } from '../datos/puertas';
+import { barricadas, PUERTAS } from '../datos/puertas';
 import type { AutoVisual, ConfigCarrera, Contexto, Detonable, EstadoHUD, ResultadoCarrera } from '../nucleo/tipos';
 import { Pista } from '../nucleo/pista';
 import { CIRCUITOS } from '../datos/circuitos';
@@ -46,10 +47,10 @@ export class Partida {
 
   async cargar(avance: (p: number, t: string) => void) {
     ponerManejo(this.enlace ? 'nuevo' : guardado.opciones.manejo); // en línea, todos con la misma física
-    const def = CIRCUITOS[this.cfg.circuito]; this.pista = new Pista(def); const respiro = () => new Promise<void>((f) => setTimeout(f, 0));
+    const def = CIRCUITOS[this.cfg.circuito]; this.pista = new Pista(def); this.oidos = new Oidos(this.pista, this.cfg.circuito); const respiro = () => new Promise<void>((f) => setTimeout(f, 0));
     avance(0.05, 'Trazando el recorrido'); await respiro();
     avance(0.12, 'Levantando la ciudad'); { const p = this.pista.punto(this.pista.sLargada - 40); this.ctx.camara.position.set(p.x, p.y + 2, p.z); this.ctx.camara.lookAt(p.x + p.m.tx * 9, p.y + 1, p.z + p.m.tz * 9); this.ctx.camara.updateMatrixWorld(); } { const m = crearMundo(this.ctx, def, this.pista, this.cfg.horario); prepararLineas(this.pista); /* las cuentas del recorrido se hacen mientras bajan las texturas */ this.mundo = await m; } this.ctx.escena.add(this.mundo.grupo); await respiro();
-    avance(0.5, 'Colocando explosivos'); this.fx = await crearEspectaculo(this.ctx, def, this.pista); if (this.cfg.circuito === 'puerto_madero_diques') this.rejas = [new Rejas(this.mundo.grupo, this.pista, this.fx.fx), new Rejas(this.mundo.grupo, this.pista, this.fx.fx, undefined, SALIDA, false)]; if (PUERTAS[this.cfg.circuito]) this.puertas = new Puertas(this.mundo.grupo, this.pista, PUERTAS[this.cfg.circuito], this.fx.fx, this.cfg.horario === 'noche', this.ctx.calidad.nivel === 'bajo'); await respiro();
+    avance(0.5, 'Colocando explosivos'); this.fx = await crearEspectaculo(this.ctx, def, this.pista); if (this.cfg.circuito === 'puerto_madero_diques') this.rejas = [new Rejas(this.mundo.grupo, this.pista, this.fx.fx), new Rejas(this.mundo.grupo, this.pista, this.fx.fx, undefined, SALIDA, false)]; const vanos = [...(PUERTAS[this.cfg.circuito] ?? []), ...barricadas(this.pista)]; if (vanos.length) this.puertas = new Puertas(this.mundo.grupo, this.pista, vanos, this.fx.fx, this.cfg.horario === 'noche', this.ctx.calidad.nivel === 'bajo'); await respiro();
     this.fx.alSacudir = (s) => { this.cam.sacudir(s); const d = Math.hypot(s.x - this.ctx.camara.position.x, s.z - this.ctx.camara.position.z), f = s.fuerza / (1 + d / 60); this.post.impacto(Math.min(1, f)); this.con.vibrar(Math.min(1, f), 260); };
     this.fx.alSonar = this.mundo.enlace.sonar = (n, x, y, z, f) => void this.audio.efecto(n, x, y, z, f);
     this.hud.alLlegar = (nivel) => this.audio.efecto('menu_mover', undefined, undefined, undefined, 0.6, 1 + nivel * 0.17); this.hud.alLlenar = (n) => this.audio.efecto('energia_llena', undefined, undefined, undefined, n / 3); // suenan cuando la barra se estira, no antes
@@ -121,8 +122,8 @@ export class Partida {
     if ((this.pilotoAutomatico || enCine) && !j.termino) { const d = this.ia.decidir(j.e, this.estados, this.pista, this.fx.detonables, dt, j.energia); ent = { ...d.entrada }; if (this.pilotoAutomatico && d.detonar && L.tiempo > 9) L.pedirDetonacion(d.detonar, j); }
     const o1 = L.fase === 'corriendo' ? L.ofertaDe(j, 1) : null, o2 = L.fase === 'corriendo' ? L.ofertaDe(j, 2) : null;
     if ((o1?.d ?? null) !== this.ofrecida) { this.ofrecida = o1?.d ?? null; if (o1 && !enCine && !this.terminada) this.audio.efecto('aviso'); } // un tic: hay a quién tirarle
-    if (lee.super && o2) L.pedirDetonacion(o2.d.def.id, j); else if (lee.detonar && o1) L.pedirDetonacion(o1.d.def.id, j);
-    this.con.habilitar(!!o1, !!o2);
+    const armada = !!L.armada(j); if (lee.super && o2 && !armada) { if (L.pedirSuper(o2.d.def.id, j)) { this.hud.superActivada(); this.con.activada(); this.con.vibrar(0.7, 160); this.audio.efecto('energia_llena', undefined, undefined, undefined, 1, 1.5); this.audio.efecto('onda', undefined, undefined, undefined, 0.5); } } else if (lee.detonar && o1 && !armada /* la carga ya está puesta en la SÚPER */) L.pedirDetonacion(o1.d.def.id, j);
+    { const ya = !!L.armada(j); this.con.habilitar(!!o1 && !ya, !!o2 && !ya); }
     if (this.terminada && j.ia) j.e.vx *= 1 - dt * 0.35, j.e.vz *= 1 - dt * 0.35; // vuelta de honor: afloja
     if (this.enlace) { dt = this.alcanzar(dt, ent); this.enlace.traer(); }
     L.paso(dt, ent); this.portones(dt); if (this.enlace) { this.enlace.mandar(); this.losDemas(); }
@@ -180,7 +181,7 @@ export class Partida {
   private portones(dt: number) {
     const L = this.logica, cs = L.corredores, yo = L.jugador; let vivos = 0;
     // mesas y puestos: cada máquina frena sólo a los autos que maneja ella; los de afuera ya vienen frenados en su posición
-    for (const c of cs) { if (c.eliminado) continue; vivos++; if (c.e.destruido > 0) continue; const g = this.mundo.rompibles.tocar(c.e); if (!g) continue; if (!c.remoto) { c.e.vx *= g.factor; c.e.vz *= g.factor; } this.audio.efecto(g.ruido[0], g.x, g.y, g.z, g.ruido[1]); if (g.t !== 'pizarra') this.audio.efecto('golpe', g.x, g.y, g.z, 0.35); if (c.jugador) { this.cam.golpe(0.18); this.con.vibrar(0.35, 120); } }
+    for (const c of cs) { if (c.eliminado) continue; vivos++; if (c.e.destruido > 0) continue; const g = this.mundo.rompibles.tocar(c.e); if (!g) continue; if (!c.remoto) { c.e.vx *= g.factor; c.e.vz *= g.factor; } this.audio.efecto(g.ruido[0], g.x, g.y, g.z, g.ruido[1] * (g.liviano ? 0.7 : 1)); if (g.liviano) { if (c.jugador) this.con.vibrar(0.12, 50); continue; } if (g.t !== 'pizarra') this.audio.efecto('golpe', g.x, g.y, g.z, 0.35); if (c.jugador) { this.cam.golpe(0.18); this.con.vibrar(0.35, 120); } }
     this.mundo.enlace.ultima = L.fase !== 'cuenta' && (this.cfg.modo === 'eliminacion' ? vivos <= 2 : this.cfg.modo === 'carrera' && this.cfg.vueltas > 1 ? yo.vuelta >= this.cfg.vueltas : isFinite(L.meta) && yo.progreso >= L.meta * 0.75);
     if (!this.rejas.length && !this.puertas) return; for (let i = 0; i < cs.length; i++) this.enRejas[i].vivo = cs[i].e.destruido <= 0 && !cs[i].eliminado;
     let g: { fuerte: boolean; factor: number } | null = null; for (const r of this.rejas) g = r.actualizar(dt, this.enRejas) ?? g; g ??= this.puertas?.actualizar(dt, this.enRejas, this.ctx.camara.position) ?? null; if (g) { const e = this.logica.jugador.e; e.vx *= g.factor; e.vz *= g.factor; this.con.vibrar(g.fuerte ? 0.6 : 0.3, 160); }
@@ -196,7 +197,7 @@ export class Partida {
       }
       if (e.destruido > 0) this.fx.autoEnLlamas(e.x, e.y + 0.7, e.z, dt);
       for (const ev of c.eventos) {
-        if (ev.tipo === 'raspon' || ev.tipo === 'golpe') { this.fx.chispas(ev.x, ev.y, ev.z, -e.vx * 0.02, 0.5, -e.vz * 0.02, Math.min(1, ev.valor / 12)); if (ev.tipo === 'golpe') this.audio.choque(ev.valor, ev.x, ev.y, ev.z, c.jugador, ev.roce); else this.audio.efecto('raspon', ev.x, ev.y, ev.z, 0.4 + 0.6 * Math.min(1, ev.valor / 40)); if (c.jugador && ev.tipo === 'golpe') {
+        if (ev.tipo === 'raspon' || ev.tipo === 'golpe') { this.fx.chispas(ev.x, ev.y, ev.z, -e.vx * 0.02, 0.5, -e.vz * 0.02, Math.min(1, ev.valor / 12)); if (ev.tipo === 'golpe') this.audio.choque(ev.valor, ev.x, ev.y, ev.z, c.jugador, ev.roce, ev.roce === undefined ? undefined : this.oidos.borde(e.ruta, e.s)); else this.audio.efecto('raspon', ev.x, ev.y, ev.z, 0.4 + 0.6 * Math.min(1, ev.valor / 40)); if (c.jugador && ev.tipo === 'golpe') {
             if (ev.valor > 20 && v < ev.valor * 0.6) { // de punta contra algo: se siente el golpe y el tiempo se frena un instante
               const f = Math.min(1, ev.valor / 45); this.cam.golpe(0.55 + 0.45 * f); this.post.impacto(0.5 + 0.4 * f); this.lento = Math.max(this.lento, 0.22); this.con.vibrar(1, 320); this.fx.chispas(ev.x, ev.y, ev.z, 0, 1.4, 0, 1);
             } else if (ev.roce !== undefined || ev.valor > 4) { const f = ev.roce === undefined ? ev.valor - 4 : ev.valor; /* un toquecito entre autos no sacude la pantalla */ this.cam.golpe(Math.min(0.5, f / 40)); this.con.vibrar(Math.min(1, f / 15), 120); } } }
@@ -206,15 +207,16 @@ export class Partida {
     }
   }
   /** el tren que arranca en Retiro: último reloj oído y metros desde la última junta de riel */ private tren = { t: -1, m: 0 };
+  /** qué se pisa, bajo qué techo y contra qué se choca, según por dónde va */ private oidos!: Oidos;
   private sonido(dt: number) {
     const T = estadoTren, R = this.tren; if (T.t >= 0 && T.t !== R.t) { if (R.t < 0 || T.t < R.t) { R.m = 0; this.audio.efecto('bocina_barco', T.x, 3, T.z, 0.8, 2.2); this.audio.efecto('soplido', T.x, 1, T.z, 1.4, 0.6); } if ((R.m += T.v * dt) > 11.3) { R.m = 0; this.audio.efecto('golpe', T.x, 1, T.z, 0.5, 0.7); } } R.t = T.t;
     const cuenta = this.logica.fase === 'cuenta';
     for (const c of this.logica.corredores) {
       if (c.eliminado) continue; const roto = c.e.destruido > 0, k = this.cajas.get(c)!, v = Math.hypot(c.e.vx, c.e.vz);
-      k.actualizar(roto ? 0 : v, c.def.velMax, roto ? 0 : cuenta ? 0.15 : c.entrada.acelerar, dt, c.e.derrapando); this.audio.motor(c.id, k.rpm01, k.carga, c.e.x, c.e.y, c.e.z, c.jugador, motorDe(c.def));
+      k.actualizar(roto ? 0 : v, c.def.velMax, roto ? 0 : cuenta ? 0.15 : c.entrada.acelerar, dt, c.e.derrapando); this.audio.motor(c.id, k.rpm01, k.carga, c.e.x, c.e.y, c.e.z, c.jugador, motorDe(c.def), roto ? -1 : k.marcha);
     }
     const j = this.logica.jugador; for (const ev of j.eventos) if (ev.tipo === 'raspon') this.raspon = Math.min(1, ev.valor / 12); this.raspon = Math.max(0, this.raspon - dt * 4);
-    this.audio.rodar(Math.hypot(j.e.vx, j.e.vz), j.e.destruido > 0 ? 0 : j.e.derrapando, j.e.enPiso, this.raspon); this.audio.oyente(this.ctx.camara);
+    this.audio.rodar(Math.hypot(j.e.vx, j.e.vz), j.e.destruido > 0 ? 0 : j.e.derrapando, j.e.enPiso, this.raspon, this.oidos.suelo(j.e.ruta, j.e.s), this.oidos.techo(j.e.ruta, j.e.s, j.e.y)); this.audio.oyente(this.ctx.camara);
   }
   private aPantalla(x: number, y: number, z: number) { return this.proy.set(x, y, z).project(this.ctx.camara); }
   private ofrecida: Detonable | null = null;
@@ -224,12 +226,13 @@ export class Partida {
     h.velocidad = kmhVisible(v); h.energia = j.energia; h.superUsada = j.superUsada; h.puesto = j.puesto; h.total = L.corredores.length; h.vuelta = Math.min(j.vuelta, this.cfg.modo === 'carrera' ? this.cfg.vueltas : 99); h.vueltas = this.cfg.modo === 'carrera' ? this.cfg.vueltas : 0; h.tiempo = L.tiempo; h.modo = this.cfg.modo;
     h.cuentaEliminacion = L.proximaElim; h.enPeligro = this.cfg.modo === 'eliminacion' && L.fase === 'corriendo' && j.puesto === vivos; h.progreso = isFinite(L.meta) ? Math.max(0, Math.min(1, j.progreso / L.meta)) : 0; h.contramano = j.contramano > 0.8 && !L.libre; h.rebufo = j.e.rebufo; h.derrape = j.e.derrapando; h.acciones = j.acciones;
     const p = this.aPantalla(j.e.x - Math.sin(j.e.rumbo) * 2.3, j.e.y, j.e.z - Math.cos(j.e.rumbo) * 2.3); h.autoX = p.x * 0.5 + 0.5; h.autoY = 0.5 - p.y * 0.5;
-    if (o) { const m = this.pista.carril(o.def.ruta).muestra(o.s), q = this.aPantalla((o.def.x + m.x) / 2, m.y + 5, (o.def.z + m.z) / 2); this.obj.nombre = o.def.nombre; h.agarra = of?.agarra ?? 0; this.obj.nivel = o.def.nivel; this.obj.a = of?.a?.nombre; this.obj.queda = of?.a ? of.queda : undefined; this.obj.tarde = !!of?.tarde; this.obj.justo = !!of?.justo; this.obj.x = Math.max(0.08, Math.min(0.92, q.x * 0.5 + 0.5)); this.obj.y = Math.max(0.14, Math.min(0.6, 0.5 - q.y * 0.5)); this.obj.distancia = L.falta(j.e, o); h.objetivo = this.obj; } else { h.objetivo = null; h.agarra = 0; }
+    if (o) { const m = this.pista.carril(o.def.ruta).muestra(o.s), q = this.aPantalla((o.def.x + m.x) / 2, m.y + 5, (o.def.z + m.z) / 2); this.obj.nombre = o.def.nombre; h.agarra = of?.agarra ?? 0; this.obj.nivel = o.def.nivel; this.obj.a = of?.a?.nombre; this.obj.queda = of?.a ? of.queda : undefined; this.obj.tarde = !!of?.tarde; this.obj.justo = !!of?.justo; this.obj.x = Math.max(0.08, Math.min(0.92, q.x * 0.5 + 0.5)); this.obj.y = Math.max(0.14, Math.min(0.6, 0.5 - q.y * 0.5)); this.obj.distancia = L.falta(j.e, o); h.objetivo = this.obj; } else { h.objetivo = null; h.agarra = 0; } h.armada = !!L.armada(j); if (h.armada) h.objetivo = null;
     if (L.tiempo - this.tRap > 0.25 || j.puesto !== this.puestoAnt || !h.posiciones.length) { this.tRap = L.tiempo; this.puestoAnt = j.puesto; h.posiciones = L.filas(); }
     if (h.enPeligro && h.cuentaEliminacion < 5 && !this.alerta) { this.alerta = true; this.audio.efecto('aviso'); } else if (h.cuentaEliminacion > 5) this.alerta = false;
     // trampa común volada más cercana: se avisa mientras dure la detonación (los restos quedan fuera de la calzada)
     let cerca = 400; this.pel.nombre = '';
     for (const { d } of L.activas) { if (!this.lados.has(d.def.id)) continue; const q = L.falta(j.e, d); if (q > 0 && q < cerca) { cerca = q; this.pel.nombre = d.def.nombre; this.pel.distancia = q; this.pel.lado = this.lados.get(d.def.id)!; } }
+    { const r = this.pista.ruta(j.e.ruta); for (const q of r.pozos) { const d = q.s0 - j.e.s; if (d > 0 && d < Math.min(cerca, 190)) { const W = r.ancho[Math.round(q.s0 / (r.largo / (r.n - 1)))] / 2, i = q.izq > -W + 4, k = q.der < W - 4; cerca = d; this.pel.nombre = 'FALTA EL PISO'; this.pel.distancia = d; this.pel.lado = i && k ? 'ambos' : i ? 'izquierda' : k ? 'derecha' : null; } } }
     this.hud.peligro(this.pel.nombre && j.e.destruido <= 0 ? this.pel : null); if (L.fase === 'corriendo') this.hud.pasarPor(j.e.sPrincipal, j.e.ruta, j.e.s, Math.hypot(j.e.vx, j.e.vz));
     this.hud.actualizar(h, dt); this.hud.mapa.actualizar(this.pista, L.corredores, j, this.cfg.modo, L.meta, dt);
   }

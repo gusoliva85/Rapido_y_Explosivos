@@ -14,7 +14,11 @@
 .t-detonar{right:10px;bottom:78px}.t-super{right:76px;bottom:142px;width:96px;height:96px}.manual .t-detonar{bottom:88px}.manual .t-super{bottom:152px}
 .t-detonar svg,.t-super svg{width:26px;height:26px;fill:currentColor}.t-detonar b{font-size:17px}.t-super b{font-size:15px}.t-detonar span,.t-super span{color:#93a1a8}.t-detonar b,.t-super b{text-shadow:none}
 .t-detonar.listo{background:var(--hueso);animation:t-late .5s ease-in-out infinite alternate}.t-detonar.listo span{background:var(--rojo);color:var(--hueso);opacity:1}
-.t-super.listo{background:var(--rojo);animation:t-late .36s ease-in-out infinite alternate}.t-super.listo span{background:var(--oro);color:var(--tinta);opacity:1}
+/* SÚPER lista: rojo encendido, contorno que titila y rombos de línea que salen del botón (regla 206). Con filo, sin resplandor borroso */
+.t-super.listo{clip-path:none;background:none}.t-super.listo span{clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%);background:#f0160a;color:#fff;opacity:1;animation:t-rojo .5s steps(1) infinite}
+.t-super.listo::before{content:"";position:absolute;inset:-5px;z-index:-1;background:#fff;clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%);animation:t-filo .5s steps(1) infinite}
+.t-super.listo::after{content:"";position:absolute;inset:14.6%;z-index:-2;border:4px solid #ff2a14;outline:2px solid #fff;animation:t-eco .9s cubic-bezier(.1,.7,.3,1) infinite}
+@keyframes t-rojo{50%{background:#ff4a22}}@keyframes t-filo{50%{background:var(--oro)}}@keyframes t-eco{from{transform:rotate(45deg) scale(1.05);opacity:1}65%{opacity:1}to{transform:rotate(45deg) scale(1.6);opacity:0}}
 @keyframes t-late{to{transform:scale(1.09)}}.tactil .apretado{filter:brightness(1.35)}.t-pedal.apretado{background:var(--celeste);filter:none!important}.t-pedal.apretado b{color:var(--tinta);text-shadow:none}
 .t-pausa,.t-atras{top:calc(var(--st) + 8px);right:calc(var(--sr) + 10px);width:48px;height:48px;padding:12px}.t-atras{right:calc(var(--sr) + 62px)}.t-pausa svg,.t-atras svg{width:24px;height:24px;fill:var(--hueso);stroke:var(--tinta);stroke-width:2.5;paint-order:stroke;overflow:visible}
 .zurdo .t-zona{left:auto;right:0}.zurdo .t-riel,.zurdo .t-volante{left:auto;right:calc(var(--sr) + 26px)}.zurdo .t-botones{right:auto;left:calc(var(--sl) + 14px);transform:none}

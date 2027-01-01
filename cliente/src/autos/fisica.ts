@@ -19,7 +19,7 @@ export interface EstadoFisico extends EstadoAuto {
   sSeguro: number; rutaSegura: string; tTrabado: number; tVaiven: number; xVaiven: number; zVaiven: number; tRaspon: number; accLat: number;
   /** 0..1 cuánto se fue abriendo la cola con el volante a fondo */ cola: number; /** ángulo (rad, + = trompa a la derecha de la marcha) que busca el derrape */ deriva: number;
   /** segundos que le quedan sin control por la onda de una trampa: patina, y contra un muro revienta */ tDescontrol: number; /** segundos que le quedan de ayuda para despegarse de la pared que viene rozando */ tPared: number; /** segundos que le quedan de "viene maniobrando": frenó, soltó el gas o derrapó hace poco */ tManiobra: number; /** segundos que lleva apoyado en la pared (se olvida solo) */ apoyado: number; /** m/s que traía al tocar la pared por primera vez */ vPared: number; /** de qué lado tiene esa pared: +1 derecha */ ladoPared: number; /** cuánto apunta ya para afuera de esa pared (rad): al llegar a unos 20° se termina la ayuda */ separa: number; /** segundos desde que rozó una pared en que, si suelta el volante, el auto se acomoda solo a la calle: sin esto cruza y pega enfrente */ tCalma: number;
-  /** 0 asfalto .. 1 tierra */ tierra: number; /** con qué auto se lo está simulando: la IA mide contra él su ritmo */ auto?: DefAuto;
+  /** cuánto lo acuesta una losa torcida */ rolPiso?: number; /** 0 asfalto .. 1 tierra */ tierra: number; /** con qué auto se lo está simulando: la IA mide contra él su ritmo */ auto?: DefAuto;
   // manejo nuevo (dinamica.ts)
   /** m/s² hacia adelante, suavizada: corre el peso entre los ejes */ accLong: number; /** s que le quedan de trompa firme al salir de un derrape con gas */ tClava: number; /** s que sostiene el vuelco */ tVuelco: number; /** s hasta que el trompo se vuelve tonel, y con cuánto */ tTonel: number; rolLuego: number; /** s que hace que lo maneja la máquina (un rival, o vos durante el video de una SÚPER): aguanta más las paredes */ tMaquina: number;
 }
@@ -115,14 +115,15 @@ export function reaparecer(e: EstadoAuto, pista: Pista) {
     if (alt && pista.delta(alt.desde, s) > 0) { s = lim((pista.delta(alt.desde, s) / Math.max(1, alt.hasta - alt.desde)) * alt.largo * 0.92, 12, alt.largo * 0.92); r = alt; break; }
     if (!alt) s = pista.envolver(c.desde - 60);
   }
-  for (let k = 0; k < 40; k++) { let libre = true; for (let q = -6; q <= 46; q += 2) if (pista.muestra(s + q, r).vacio) { libre = false; break; } if (libre) break; s -= 4; }
+  for (let k = 0; k < 40; k++) { let libre = true; for (let q = -6; q <= 46; q += 2) if (pista.muestra(s + q, r).vacio) { libre = false; break; } if (libre && r.pozos.length && r.pozos.some((q) => s > q.s0 - 46 && s < q.s1 + 6)) libre = false; if (libre) break; s -= 4; }
   // ni adentro ni pegado a un obstáculo: retrocede hasta tener lugar para verlo; si la ruta no da, sale del otro lado
   if (pista.obstaculos.length) { const s0 = s; let k = 0; for (; k < 60 && tapado(pista, r, s, 50); k++) { s -= 5; if (!r.cerrada && s < 2) { k = 60; break; } } if (k >= 60) { s = s0; for (k = 0; k < 60 && tapado(pista, r, s, 14); k++) s += 5; } }
   if (r.cerrada) s = pista.envolver(s); else s = lim(s, 2, r.largo - 2);
-  const p = pista.punto(s, 0, r), v = 22;
+  let lat = 0; { const q = r.pozos.find((x) => x.s1 > s && x.s0 < s + 70), W = pista.muestra(s, r).ancho / 2; if (q) lat = q.izq > -W + 3 ? (q.izq - W) / 2 : q.der < W - 3 ? (q.der + W) / 2 : 0; } // vuelve derecho al lado que tiene piso
+  const p = pista.punto(s, lat, r), v = 22;
   f.x = p.x; f.y = p.y; f.z = p.z; f.rumbo = p.rumbo; f.vx = p.m.tx * v; f.vz = p.m.tz * v; f.vy = p.m.pendiente * v; f.velRumbo = 0; f.direccion = 0; f.enPiso = true;
   f.cabeceo = f.cabPiso = -Math.atan(p.m.pendiente); f.rolido = 0; f.derrapando = 0; f.freno = 0; f.destruido = 0; f.invulnerable = 2.2; f.rebufo = 0;
-  f.ruta = r.id; f.s = s; f.sPrincipal = pista.sPrincipalDe(r, s); f.lateral = 0; Object.assign(f, internos(s, r.id));
+  f.ruta = r.id; f.s = s; f.sPrincipal = pista.sPrincipalDe(r, s); f.lateral = lat; f.y += p.m.incl * lat; Object.assign(f, internos(s, r.id));
 }
 
 function paso(e: EstadoFisico, ent: Entrada, def: DefAuto, pista: Pista, h: number, ev: EventoAuto[]) {
@@ -216,32 +217,32 @@ function paso(e: EstadoFisico, ent: Entrada, def: DefAuto, pista: Pista, h: numb
   e.ruta = p.ruta.id; e.s = p.s; e.sPrincipal = p.sPrincipal; e.lateral = p.lateral; e.tierra += (tierraEn(pista, e.ruta, e.s) - e.tierra) * Math.min(1, 6 * h); e.tRaspon = Math.max(0, e.tRaspon - h);
 
   // --- altura
-  const avance = e.vx * p.m.tx + e.vz * p.m.tz, piso = p.m.vacio ? -1e3 : p.m.y, vPiso = p.m.vacio ? -1e3 : p.m.pendiente * avance;
+  const avance = e.vx * p.m.tx + e.vz * p.m.tz, pozo = p.ruta.pozos.length ? pista.pozo(p.ruta, p.s, p.lateral, -0.9, -0.5) : null, hueco = p.m.vacio || !!pozo, alto = p.m.y + p.m.incl * p.lateral, piso = hueco ? -1e3 : alto, vPiso = hueco ? -1e3 : (p.m.pendiente + p.m.tuerce * p.lateral) * avance + p.m.incl * (e.vz * p.m.tx - e.vx * p.m.tz);
   sen = Math.sin(e.rumbo); cos = Math.cos(e.rumbo);
   if (e.enPiso) {
-    if (p.m.vacio || vPiso < e.vy - G * h - 0.9) { e.enPiso = false; e.tAire = 0; e.giroCab = 0; e.giroRol = 0; }
-    else { e.y = piso; e.vy = vPiso; const g = p.m.pendiente * 7 * h; e.vx -= p.m.tx * g; e.vz -= p.m.tz * g; }
+    if (hueco || vPiso < e.vy - G * h - 0.9) { e.enPiso = false; e.tAire = 0; e.giroCab = 0; e.giroRol = 0; }
+    else { e.y = piso; e.vy = vPiso; const g = p.m.pendiente * 7 * h; e.vx -= p.m.tx * g; e.vz -= p.m.tz * g; if (p.m.incl) { const c = p.m.incl * 9 * h; e.vx += p.m.tz * c; e.vz -= p.m.tx * c; } }
   }
   if (!e.enPiso) {
     e.vy -= G * h; e.y += e.vy * h; e.tAire += h;
-    if (!p.m.vacio && e.y <= piso) {
+    if (!hueco && e.y <= piso) {
       if (e.y < piso - 1.6) { e.y = Math.min(e.y, piso - 1.6); if (e.invulnerable > 0) reaparecer(e, pista); else destruirAuto(e, ev, 3, -e.vx * 0.8, 4, -e.vz * 0.8); return; } // no llegó al otro lado
       const golpe = vPiso - e.vy; e.y = piso; e.vy = vPiso; e.enPiso = true; e.vCab += lim(golpe * 0.05, 0, 1.1); e.vRol += e.giroRol * 0.3;
       if (e.tAire > 0.3) ev.push({ tipo: 'salto', valor: e.tAire, x: e.x, y: e.y, z: e.z });
       if (golpe > 2.5) ev.push({ tipo: 'aterrizaje', valor: golpe, x: e.x, y: e.y, z: e.z });
-    } else if (e.y < Math.min(-3.5, p.ruta.fondo - 3)) { const m = e.invulnerable; e.invulnerable = 0; if (!destruirAuto(e, ev, 3, 0, 3, 0)) e.invulnerable = m; return; }
+    } else if (pozo ? e.y < 0.5 : e.y < Math.min(-3.5, p.ruta.fondo - 3)) { const m = e.invulnerable; e.invulnerable = 0; if (!destruirAuto(e, ev, 3, 0, 3, 0)) e.invulnerable = m; return; }
   }
   // --- peso visible: resorte amortiguado sobre la suspensión
   const bl = inercia(def) * (nuevo ? 0.55 + 0.45 * (fichaDe(def).alto / 0.34) : 1), metaCab = e.enPiso ? lim(-af * 0.0031 * (nuevo ? bl : 1), -0.05, 0.066) : 0, metaRol = e.enPiso ? lim(-aDer * 0.0034 * (1 + 0.35 * e.derrapando) * bl, -0.115, 0.115) : 0, temblor = e.tierra * Math.min(1, v / 25) * Math.sin(e.x * 2.1 + e.z * 1.7) * 0.5;
   e.vCab += ((metaCab - e.susCab) * 165 - e.vCab * 14 + temblor) * h; e.susCab += e.vCab * h; e.vRol += (((metaRol - e.susRol) * 130) / bl - e.vRol * 12.5 + temblor * 0.8) * h; e.susRol += e.vRol * h;
   e.susRol = lim(e.susRol, -0.5, 0.5);
   const mira = sen * p.m.tx + cos * p.m.tz, metaPiso = e.enPiso ? -Math.atan(p.m.pendiente) * mira : lim(-Math.atan2(e.vy, Math.max(14, v)) * 0.75, -0.4, 0.45);
-  e.cabPiso += (metaPiso - e.cabPiso) * Math.min(1, (e.enPiso ? 16 : 2.6) * h); e.cabeceo = e.cabPiso + e.susCab; e.rolido = e.susRol;
+  e.cabPiso += (metaPiso - e.cabPiso) * Math.min(1, (e.enPiso ? 16 : 2.6) * h); e.cabeceo = e.cabPiso + e.susCab; e.rolPiso = (e.rolPiso ?? 0) + ((e.enPiso ? -Math.atan(p.m.incl) * mira : 0) - (e.rolPiso ?? 0)) * Math.min(1, 14 * h); e.rolido = e.susRol + e.rolPiso;
   // --- trabado: rescate sin castigo
   v = Math.min(Math.hypot(e.vx, e.vz), Math.hypot(e.x - x0, e.z - z0) / h); if (v < 3 && (gas > 0.3 || freno > 0.3)) e.tTrabado += h; else e.tTrabado = Math.max(0, e.tTrabado - 3 * h);
   if (Math.hypot(e.x - e.xVaiven, e.z - e.zVaiven) > 12) { e.xVaiven = e.x; e.zVaiven = e.z; e.tVaiven = 0; } else if (v < 9 && (gas > 0.3 || freno > 0.3)) e.tVaiven += h; // va y viene sin salir del lugar
   if (e.tTrabado > 2.6 || e.tVaiven > 5) { reaparecer(e, pista); return; }
-  if (e.enPiso && !p.m.vacio && p.exceso < 0) { e.sSeguro = p.s; e.rutaSegura = p.ruta.id; }
+  if (e.enPiso && !hueco && p.exceso < 0) { e.sSeguro = p.s; e.rutaSegura = p.ruta.id; }
 }
 
 /** ruta abierta que esquiva un corte, si `s` cae entre 60 m antes de la bifurcación y la barrera */
@@ -331,11 +332,11 @@ function restos(e: EstadoFisico, pista: Pista, h: number) {
   if (e.tVuelco > 0) e.tVuelco -= h; if (e.tTonel > 0 && (e.tTonel -= h) <= 0) { e.giroRol = e.rolLuego; e.velRumbo *= 0.35; } // primero trompea, después se da vuelta
   const p = pista.proyectar(e.x, e.z, e.y, e.ruta);
   if (p.exceso > -MEDIO && p.exceso < 14) { const l = Math.sign(p.lateral) || 1, nx = -p.m.tz * l, nz = p.m.tx * l, vn = e.vx * nx + e.vz * nz; if (vn > 0) { e.vx -= nx * vn * 1.4; e.vz -= nz * vn * 1.4; } }
-  const agua = p.m.vacio || e.y < p.m.y - 1.5, piso = agua ? (p.ruta.fondo < -3 ? p.ruta.fondo : -1e3) : p.m.y + (manejoNuevo() ? apoyoRoto(e) : 0.12);
+  const agua = p.m.vacio || e.y < p.m.y - 1.5, piso = agua ? (p.ruta.fondo < -3 ? p.ruta.fondo : p.ruta.pozos.length ? apoyoRoto(e) : -1e3) : p.m.y + (manejoNuevo() ? apoyoRoto(e) : 0.12);
   if (e.y < piso && !(manejoNuevo() && e.vy > 0) /* recién sale volando: el piso no lo ataja (en el v1 casi nunca despegaba por esto) */) {
     e.y = piso; if (e.vy < -2.5) { e.vy *= -0.32; const gira = e.tVuelco > 0; e.giroCab *= gira ? 0.9 : 0.6; e.giroRol *= gira ? 0.94 : 0.7; } else { e.vy = 0; const r = Math.exp(-2.6 * h), q = Math.exp(-9 * h); e.vx *= r; e.vz *= r; e.velRumbo *= r; e.giroCab *= q; e.giroRol *= q; if (manejoNuevo()) { const c = Math.round(e.cabeceo / Math.PI) * Math.PI; e.cabeceo += (c - e.cabeceo) * Math.min(1, 7 * h); } else e.cabeceo *= q; const m = Math.round(e.rolido / Math.PI) * Math.PI; e.rolido += (m - e.rolido) * Math.min(1, 7 * h); }
   }
-  if (agua && e.y < -4 && p.ruta.fondo > -3) { e.vx *= Math.exp(-4 * h); e.vz *= Math.exp(-4 * h); e.vy = Math.max(e.vy, -2); }
+  if (agua && e.y < -4 && p.ruta.fondo > -3 && !p.ruta.pozos.length) { e.vx *= Math.exp(-4 * h); e.vz *= Math.exp(-4 * h); e.vy = Math.max(e.vy, -2); }
   e.cabeceo += e.giroCab * h; e.rolido += e.giroRol * h; e.destruido -= h; if (e.destruido <= 0) reaparecer(e, pista);
 }
 

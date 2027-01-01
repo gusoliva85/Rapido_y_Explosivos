@@ -50,7 +50,7 @@ Contrato de las trampas comunes (nivel 1):
 ## Ronda 3 (segunda prueba de Gustavo) — manda sobre lo anterior
 - Las trampas comunes tienen causa y dejan algo sólido: `Detonable.restos` (cajas `Obstaculo`). `carrera/logica.ts` las pasa a `pista.obstaculos` cuando `t >= desde` y las saca al rearmar; la física las choca y la IA las esquiva.
 - Puntería (`carrera/logica.ts`): `ofertaDe(c, nivel)` da la trampa, el rival y cuánto queda (`justo`, `tarde`). Al disparar se sortea `Detonable.destino`: `pleno` (la IA del blanco va hacia `cita`), `esquiva` (al costado libre, lo cruza la onda) o `tarde` (sigue de largo). Las chances están en `PLENO`; `sincronizar` estira o acorta el aviso para que el golpe coincida.
-- Música, explosiones, choques, fierros, vidrio y agua son grabaciones (`public/musica`, `public/sonidos`, armadas con `herramientas/sonidos.py`); si no cargan, suena un golpe grave sintetizado. **Nada de chapa sintética ni dos grabaciones encimadas en un mismo golpe**: eso era lo que sonaba a juguete. Licencias en `docs/CREDITOS.md`.
+- Música, explosiones, choques, fierros, vidrio y agua son grabaciones (`public/musica`, `public/sonidos`, armadas con `herramientas/sonidos.py`); si no cargan, suena un golpe grave sintetizado. **Nada de chapa sintética ni dos grabaciones enteras encimadas en un mismo golpe**: eso era lo que sonaba a juguete. Lo que se suma (`hondo`, `restos_*`) va abajo de 130 Hz o después del golpe. Licencias en `docs/CREDITOS.md`.
 - El auto explota sólo por una trampa, por un golpe mientras está descontrolado por una onda (`tDescontrol`) o por dar de frente y rápido contra los restos de una trampa. Una pared sola nunca destruye.
 - Energía: los valores mandan en `GANANCIA` y `CARGA_RIVAL` de `carrera/logica.ts` (al 24/12: derrape 0,36/s, rebufo 0,24/s, salto, esquive y destrozo 0,4, sobrepaso 0,2; rivales al 40 %).
 - Pintura con brillo, no espejo. Vidrieras sin destellos.
@@ -69,7 +69,7 @@ Contrato de las trampas comunes (nivel 1):
 - **Lo que choca es lo que queda**: el barco usa la misma malla amarrado, en el video y como pista. Nada de cambiar un modelo por otro.
 - **Barridos**: `Detonable.barre` dice de qué lado queda libre al final; el efecto llama a `barrido(...)` y los peligros siguen al objeto. No llevan carteles de flecha.
 - **Segunda explosión**: `repetible` más `recargar()`. La primera deja el fuego prendido; la siguiente revienta en el lugar, sin volver a saltar.
-- **Choques**: `audio.choque(m/s, x, y, z, propio)` elige UNA grabación según la velocidad: leve (hasta 5 m/s), medio (hasta 14) o fuerte.
+- **Choques**: `audio.choque(m/s, x, y, z, propio)` elige UNA grabación según la velocidad: leve (hasta 5 m/s), medio (hasta 14) o fuerte. Desde 7 m/s `capas` agrega el grave en el mismo instante y, 0,13 s después o más, lo que cae según `contra` (tabla `CONTRA`). `VARIADOS`: a qué sonidos se les corre el color en cada uso.
 - **Pruebas**: `prueba-carrera.mjs` se corre con `SEM=10` (con 5 el puesto medio baila ±0,5 y puede dar falla falsa). `prueba-modos.mjs` recorre los tres modos con todos los autos.
 - **Eliminación**: primera salida a los 60 s en fácil, 45 en media y 40 en difícil; el servidor usa la misma cuenta.
 - **Rivales**: salen de modelos de velocidad parecida a la del auto elegido (`autosRivales`).
@@ -80,16 +80,22 @@ Contrato de las trampas comunes (nivel 1):
 - **Calle vieja (`nucleo/pista.ts`)**: cada corte guarda `ini` y `fin` (todo el tramo reemplazado) y ese tramo deja de contar como pista, salvo para el auto que quedó adentro.
 - **Huecos**: `DefRutaAlterna.labio` son pares de distancias donde el piso SE VE roto, pero se pasa rodando: el que va rápido salta y el que va lento cruza. Reemplaza a `vacios` en `bajo` y `cubierta`: ahí nadie se cae.
 - **Accidente (`detonadores/carguero.ts`, `desastre()` y `fuegos()`)**: lo que cae queda roto, con fuego y escombros, sobre todo en la entrada. `pisa()` evita que algo quede sobre la calzada.
+- **Agujeros de verdad** (`DefRutaAlterna.pozos`): `{ de, a, izq, der }` en metros de la ruta y costado. El que cae muere y reaparece del lado con piso; los rivales los esquivan (`ia.ts`) y la pantalla avisa (`FALTA EL PISO`). Siempre tienen que quedar 7 m libres de un lado. El quinto valor de un punto (`[x, z, ancho, radio, alto, inclinación]`) ladea el piso y empuja el auto para ese lado.
+- **Camino sin calle marcada**: `flechaLuz` y `estacas` en `mundo/balizas.ts` (regla 209).
 - **Herramientas**: `node herramientas/prueba-rutas.mjs` maneja mal a propósito por cada ruta nueva y falla si alguien se cae, se traba o la calle vieja sigue abierta. `node herramientas/mirar-ruta.mjs <torre|carguero|torre+carguero|nada> <prefijo> <ruta:s,...> [--noche] [--arriba]` saca fotos (necesita el servidor en el 5199).
 
 - **Aviso de trampa (HUD)**: dibujo de la calzada con la mano libre en verde y texto "DERECHA LIBRE". Nunca flechas: contradecían a la curva.
 
 - **Choque contra la pared**: `audio.choque(ms, x, y, z, propio, roce)`; `roce` (m/s a lo largo del muro) viene en el evento `golpe` de `fisica.ts` y elige los sonidos `pared_*` en vez de `choque_*`. `rozar` agrega el raspón que sigue. La escena `pared` de `cliente/pruebas/audio.html` lo mezcla con motor y música.
+- **Lugar y piso** (`datos/sonido.ts`): `TECHOS` y `PISOS` por circuito, de punto a punto; `Oidos` dice en cada cuadro qué se pisa, bajo qué techo y de qué es el borde. `audio/eco.ts` fabrica el eco (galpón, túnel, sala) y lo desconecta afuera. `SUELOS` en `audio.ts`: cuánto queda del asfalto y qué bucle suena. Para revisar: `cliente/pruebas/audio.html` tiene piso, techo y choque a elección.
+- Las grabaciones se piden recién con el audio abierto: si se pidieran antes del primer toque, quedarían los sintéticos toda la partida.
 
 ### Rivales (ronda 7, reglas 35 a 37)
 - **A quién atacan** (`autos/ia.ts`): cada rival sortea antes del ataque si va contra una persona (`FOCO` = 70 %) y espera a que se dé; si no la tiene a tiro (no está entre 60 m atrás y 330 m adelante de él), va por los otros. `reparto` corrige el sorteo con lo que pasó de verdad. `RESPIRA`: segundos entre dos trampas contra la misma persona, sumando a todos los rivales.
 - **En línea**, persona es el jugador y todo auto remoto sin `Corredor.bot`: `Enlace.poblar` marca `bot` en los autos que maneja la máquina de otro. `LogicaCarrera.personas()` los da.
 - **SÚPER adelante** (`carrera/logica.ts`): `superALaVista` calcula dónde va a estar la persona cuando termina el video (con `golpeEn`). Si la tira un rival usa `superAdelante`: a la vista de una persona por lo menos y ninguna pegada al desvío ni adentro del tramo que se corta; tampoco mientras pasa por una trampa o sus restos. Dos pilotos por carrera (`ahorra`) juntan las tres cargas para eso.
+- **A tiempo** (regla 200): `recorre()` calcula cuánto va a andar cada auto con las curvas que le quedan, no a fondo. El jugador puede pedirla antes: queda armada (`pedirSuper`, `armadas`) y sale sola para pegar cerca de 2 s antes de que llegue (`LLEGADA`). Si la tira la máquina, nunca mata a una persona que todavía no pasó el desvío (`deMaquina`). Los rivales no frenan por una SÚPER: si frenan, se salvan todos. Se mide con `LLENA=1 CIRC=<circuito> node herramientas/prueba-impacto.mjs`.
+- **Sin tirones al cambiar la pista**: los recorridos de cada desvío se resuelven al cargar (`prepararLineas`) y las combinaciones sólo se repasan en los empalmes; los rivales replanifican de a uno por cuadro (`turno`). `muestra_fuera` en `calzada.ts` prepara al cargar el material de la calle cortada.
 - **SÚPER primero para las personas** (regla 174): `LEJOS_PROPIA` es desde cuántos metros se le ofrece al jugador; `esDeUnaPersona` frena a los rivales mientras alguien la tenga lista o le quede otra vuelta. Si una SÚPER dura poco tiempo ofrecida, se le ajusta `propia` en el circuito.
 - **Cosas que vuelan** (regla 175): `mundo/rompibles-tipos.ts` y `rompibles.ts` (mesas, butacas, asientos, valijas, carritos…); `mundo/sueltos.ts` las siembra a lo largo de un tramo (`orilla`: sólo contra los bordes). Van únicamente donde Gustavo lo pidió. Los interiores que apagan la ciudad (Pacífico, Colón) dejan afuera de la poda a las mallas `rompibles`.
 - **Superficies** (cuarto valor del material): .024 es piedra en sillares; .03 granito; .06 hojas; .09 madera.
@@ -120,6 +126,14 @@ Contrato de las trampas comunes (nivel 1):
 - Súper `autopista_cae`: `efectos/detonadores/autopista.ts` baja las losas de a tramos de 14 m hasta apoyar justo sobre la ruta nueva.
 - Vueltas de siempre por circuito: `vueltasDe` en `interfaz/temporadas.ts` (acá, una).
 
+## Barricadas, divisiones y piezas comunes
+- Barricadas de atajo: `barricadas(pista)` en `datos/puertas.ts` las pone solas en la entrada de cada atajo; se dibujan y rompen en `efectos/puertas.ts`.
+- Divisiones: `Ruta.boca` y `Ruta.trompas` (`nucleo/pista.ts`) redondean la punta entre dos caminos; `calzada.ts` le pone el amortiguador.
+- `mundo/leon.ts` (leones), `mundo/seto.ts` (`seto` con volumen y `florcita`). Las hojas del cerco son la superficie .07 de `materiales.ts`; pegar hojitas sueltas parecía papel.
+- Piso 16 de `calzada.ts`: lajas claras con pétalos (Plaza San Martín).
+- `nueve/plaza_congreso.ts`: `VANOS` tiene que coincidir con las rejas del Congreso de `datos/puertas.ts`.
+- `rompibles.ts`: lo liviano casi no frena ni sacude (regla 186).
+
 ## Sumar una zona
 1. Trazar la ruta en `datos/circuitos.ts` (el plano sale de `herramientas/mapa.mjs`; el del juego, de `herramientas/plano-pista.mjs`) y generar el mapa: `node herramientas/mundo_mapa.mjs <circuito>`.
 2. En `mundo/zona.ts`, una `Zona` nueva: temas por tramo de vuelta (`inicios`), horizonte, árboles, publicidad, señales y si hay agua. Lo común (`calzada`, `edificios`, `utileria`, `terreno`) lee `Z`; no se escribe nada de una zona ahí adentro.
@@ -145,7 +159,7 @@ Contrato de las trampas comunes (nivel 1):
 - Puertas de vidrio (`efectos/puertas.ts`): hojas que vuelan al cruzarlas y quedan tiradas. Para sumar una entrada alcanza un renglón en `datos/puertas.ts` (punto, cantidad y medida de hojas); el marco de alrededor lo modela el lugar. `herramientas/mirar-puertas.mjs` saca la secuencia cuadro a cuadro. También paredes de `madera` o `ladrillo` (`de`), con pedazos que ya faltan (`faltan`), y giradas respecto del camino (`mira`).
 - Pared (`fisica.ts`, `APOYO`): regla 50. `tManiobra` dice si venía frenando o derrapando y `apoyado` cuánto hace que está pegado.
 - Interfaz de carrera: `interfaz/minimapa.ts` y `interfaz/acciones.ts` (qué estás haciendo, puntos y la estela de neón a la barra; 1000 puntos = 1 barra). Letra de los carteles: Bangers (licencia OFL, `public/fuentes/`).
-- Puntos (`carrera/logica.ts`, `GANANCIA`): derrape, rebufo, salto, esquive, destrozo, sobrepaso y `pelo` (zafar por poco de una trampa). Si se toca, volver a correr prueba-carrera: también cambia cuánto atacan los rivales.
+- Puntos (`carrera/logica.ts`, `GANANCIA`): derrape, rebufo, salto, esquive, destrozo, sobrepaso y `pelo` (zafar por poco de una trampa). Si se toca, volver a correr prueba-carrera: también cambia cuánto atacan los rivales. Con menos carga la persona remonta menos: se compensa con `holgura`, `apuro` y `sinMeta` de cada circuito, y `RITMO.sinMeta` en `ia.ts` (eliminación). El servidor acredita hasta `energiaPorSegundo` y `energiaDeGolpe` (`servidor/salas.mjs`): si se sube `GANANCIA`, subirlos también.
 - Checkpoints: `CHECKPOINTS = 6`, repartidos parejo entre largada y meta; el HUD muestra número y diferencia con el de adelante o el de atrás. En eliminación no hay.
 - Cuando se mueve la calle principal, revisar el último punto de cada ruta que vuelve ahí: si no coinciden, los autos se traban y `prueba-rutas` no lo detecta (`prueba-carrera` sí: se dispara el tiempo).
 - También de madera (`de: 'madera'`, con `filas`) y sobre una ruta que abre una SÚPER (`ruta`): la pared del fondo del Colón. Sólo se ven con la ruta abierta.

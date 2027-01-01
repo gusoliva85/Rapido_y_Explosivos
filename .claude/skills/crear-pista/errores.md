@@ -53,3 +53,25 @@ Una línea por aprendizaje. Al cerrar cada pista se suman los suyos.
 - **Edificio con una sola pared**: la planta venía girada al revés y las otras quedaban mirando para adentro. Normalizar el giro (`derecho()` en `manzanas.ts`) y mirar los rellenos de costado (181).
 - **Trampa parada sobre el camino de otra ruta**: al ubicar una cerca de un cruce, medir su distancia a TODAS las rutas, también a las que abre una SÚPER. `prueba-paredes` lo marca como «adentro de la calzada» sólo si esa ruta está abierta (185).
 - **`mirar-lugar` justo después de un salto largo** puede mostrar un lugar sin edificios: la ciudad tarda unos cuadros en prenderse. Repetir la toma un metro más adelante antes de asustarse.
+- **Lago que no se ve desde el auto**: a 60 m y a ras del piso queda una línea. Acercar la orilla, subir el agua, dejar bajas las flores del borde y sacar los autos estacionados del tramo (189).
+- **Cercos con hojitas pegadas**: parecen papel. Volumen redondeado y hojas dibujadas en el material (192).
+- **La plaza como continuación de la avenida**: rechazado en el Congreso. Buscar la curva real de la avenida, dejarla y desviar con carteles (187).
+- **Edificio gris flotando al lado de un modelo propio**: es la planta del mapa que quedó. Declararla en `propios` y volver a armar el mapa.
+- **Predio reducido a un pasillo entre galpones chicos** (Costa Salguero): rechazado por chico y por no mostrar su calle. Buscar la circulación real de autos adentro del predio y las fotos del estudio que lo construyó; si los pabellones quedan chicos para correr, unir dos en uno (188).
+- **Feria temática que parece otra cosa** (Comic Con con un gato gigante: «tiendas de peluche»): elegir las figuras que cualquiera asocia al tema, darles pose y tamaño, y que se vean de frente al entrar. Personajes propios, nunca copiados (195).
+- **Luces pintadas en el piso que se suman**: 22 m de radio cada 13 m queman el piso de noche. Mirar siempre la toma nocturna de un interior.
+- **Probar sonido sólo en la página de prueba**: andaba ahí y en el juego no. Comprobarlo también con la carrera andando.
+- **SÚPER que deja un camino de cemento** o un tubo por donde pasar (Costanera, primera versión): rechazado, parece hecho a propósito. Primero el accidente (qué se rompe, para dónde cae, qué arrastra) y recién después por dónde se puede pasar entre lo que quedó. Mostrar un boceto de los tres momentos antes de construir (201 a 204).
+- **SÚPER que pega mucho antes de llegar**: la cuenta suponía que se iba a fondo. Calcular la llegada con las curvas que faltan y medir cuántos segundos después pasa la persona (200).
+- **Rivales que frenan al ver la SÚPER**: se salvan todos y no agarra a nadie. Esa amenaza no se esquiva frenando.
+- **Restos en fila, todos iguales**: parecen cajas puestas a mano. Piezas que se reconozcan (rueda, turbina, butaca, puerta), de tamaños distintos, amontonadas donde frenó lo que las arrastró y casi nada en el resto (202).
+- **Tierra recortada con tijera**: el borde del barro o de la zanja terminaba en picos. Va con borde que se deshace (`mundo/costanera/barro.ts`, `efectos/detonadores/avion_piel.ts`), huellas y pasto entremedio.
+- **Pared en el aire al volar de una rampa**: el borde de una ruta frena a cualquier altura. Después de un salto la ruta va ancha (18 m o más) y derecha; medirlo a 25, 40 y 55 m/s (71).
+- **Curva cerrada pegada a la entrada o a la caída de un salto**: radio de 55 m o más y unos 30 m rectos para acomodarse (119).
+- **Lo espectacular pasa fuera de cuadro**: mirar la SÚPER también desde el volante, salteando el video, cada 0,3 s. Lo que rueda o cae tiene que pasar por delante del auto (204).
+- **Flechas pintadas en el piso en un camino de accidente**: delatan que estaba preparado. Guían los tableros, los restos y el fuego (`IMPROVISADAS` en `calzada.ts`).
+- **Desvío de una SÚPER que saltea un lugar o acorta mucho la vuelta** (Planetario: 946 m menos y sin Jardín Japonés): rechazado. Medir las dos rutas antes de construir; tienen que dar parecido y volver antes del lugar importante (208).
+- **Camino roto donde no se sabe para dónde ir** (tren de los lagos): con los restos no alcanza. Tableros por afuera de toda la curva y cinta en los bordes (209).
+- **Destrozo que sigue y sigue**: pasados unos 500 m aburre. Que se apague antes de volver a la calle (211).
+- **Cartel de un lugar por el que no se pasó**: el aviso se mide sobre la ruta que va a hacer el auto, no por distancia en línea recta (207).
+- **Calzada vieja que sigue derecho donde la ruta nueva dobla**: el auto se mete adentro. Ese pedazo también se cae.

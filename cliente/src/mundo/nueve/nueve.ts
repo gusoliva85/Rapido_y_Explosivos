@@ -22,7 +22,7 @@ import type { Rompibles } from '../rompibles';
 import { propios as CO } from '../costanera/propios';
 
 /** lo que cada lugar deja encargado y se pone después, con los modelos comunes */
-export interface Siembra { /** x, z, especie (0 tipa, 1 jacarandá, 2 plátano, 3 palmera, 4 sauce, 5 ceibo), escala, y, tinte */ arboles: [number, number, number, number, number, [number, number, number]?][]; /** modelo, x, y, z, rumbo, ropa */ gente: [string, number, number, number, number, [number, number, number]?][]; /** matorral: x, y, z, escala, color */ matas: [number, number, number, number, [number, number, number]][]; /** estacionados: x, z, rumbo */ autos: [number, number, number][] }
+export interface Siembra { /** x, z, especie (0 tipa, 1 jacarandá, 2 plátano, 3 palmera, 4 sauce, 5 ceibo), escala, y, tinte */ arboles: [number, number, number, number, number, [number, number, number]?][]; /** modelo, x, y, z, rumbo, ropa */ gente: [string, number, number, number, number, [number, number, number]?][]; /** matorral: x, y, z, escala, color */ matas: [number, number, number, number, [number, number, number]][]; /** estacionados: x, z, rumbo */ autos: [number, number, number][]; /** acá no se planta ningún árbol, lo pida quien lo pida */ veto?: (x: number, z: number) => boolean }
 export interface Obra {
   siembra: Siembra;
   def: DefCircuito; solido: Sectores; pista: Pista; avisos: Carteles; oc: Ocupacion; mapa: Mapa; bajo: boolean;

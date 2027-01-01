@@ -31,6 +31,7 @@ export class Enlace {
       red.en('caida', ({ slot }) => { const c = this.porSlot[slot]; if (c && !c.jugador && !c.eliminado && !c.termino) this.decir(`${c.nombre} se quedó sin señal`); }),
       red.en('regreso', ({ slot }) => { const c = this.porSlot[slot]; if (c && !c.jugador) this.decir(`${c.nombre} volvió`); }),
       red.en('anfitrion', () => this.repartirBots()),
+      red.en('sala', () => this.repartirBots()), // al que se le cortó mientras cargaba no le llegó el cambio: se entera por el estado de la sala
       // se cortó y volvió con la carrera en marcha: sólo se aplica lo que pasó mientras tanto
       red.en('preparar', (p) => { if (p.reanudado && this.armada && p.semilla === this.prep.semilla) this.ponerAlDia(p); }),
       red.en('resultados', ({ filas }) => { this.resultado = this.armar(filas); this.ganchos.resultados?.(this.resultado); }),
@@ -47,7 +48,7 @@ export class Enlace {
     const suyos = this.prep.autos.filter((a) => !a.bot).map((a) => AUTOS.find((x) => x.id === a.auto) ?? AUTOS[0]), vara = suyos.reduce((a, b) => (b.velMax > a.velMax ? b : a), suyos[0] ?? AUTOS[0]), preparados = autosRivales(AUTOS, vara, 7);
     for (const a of this.prep.autos) {
       const mio = a.slot === this.prep.slot, def = mio ? miDef : a.bot ? preparados.find((x) => x.id === a.auto) ?? autoPorId(a.auto) : autoPorId(a.auto);
-      const c = L.agregar(a.id, mio ? 'Vos' : a.nombre, def, a.color, null, mio, Math.max(0, this.prep.grilla.indexOf(a.slot)), !mio); c.bot = a.bot; if (a.bot) c.energia = 0; /* las dos cargas de arranque son de las personas; el servidor cuenta igual */ this.porSlot[a.slot] = c; this.slotDe.set(c, a.slot); this.envio.push({ slot: a.slot, estado: c.e, progreso: 0, energia: 0 });
+      const c = L.agregar(a.id, mio ? 'Vos' : a.nombre, def, a.color, null, mio, Math.max(0, this.prep.grilla.indexOf(a.slot)), !mio); c.bot = a.bot; this.porSlot[a.slot] = c; this.slotDe.set(c, a.slot); this.envio.push({ slot: a.slot, estado: c.e, progreso: 0, energia: 0 });
       (c.e as { auto?: DefAuto }).auto = def; // la IA mide su ritmo contra este auto
     }
     this.repartirBots();

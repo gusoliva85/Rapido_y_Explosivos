@@ -9,7 +9,7 @@ import { taller } from './taller';
 
 const OX: RGB = [0.17, 0.075, 0.035], OXM: [number, number, number, number] = [0.85, 0.15, 0, 0.2], VIGA: RGB = [0.1, 0.05, 0.03], HORM: RGB = [0.34, 0.32, 0.28];
 export function playon(o: Obra, H: Barrio) {
-  const P = o.pista, bajo = o.bajo, S0 = P.sDe(1592, 2119), G0 = P.sDe(2044, 2086), G1 = P.sDe(2222, 2170), S1 = P.sDe(2270, 2110), medio = (x: number, z: number) => o.solido.medio(x, z);
+  const P = o.pista, bajo = o.bajo, S0 = P.sDe(1672, 2117), G0 = P.sDe(2044, 2086), G1 = P.sDe(2222, 2170), S1 = P.sDe(2270, 2110), medio = (x: number, z: number) => o.solido.medio(x, z);
   // sin edificios comunes al lado: acá quedan sólo los fierros
   { const E = o.mapa.edificios; for (let i = E.length - 1; i >= 0; i--) { const e = E[i]; if (e.k) continue; const n = e.p.length / 2; let x = 0, z = 0; for (let j = 0; j < e.p.length; j += 2) { x += e.p[j] / n; z += e.p[j + 1] / n; } if (x < 1500 || x > 2330 || z < 1900 || z > 2260) continue; const s = P.sDe(x, z); if (s > S0 && s < S1 && corr(o, x, z) < 62) E.splice(i, 1); } }
   const F = (s: number, l = 0): Pared => { const p = P.punto(s, l), { tx, tz } = p.m; return (t, y, q) => [p.x - tz * t - tx * q, y, p.z + tx * t - tz * q]; };

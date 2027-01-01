@@ -43,6 +43,14 @@ Los motores, las gomas y los avisos se sintetizan (`cliente/src/audio/`). Explos
 - **Window break** (648134), de 5plus5equalspatata: vidrio. freesound.org/s/648134
 - **Water explosion 1** (212689), de TB0Y298: agua. freesound.org/s/212689
 - **Big Water Splash** (442773), de qubodup: agua. freesound.org/s/442773
+- **Big falling debris (crash)** (703247) y **Fall debris (crash)** (703248), de xkeril: restos de chapa que caen. freesound.org/s/703247 · freesound.org/s/703248
+- **Debris Falling on Tank 1** (530209), de Richard27: restos de chapa. freesound.org/s/530209
+- **S41-13 Small glass breaks** (675854), de craigsmith: restos de vidrio. freesound.org/s/675854
+- **rock slide** (655368), de 21100495: restos de piedra. freesound.org/s/655368
+- **Crate Break 4** (66780), de kevinkace, y **crate_break4** (856631), de K-Forces: restos de madera. freesound.org/s/66780 · freesound.org/s/856631
+- **Running Through Grass And Leaves In The Woods** (321671), de darranambler: plantas que se rompen y piso de pasto. freesound.org/s/321671
+- **Tires on Gravel Road 2** (251662), de OBXJohn: piso de tierra. freesound.org/s/251662
+- **car drives over cobblestones** (528562), de Garuda1982: piso de adoquín, baldosa y madera. freesound.org/s/528562
 
 ## Música
 - **Hyper Ultra-Racing** (cynicmusic), CC0: opengameart.org/content/hyper-ultra-racing. En el juego, «Adrenalina».

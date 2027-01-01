@@ -19,3 +19,9 @@ export function pilarRoto(S: Malla, p: V3, ru: number, alto: number, lado: numbe
   { const c = en(Math.min(1.55, alto * 0.6)); bloque(S, c, [lado * 1.1, 0.42, lado * 1.1], [inc[2], ru, -inc[0]], NARANJA, [0.55, 0, 0.07]); }
   if (!bajo) for (let i = 0; i < 5; i++) { const a = en(alto - 0.3), x = R(-0.35, 0.35) * lado, z = R(-0.35, 0.35) * lado; S.tubo([a[0] + x, a[1], a[2] + z], [a[0] + x * 1.9 + R(-0.3, 0.3), a[1] + R(0.7, 1.6), a[2] + z * 1.9 + R(-0.3, 0.3)], 0.03, 0.022, 3, OX, M); }
 }
+/** Borde de un camino que no está marcado: estacas naranjas con luz arriba, de a pares, y si `cinta`, la cinta de peligro entre una y otra. `en(s, lado)` da el pie de la estaca; null = ahí no va */
+export function estacas(S: Malla, en: (s: number, lado: number) => V3 | null, s0: number, s1: number, cada: number, cinta: boolean, bajo = false) {
+  const n = Math.max(1, Math.round((s1 - s0) / cada)), LUZ: Mat = [0.4, 0, bajo ? 0.2 : 0.9], ROJO: RGB = [0.75, 0.03, 0.02], BLANCO: RGB = [0.75, 0.74, 0.7], T: Mat = [0.6, 0, 0.06];
+  for (const l of [-1, 1]) { let ant: V3 | null = null; for (let i = 0; i <= n; i++) { const p = en(s0 + ((s1 - s0) * i) / n, l); if (p) { const c = (i * 7 + l) % 5 * 0.035 - 0.07, q: V3 = [p[0] + c, p[1] + 1.15, p[2] - c]; S.tubo([p[0], p[1] - 0.3, p[2]], q, 0.075, 0.065, bajo ? 4 : 6, NARANJA, [0.5, 0, 0.1]); S.caja(q[0], q[1], q[2], 0.2, 0.22, 0.2, c * 9, [1, 0.5, 0.05], LUZ, true); if (!bajo) S.caja(p[0], p[1] - 0.05, p[2], 0.5, 0.16, 0.5, c * 9, NEGRO, HO);
+    if (cinta && ant) { const k = bajo ? 4 : 10, P = (u: number, h: number): V3 => [ant![0] + (q[0] - ant![0]) * u, ant![1] + (q[1] - ant![1]) * u - 0.22 - h - 0.9 * u * (1 - u), ant![2] + (q[2] - ant![2]) * u]; for (let j = 0; j < k; j++) { const a = P(j / k, 0), b = P((j + 1) / k, 0), d = P((j + 1) / k, 0.14), e = P(j / k, 0.14), C = j % 2 ? BLANCO : ROJO; S.quad(a, b, d, e, C, T); S.quad(b, a, e, d, C, T); } } ant = q; } else ant = null; } }
+}

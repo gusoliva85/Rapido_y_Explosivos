@@ -13,7 +13,7 @@ Aprobado por él: el estilo visual, la sensación de velocidad, el mapeo de la c
 ## Agregado en la segunda prueba (ronda 3)
 9. **Arcade con peso, no simulador.** Yendo rápido y doblando, la cola desliza un poco; con freno de mano, derrape más grande que se controla con habilidad en las teclas. Nunca se va solo.
 10. **La pared no mata por ir rápido.** Se explota por una trampa, por chocar mientras uno quedó patinando por una trampa, o por un choque brutal de frente.
-11. **La barra de explosiones se carga rápido** manejando bien: derrape, rebufo, salto, esquive, sobrepaso, destrozo.
+11. **La barra de explosiones se carga manejando bien** (despacio: regla 194): derrape, rebufo, salto, esquive, sobrepaso, destrozo.
 12. **Explosiones justificadas.** Cada trampa mueve algo real de la calle (puente, colectivo, árbol, grúa…) y deja una parte en la pista, con lugar para pasar.
 13. **Pintura de auto, no espejo.** Brillo sí, cromado no.
 14. **Vidrieras sin destellos.**
@@ -115,7 +115,7 @@ Lo que ya le gusta y no se toca: el video de la caída ("está perfecto, muy par
 76. **Tercera pista: Villa 31, puerto, Retiro abandonado, Costanera, Aeroparque y Palermo.** Tiene que pasar sí o sí por: la 31, el fondo del puerto, la parte abandonada de los trenes de Retiro, la Costanera, Aeroparque por adentro (sala de embarque, donde están los aviones, torre de control), Jardín Japonés, **Planetario (obligatorio)**, Parque Las Heras, Hipódromo, la Flor metálica y el Rosedal. Más otros lugares conocidos que se encuentren.
 77. **Contraste fuerte**: una parte vistosa y otra bien under (puerto, 31, trenes abandonados).
 78. **Explosiones con lo que hay en cada lugar**: autos, camiones, colectivos, árboles, contenedores, partes de tren, cosas de aeropuerto y de parque.
-79. **SÚPER pedidas**: un avión que aterriza, explota y cae de punta en la pista; los lagos de Palermo con la calle rota y saltos por arriba del agua; el Planetario que queda medio abierto y se cruza por la parte alta de la cúpula subiendo por los escombros.
+79. **SÚPER pedidas**: un avión que aterriza, explota y cae de punta en la pista; los lagos de Palermo con la calle rota y saltos por arriba del agua; el Planetario que queda medio abierto y se cruza por la parte alta de la cúpula subiendo por los escombros. (Reemplazada por 202, 203 y 204.)
 
 ## Agregado en la primera prueba de la Costanera
 80. **Todo lugar tiene identidad.** Se reconoce por sus cosas características, puestas **en cantidad y por todos lados**, no por una sola ni por un cartel. Con poco alcanza si es lo propio de ese lugar. "Todo esto que te nombro característico tiene que estar, si no, no se entiende." Vale para todas las pistas.
@@ -225,7 +225,7 @@ Lo que ya le gusta y no se toca: el video de la caída ("está perfecto, muy par
 162. **Las calles y la geometría reales se respetan; la avenida sigue derecho y nuestra señalización te desvía** hacia el acceso verdadero de cada lugar. Vale para todas las pistas. Cada desvío lleva vallas, conos, tránsito parado y un cartel que nombra adónde se entra (`costanera/desvio.ts`).
 163. **Las rejas y molinetes vuelan; las puertas de madera sólo donde existen.** Nada de maderas inventadas en entradas que en la realidad son de hierro.
 164. **Nada de decoración fantasiosa**: ni planetas gigantes ni arcos de neón. De día los edificios se ven limpios; las luces propias se prenden al atardecer y de noche.
-165. **La Costanera Norte entra a Costa Salguero**: pabellón con salón del automóvil (vidrio al entrar y al salir), pasto de Parque Salguero, río al costado en el Puente Ugarteche. Un avión pasa bajo y aterriza camino a Aeroparque.
+165. **La Costanera Norte entra a Costa Salguero** (cómo es por dentro: 188), pasto de Parque Salguero, río al costado en el Puente Ugarteche. Un avión pasa bajo y aterriza camino a Aeroparque.
 166. **Aeroparque queda como está**, con las letras corpóreas AEROPARQUE en la entrada.
 167. **Hipódromo**: se entra desde Dorrego por la reja, se corre el óvalo de arena con palos blancos y apenas un poco de polvillo, la recta final frente a las tribunas, la Tribuna Oficial por adentro con molinetes que vuelan y se sale por el pórtico de piedra.
 168. **Lagos de Palermo**: puentecitos, botes a remo y a pedal, gente que corre y pasea, siempre cuidando el rendimiento.
@@ -236,7 +236,7 @@ Lo que ya le gusta y no se toca: el video de la caída ("está perfecto, muy par
 173. **Relieve en los edificios importantes** con materiales libres (CC0): arena, granza, granito, lajas, madera, hojas.
 
 ## Al alcance del jugador y lugares con contenido (31/12, segunda prueba de los lagos; valen para todas las pistas)
-174. **Las SÚPER tienen que estar siempre al alcance del jugador.** Son suyas antes que de los rivales: cada una se le ofrece varios segundos, en cualquier vuelta en la que llegue con las tres cargas, y puede tirar más de una por carrera si vuelve a cargar. Las personas largan con dos cargas, para llegar con las tres a la primera. Ningún rival tira una SÚPER mientras una persona la tenga lista o todavía le quede otra pasada para usarla.
+174. **Las SÚPER tienen que estar siempre al alcance del jugador.** Son suyas antes que de los rivales: cada una se le ofrece varios segundos, en cualquier vuelta en la que llegue con las tres cargas, y puede tirar más de una por carrera si vuelve a cargar. Ningún rival tira una SÚPER mientras una persona la tenga lista o todavía le quede otra pasada para usarla.
 175. **Nada suelto en una pista si Gustavo no lo pide, y sólo en el lugar que él indica.** Hoy va en: Galerías Pacífico (muchas mesas y sillas), Teatro Colón (butacas en filas, mirando al escenario), hall de Aeroparque (asientos en filas, una detrás de otra, con valijas de mano al lado), plataforma y pista de Aeroparque (carros de equipaje, valijas, conos) y Barrio 31 (pocos cajones de verdura y bolsas de basura, contra las casas). En ningún otro lado. Lo que hay sale volando al chocarlo: esa física está aprobada.
 176. **La entrada a un lugar nunca parece una calle.** Si de verdad ahí no entran autos, se ve la avenida que sigue derecho y uno sube el cordón, cruza vereda y pasto, y rompe la reja.
 177. **Jardín Japonés como el real**: se entra por el portal rojo de Okinawa (Shureimon), al lado del camino de los torii de Casares. Adentro, sendero angosto con adornos por el borde del terreno, el lago enorme siempre a la izquierda con todos sus puentes, y el de troncos sin barandas bien destacado. La salida quedó aprobada.
@@ -248,3 +248,30 @@ Lo que ya le gusta y no se toca: el video de la caída ("está perfecto, muy par
 183. **Los costados de la Facultad de Derecho, como el edificio real**: pilastras entre paños, ventanas altas, las del medio con toldo verde, chicas arriba, cornisa salida y piedra lisa color arena. El frente quedó aprobado.
 184. **La plataforma de Aeroparque, donde caen los aviones, es ancha** y tiene cosas de pista sueltas.
 185. **Ninguna trampa puede quedar parada sobre otro camino**, tampoco sobre uno que abre una SÚPER: la columna queda en medio de la calle.
+
+186. **Lo liviano sale volando, con física, pero no traba**: mesas, sillas, valijas, conos, bolsas y gente de cartón frenan apenas («un poquito sí») y no sacuden la cámara. Traba lo que de verdad pesa.
+187. **La avenida siempre sigue su camino real** (derecho o con su curva) y son nuestros carteles los que hacen doblar. Vale para la entrada a los galpones de Retiro y para la Plaza del Congreso: se sube el cordón, se rompe la reja o los bancos y adentro el piso es otro. Una plaza nunca es la continuación de la calle.
+188. **Costa Salguero como el real** (1/1, rehecho): primero se anda por **su calle interna**, entre los pabellones blancos numerados, y después se entra a **un salón grande de verdad**, que une dos en uno. El salón del auto no va más, y el chico tampoco.
+189. **Club de Pescadores y primera parte de los lagos con presencia**: que el lago se vea desde el auto, con flores, senderos y puentecitos. Agua de los lagos y del río más celeste. El Jardín Japonés quedó excelente: no tocarlo.
+190. **Los atajos están tapados por una barricada** que se rompe, con luz para que se note que ahí hay algo.
+191. **Donde el camino se divide no puede haber una punta filosa**: redondeada y con amortiguador.
+192. **Las plantas tienen volumen y hojas**: un cerco no puede parecer una caja de papel, ni el pasto una alfombra lisa.
+193. **Congreso: la rampa no se toca** («esa parte es excelente»). Rejas como las reales, que se rompen tanto para subir como para bajar.
+194. **Todos largan con la barra en cero y por andar no se carga nada** (31/12). La carga el que juega bien: derrapar mucho, pasar gente, esquivar, destrozar. El que lo hace todo el tiempo la llena bien; pasar a dos o tres y esquivar algo no puede dejarla al 100 %. El derrape es lo que más rinde. Con ocho corriendo no puede haber explosiones todo el tiempo. El trazo de luz que lleva los puntos a la barra, más grande. Se mide con carreras simuladas y se ajusta jugando. Ajuste del 1/1: «un poquito más rápido, no mucho» (todo paga un 13 % más).
+195. **La Comic Con es de anime**: guerreros de pelo en punta, ninjas, espadachines, robots, bichos del espacio, superhéroes. Nada de gatos ni muñecos tiernos: «parece un lugar de tiendas de peluche». Los personajes son **nuestros**, inspirados en el género y nunca copia de uno con dueño, porque el juego va a Steam. En general: una feria temática se tiene que reconocer sin leer el cartel.
+196. **El choque suena por capas** (1/1): el golpe, un grave abajo y lo que cae después, según la fuerza y contra qué se pega (piedra, chapa, vidrio, madera, plantas, plástico). El golpe sigue siendo UNA grabación real (24 y 33): las capas no lo tapan.
+197. **Ningún golpe suena dos veces igual**: varias versiones de cada uno, y cada vez un poco distinto de altura y de color.
+198. **La explosión manda**: motor y música bajan un instante. De lejos suena apagada.
+199. **El lugar suena**: eco en galpones, túneles y salones; estando adentro, lo de afuera llega apagado. Y cada piso tiene su ruido: asfalto, tierra, pasto, adoquín o baldosa, madera, piso lustrado. Los cambios de marcha se notan. Vale para todas las pistas: cada pista nueva completa `cliente/src/datos/sonido.ts`.
+200. **La SÚPER pega cuando estoy llegando** (1/1), no mucho antes, y **tiene que agarrar a los rivales** que van adelante. Vale para todas las pistas.
+201. **Una SÚPER cambia la pista de verdad**: el impacto es tan fuerte que el desvío es otra pista, se pasa por encima, por adentro y por abajo de lo que se rompió, y queda tirado en el piso. Realista: nada de caminos de cemento que aparecen de la nada.
+202. **Avión** (reemplaza la parte del avión de la 79): **aterriza**, se le rompen las ruedas, cae en la pista, explota una parte y te manda por los galpones, entre aviones desmantelados: por abajo, por los costados y por las alas, que hacen de rampa. Más grande y con forma de avión: «un círculo que sería el cuerpo» no alcanza.
+203. **Tren de los lagos** (reemplaza lo de los lagos de la 79): descarrila cerca y los escombros te desvían al lago. Se cruza **por los vagones**: abiertos, por el medio; uno acostado, de rampa. También por los puentes que existen. Nada de puentes de cemento.
+204. **Planetario** (reemplaza lo del Planetario de la 79): explota cuando pasás por su curva, la bola se cae y rueda como la de Indiana Jones, mata rivales y queda tirada al costado, un poco abierta, tirando luces. No se pasa por el medio.
+205. **Que quede claro que activé la SÚPER** (1/1): al apretar se ve «¡SÚPER ACTIVADA!», la barra se vacía y el aviso de apretar desaparece. Nada de un aviso que sigue ahí como si no hubiera pasado nada.
+206. **El aviso de la SÚPER tiene que saltar a la vista**: luz fuerte que titila. En el celular, el botón SÚPER en rojo intenso y con más brillo que los demás. **Nada de sombras ni resplandores borrosos** alrededor de botones y carteles: «es muy genérico, es horrible». Con filo: placa, contorno que titila, líneas que salen del botón, franjas de peligro. Vale para toda la interfaz.
+207. **Si no paso por un lugar, no aparece su cartel.** Vale para todas las pistas y para todos los desvíos: «eso es algo importante».
+208. **El camino que abre una SÚPER mide lo mismo que el que reemplaza**, y si ahí cerca hay un lugar importante, pasa por él igual (Planetario: vuelve antes del Jardín Japonés).
+209. **Que se entienda por dónde seguir** después de una SÚPER: tableros con luz por afuera de la curva, estacas y cinta en los bordes donde no hay calle. Sin flechas pintadas en el piso.
+210. **Autopista Illia**: se anda más por el Barrio 31 antes de subir y menos tiempo arriba. Primero el piso todo roto y movido, que se sienta en el auto; después se caen pedazos de calzada y faroles a medida que uno llega. **El que cae en un hueco pierde**, pero se ve venir y siempre queda un lado para pasar.
+211. **Lo roto no puede durar demasiado**: el destrozo del Planetario se termina antes de doblar por Figueroa Alcorta.

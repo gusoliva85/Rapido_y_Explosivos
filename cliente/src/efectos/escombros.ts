@@ -10,9 +10,30 @@ export function geoTrozo(w: number, h: number, d: number, sem: number, seg = 2, 
   for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i), k = `${x.toFixed(2)},${y.toFixed(2)},${z.toFixed(2)}`; let v = m.get(k); if (!v) { const e = +(Math.abs(x) > 0.49) + +(Math.abs(y) > 0.49) + +(Math.abs(z) > 0.49), f = 1 - (e > 1 ? a.r(0.02, rompe) * (e - 0.6) : a.r(-0.04, rompe * 0.45)); m.set(k, (v = [x * f + a.s() * rompe * 0.22, y * f + a.s() * rompe * 0.2, z * f + a.s() * rompe * 0.22])); } p.setXYZ(i, v[0] * w, v[1] * h, v[2] * d); }
   const g = g0.toNonIndexed(); g0.dispose(); g.computeVertexNormals(); return g;
 }
-function geoCascote() { const g = new THREE.IcosahedronGeometry(0.5, 1), p = g.attributes.position, a = new Azar(5), m = new Map<string, number>(); for (let i = 0; i < p.count; i++) { const k = `${p.getX(i).toFixed(2)},${p.getY(i).toFixed(2)},${p.getZ(i).toFixed(2)}`; let f = m.get(k); if (!f) m.set(k, (f = a.r(0.5, 1.2))); p.setXYZ(i, p.getX(i) * f * 1.15, p.getY(i) * f * 0.72, p.getZ(i) * f); } const q = g.index ? g.toNonIndexed() : g; q.computeVertexNormals(); return q; }
+/** pedazo de hormigón partido: caras grandes de quiebre y cantos comidos, no una pelota */
+function geoCascote() { return geoTrozo(1.05, 0.68, 0.9, 5, 3, 0.36); }
 function geoChapa() { const g = new THREE.PlaneGeometry(1, 0.8, 4, 3).toNonIndexed(), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i); p.setXYZ(i, x + Math.sin(y * 7) * 0.05, y, Math.sin(x * 5 + y * 3) * 0.16 + x * x * 0.4); } g.computeVertexNormals(); return g; }
 function geoVidrio() { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute([-0.5, -0.4, 0, 0.5, -0.25, 0, 0.1, 0.5, 0], 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute([0, 0, 1, 0, 0.5, 1], 2)); g.computeVertexNormals(); return g; }
+
+/** hormigón, ladrillo y tierra quebrados: árido, manchas, poros y polvo pegado, con relieve. Sin esto de cerca son piedras de pocas caras y un solo color */
+export function quebrado(m: THREE.MeshStandardMaterial) {
+  m.onBeforeCompile = (s) => {
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vRoto;').replace('#include <begin_vertex>', `#include <begin_vertex>
+#ifdef USE_INSTANCING
+ vRoto = transformed * length(instanceMatrix[0].xyz) + instanceColor.rgb * 37.;
+#else
+ vRoto = transformed;
+#endif`);
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
+varying vec3 vRoto; float hR(vec3 p){ p = fract(p * .3183 + .1); p *= 17.; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
+float nR(vec3 x){ vec3 i = floor(x), f = fract(x); f = f * f * (3. - 2. * f); return mix(mix(mix(hR(i), hR(i + vec3(1,0,0)), f.x), mix(hR(i + vec3(0,1,0)), hR(i + vec3(1,1,0)), f.x), f.y), mix(mix(hR(i + vec3(0,0,1)), hR(i + vec3(1,0,1)), f.x), mix(hR(i + vec3(0,1,1)), hR(i + vec3(1,1,1)), f.x), f.y), f.z); }
+float altoR(vec3 p){ return nR(p * 3.1) * .6 + nR(p * 9.) * .28 + nR(p * 27.) * .12; }`)
+      .replace('#include <color_fragment>', `#include <color_fragment>
+ float rA = altoR(vRoto), rG = nR(vRoto * 34.); diffuseColor.rgb = (diffuseColor.rgb + .07) * (.95 + .95 * rA); diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(.8, .72, .63), smoothstep(.45, .7, nR(vRoto * 2.3 + 9.))); diffuseColor.rgb *= 1. - .25 * smoothstep(.72, .86, rG);`)
+      .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+ { vec3 dx = dFdx(-vViewPosition), dy = dFdy(-vViewPosition), r1 = cross(dy, normal), r2 = cross(normal, dx); float d = dot(dx, r1), c = 1. - smoothstep(8., 40., length(vViewPosition)); normal = normalize(abs(d) * normal - sign(d) * (dFdx(rA) * r1 + dFdy(rA) * r2) * .1 * c); }`);
+  }; m.customProgramCacheKey = () => 'quebrado'; return m;
+}
 
 export class Escombros {
   grupo = new THREE.Group(); private mallas: THREE.InstancedMesh[] = []; private cap: number[];
@@ -30,7 +51,7 @@ export class Escombros {
     this.cap = [220, 150, 200, 110, 80, 520].map((v) => Math.round(v * (0.25 + 0.75 * densidad)));
     const std = (o: THREE.MeshStandardMaterialParameters) => { const m = new THREE.MeshStandardMaterial(o); this.materiales.push(m); return m; };
     const G = [geoCascote(), geoChapa(), geoVidrio(), geoTrozo(1, 0.55, 0.7, 31, 2, 0.42), new THREE.BoxGeometry(0.12, 0.12, 1.6), new THREE.TetrahedronGeometry(0.6)];
-    const M = [std({ color: 0xffffff, roughness: 0.95 }), std({ color: 0xffffff, roughness: 0.42, metalness: 0.75, side: THREE.DoubleSide }), std({ color: 0xffffff, roughness: 0.06, metalness: 0.9, side: THREE.DoubleSide }), std({ color: 0xffffff, roughness: 0.9 }), std({ color: 0xffffff, roughness: 0.7, metalness: 0.3 }), std({ color: 0xffffff, roughness: 1 })];
+    const M = [quebrado(std({ color: 0xffffff, roughness: 0.95 })), std({ color: 0xffffff, roughness: 0.42, metalness: 0.75, side: THREE.DoubleSide }), std({ color: 0xffffff, roughness: 0.06, metalness: 0.9, side: THREE.DoubleSide }), quebrado(std({ color: 0xffffff, roughness: 0.9 })), std({ color: 0xffffff, roughness: 0.7, metalness: 0.3 }), quebrado(std({ color: 0xffffff, roughness: 1 }))];
     for (let t = 0; t < TIPOS; t++) { const im = new THREE.InstancedMesh(G[t], M[t], this.cap[t]); im.frustumCulled = false; im.castShadow = sombras && (t === 0 || t === 1 || t === 3); im.receiveShadow = false; im.setColorAt(0, this.c.set(0xffffff)); im.instanceMatrix.setUsage(THREE.DynamicDrawUsage); im.count = 0; im.visible = false; im.name = 'fx_escombro' + t; this.mallas.push(im); this.grupo.add(im); this.D.push(new Float32Array(this.cap[t] * Escombros.P)); }
   }
   /** techo del túnel sobre el piso local: ningún pedazo lo pasa */

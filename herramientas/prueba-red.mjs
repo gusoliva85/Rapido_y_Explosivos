@@ -9,7 +9,7 @@ import { Pista } from '../cliente/src/nucleo/pista.ts';
 import { CIRCUITOS } from '../cliente/src/datos/circuitos.ts';
 
 const PUERTO = 8198, URL_WS = `ws://localhost:${PUERTO}/ws`, t0 = performance.now();
-const srv = spawn(process.execPath, [fileURLToPath(new URL('../servidor/index.mjs', import.meta.url)), '--produccion'], { env: { ...process.env, PUERTO, RYE_REGLAS: '{"cadaEliminacion":1000,"primeraEliminacion":1000,"cuenta":1500}' }, stdio: ['ignore', 'inherit', 'inherit'] });
+const srv = spawn(process.execPath, [fileURLToPath(new URL('../servidor/index.mjs', import.meta.url)), '--produccion'], { env: { ...process.env, PUERTO, RYE_REGLAS: '{"cadaEliminacion":1000,"primeraEliminacion":1000,"cuenta":1500,"energiaPorSegundo":1,"energiaDeGolpe":1.5}' }, stdio: ['ignore', 'inherit', 'inherit'] });
 const dormir = (ms) => new Promise((f) => setTimeout(f, ms)); let fallas = 0, pasan = 0;
 const probar = (n, ok, d = '') => { ok ? pasan++ : fallas++; console.log(`${ok ? '  ok   ' : 'FALLA  '} ${n}${d !== '' ? ` (${d})` : ''}`); };
 const espera = (r, ev, filtro = () => true, ms = 6000) => new Promise((ok, mal) => { const l = setTimeout(() => { q(); mal(new Error(`no llegó "${ev}"`)); }, ms); const q = r.en(ev, (v) => { if (filtro(v)) { clearTimeout(l); q(); ok(v); } }); });
@@ -52,7 +52,7 @@ try {
   const lar = R.slice(0, 6).map((r) => espera(r, 'largada')); for (let i = 0; i < 6; i++) R[i].cargado(); const L = await Promise.all(lar); const en = L[0].en;
   await dormir(1700); const rel = R.slice(0, 6).map((r) => r.ahora()); probar('relojes sincronizados', Math.max(...rel) - Math.min(...rel) < 15, `dif. ${(Math.max(...rel) - Math.min(...rel)).toFixed(1)} ms, latencia ${R[0].latencia.toFixed(1)} ms`);
   // movimiento conocido: permite medir el error de interpolación contra la verdad
-  const VEL = [180, 176, 172, 168, 164, 160, 150, 35 /* un bot lento: sigue cerca de la cisterna cuando se puede repetir */], corre = new Array(8).fill(true), energia = [2, 2, 2, 2, 2, 2, 0, 0] /* las personas largan con dos cargas */;
+  const VEL = [180, 176, 172, 168, 164, 160, 150, 35 /* un bot lento: sigue cerca de la cisterna cuando se puede repetir */], corre = new Array(8).fill(true), energia = new Array(8).fill(0) /* todos largan con la barra vacía */;
   const verdad = (slot, t, sale = estadoVacio()) => { const d = Math.max(0, (t - en) / 1000) * VEL[slot], q = pista.punto(pista.envolver(pista.sLargada + d), slot - 3.5); sale.x = q.x; sale.z = q.z; sale.y = q.m.y; sale.rumbo = q.rumbo; sale.vx = q.m.tx * VEL[slot]; sale.vz = q.m.tz * VEL[slot]; sale.s = sale.sPrincipal = pista.envolver(pista.sLargada + d); sale.lateral = slot - 3.5; return { d, sale }; };
   const listas = R.map(() => []), pelota = Array.from({ length: 8 }, (_, k) => ({ slot: k, estado: estadoVacio(), progreso: 0, energia: 0 })), errores = [], visto = estadoVacio();
   const reloj = setInterval(() => { for (let i = 0; i < 6; i++) { const r = R[i]; if (!r.carrera || !corre[i]) continue; const l = listas[i]; l.length = 0; const t = Math.round(r.ahora());
@@ -60,8 +60,8 @@ try {
     if (i === 5 && t > en + 600) for (let k = 0; k < 8; k++) if (k !== 5 && corre[k] && r.estadoDe(k, visto)) { const v = verdad(k, r.ahora() - r.retardo).sale; errores.push(Math.hypot(v.x - visto.x, v.z - visto.z)); } } }, 16);
   await dormir(1200);
   const no = (r) => Promise.race([espera(r, 'detonacion_no').then((m) => m.motivo), espera(r, 'detonacion', (d) => d.slot === r.miSlot).then(() => 'si')]);
-  let q; /* las personas largan con dos cargas: sin ninguna, sólo un rival */ { const h = R.slice(0, 6).find((r) => r.soyAnfitrion); q = Promise.race([espera(h, 'detonacion_no', (m) => m.slot === 6).then((m) => m.motivo), espera(h, 'detonacion', (d) => d.slot === 6).then(() => 'si')]); h.detonar('fachada1', 0, 6); q = await q; } probar('sin energía no detona', q === 'sin_energia', q);
-  q = no(R[2]); R[2].detonar('carguero', 2); q = await q; probar('con las dos cargas de la largada no alcanza para la SÚPER', q === 'sin_energia', q);
+  let q; { const h = R.slice(0, 6).find((r) => r.soyAnfitrion); q = Promise.race([espera(h, 'detonacion_no', (m) => m.slot === 6).then((m) => m.motivo), espera(h, 'detonacion', (d) => d.slot === 6).then(() => 'si')]); h.detonar('fachada1', 0, 6); q = await q; } probar('sin energía no detona', q === 'sin_energia', q);
+  q = no(R[2]); R[2].detonar('carguero', 2); q = await q; probar('con dos cargas no alcanza para la SÚPER', q === 'sin_energia', q);
   q = no(R[2]); R[2].detonar('nada', 3); probar('trampa inexistente', (await q) === 'no_existe');
   q = no(R[2]); R[2].detonar('fachada1', 3, 4); probar('no se puede detonar con el auto de otro', (await q) === 'ajeno');
   energia[1] = energia[3] = 1; await dormir(200); const vistos = R.map(() => 0); R.slice(0, 6).forEach((r, i) => r.en('detonacion', (d) => { if (d.id === 'cisterna1') vistos[i]++; }));

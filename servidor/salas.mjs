@@ -8,7 +8,7 @@ import { AUTOS } from '../cliente/src/autos/catalogo.ts';
 
 export const REGLAS = {
   hz: 20, reconexion: 15000, esperaCarga: 60000, cuenta: 4000, cuentaListos: 5000, cierreTrasPrimero: 30000, cadaEliminacion: 20000, primeraEliminacion: 40000, hastaResultados: 1500,
-  maxSalas: 6 /* a la vez, entre abiertas y con código: RYE_MAX_SALAS */, conexionesPorIP: 64, salasPorIP: 2 /* que arma una misma conexión a internet: RYE_SALAS_POR_IP */, salaDormida: 900000 /* ms sin que nadie toque nada en la sala: se cierra y libera el lugar */, silencioAnfitrion: 3000, velMax: 200 /* m/s sobre la principal: los atajos rinden más que la velocidad real */, energiaPorSegundo: 1, energiaDeGolpe: 1.5, margenRepetir: 400, entreSupers: 10000 /* cada una mueve el recorrido: de a una */,
+  maxSalas: 6 /* a la vez, entre abiertas y con código: RYE_MAX_SALAS */, conexionesPorIP: 64, salasPorIP: 2 /* que arma una misma conexión a internet: RYE_SALAS_POR_IP */, salaDormida: 900000 /* ms sin que nadie toque nada en la sala: se cierra y libera el lugar */, silencioAnfitrion: 3000, velMax: 200 /* m/s sobre la principal: los atajos rinden más que la velocidad real */, energiaPorSegundo: 0.3, energiaDeGolpe: 0.5, margenRepetir: 400, entreSupers: 10000 /* cada una mueve el recorrido: de a una */,
   rearme: 25000 /* ms hasta que una trampa común vuelve a estar lista */, lejosParaRearmar: 420 /* m de camino que tiene que haber hasta la persona más cercana, y 260 en línea recta: igual que LogicaCarrera, nadie la ve reaparecer */, creditoDestrozo: 25000, metaPrueba: 0 /* m; sólo para pruebas: carreras cortitas */,
 };
 for (const [k, v] of [['maxSalas', 'RYE_MAX_SALAS'], ['salasPorIP', 'RYE_SALAS_POR_IP']]) { const n = Number(process.env[v]); if (Number.isInteger(n) && n > 0) REGLAS[k] = n; }
@@ -126,7 +126,7 @@ class Sala {
   preparar(bots) {
     this.estado = 'cargando'; this.cuentaEn = 0; this.datos = datosDe(this.config.circuito); this.meta = metaDe(this.config); this.semilla = randomInt(2 ** 31);
     this.largadaEn = 0; this.detonaciones = []; this.primero = 0; this.cierraEn = 0; this.prepEn = ahora(); this.anfitrionDesde = ahora();
-    const nuevo = (slot, jugador, d) => ({ slot, jugador, bot: !jugador, id: jugador?.id ?? `bot${slot}`, nombre: d.nombre, auto: d.auto, color: d.color, piloto: d.piloto, buf: Buffer.alloc(C.BYTES_AUTO), vista: null, t: 0, fresco: false, hay: false, progreso: 0, energia: jugador ? 2 : 0 /* las personas largan con dos cargas, igual que en logica.ts */, energiaDicha: jugador ? 2 : 0, cupo: REGLAS.energiaDeGolpe, energiaT: 0, superUsada: false, fin: null, eliminado: 0, abandono: false });
+    const nuevo = (slot, jugador, d) => ({ slot, jugador, bot: !jugador, id: jugador?.id ?? `bot${slot}`, nombre: d.nombre, auto: d.auto, color: d.color, piloto: d.piloto, buf: Buffer.alloc(C.BYTES_AUTO), vista: null, t: 0, fresco: false, hay: false, progreso: 0, energia: 0 /* todos largan con la barra vacía, igual que en logica.ts */, energiaDicha: 0, cupo: REGLAS.energiaDeGolpe, energiaT: 0, superUsada: false, fin: null, eliminado: 0, abandono: false });
     this.autos = this.jugadores.filter((j) => j.conectado).map((j, i) => { j.slot = i; j.cargado = false; j.listo = false; return nuevo(i, j, j); });
     if (this.config.bots) {
       // autos parecidos al mejor de los que eligieron las personas, y nombres sin repetir
