@@ -17,7 +17,7 @@ export class Fx {
   gran = 1; private braseros: { x: number; y: number; z: number; r: number; a: number; edad: number; vida: number }[] = [];
   /** hacia dónde se va el humo (vector unitario que sale de la calzada); 0,0 = a los cuatro vientos */
   fugaX = 0; fugaZ = 0; private _piso = 0;
-  private reloj = 0; private ultima = -9; private vcam = new THREE.Vector3();
+  private reloj = 0; private ultima = -9; vcam = new THREE.Vector3();
   /** altura del piso local: se suma a todo lo que se emite mientras corre un detonador */
   get piso() { return this._piso; } set piso(v: number) { this._piso = this.vol.piso = this.chis.piso = this.esc.piso = v; }
   /** altura del techo sobre el piso local (túnel): nada de lo que se emite lo atraviesa. Infinity = a cielo abierto */

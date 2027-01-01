@@ -1,4 +1,4 @@
-// SÚPER de la grúa del puerto: revientan las patas, se cortan los cables y la pluma se parte en dos. La mitad larga se clava en la avenida y la levanta de un palancazo; la corta se incrusta en la esquina de la terminal y queda de rampa de salida.
+// SÚPER de la grúa del puerto: el ferry rápido entra al puerto sin frenar, se sube al muelle y se lleva puesta la grúa. Revientan las patas, se cortan los cables y la pluma se parte en dos. La mitad larga se clava en la avenida y la levanta de un palancazo; la corta se incrusta en la esquina de la terminal y queda de rampa de salida.
 // La torre no se cae: queda torcida, con los cables sueltos colgando. Todo es función del tiempo: en línea se ve igual en todas las máquinas.
 import * as THREE from 'three';
 import type { DefDetonador } from '../../nucleo/tipos';
@@ -7,6 +7,8 @@ import { Obra } from '../modelado';
 import { vuelo, type Pose, type Taller } from './base';
 import { CASCOTE, CHAPA, LISTON, VIDRIO } from '../fx';
 import { Rampa, type V3 } from './rampa';
+import { FERRY, ferry } from './causas';
+import { Piezas, Sigue } from './sigue';
 import { CABEZA, GRUA, mallaCabeza, mallaCarga, mallaColgado, mallaPercha, mallaPluma, mallaTorre, PT, TER, UW } from '../../mundo/terminal';
 import { terminalRota } from '../../mundo/terminal_rota';
 import type { Malla } from '../../mundo/geo';
@@ -18,6 +20,8 @@ const TL = 2.3, CABLE = 17, TH = 2.25, DH = 1.45, CAE: V3 = [-318, 5.5, -1324], 
 const FIN: Pose[] = [{ p: [-447, 3, -1231.5], r: [0.16, 1.2, 0.5] }, { p: [-429, 1.9, -1228], r: [0.05, 1.9, 1.62] }, { p: [-411, 2.4, -1231], r: [-0.12, 0.7, 0.2] }, { p: [-436, 5.4, -1233], r: [0.34, 2.2, 0.35] }];
 /** la pluma larga y la plataforma: [punta de la torre, otra punta], antes y después */
 const B0: [V3, V3] = [[-368.7, 43.1, -1290.8], [-486, 43.1, -1251.6]], B1: [V3, V3] = [[-357, 17, -1277], [-474, 1.2, -1238]], A0: [V3, V3] = [[-344, 43.1, -1299], [-368.7, 43.1, -1290.8]];
+/** dónde termina la proa del ferry (planta de la terminal) y hacia dónde viene. Queda a más de seis metros de la calzada */
+const PROA = PT(106, 0, 31), HX = -0.5, HZ = 0.866;
 interface Cable { /** de dónde cuelga */ a: () => V3; /** a qué está atado mientras no se corta */ b?: () => V3; /** segundo en que se corta (o en que aparece, si no estaba atado) */ corte: number; largo: number; fase: number; g: number; dir: V3; dir0?: V3 }
 const _m = new THREE.Matrix4(), _x = new THREE.Vector3(), _y = new THREE.Vector3(), _z = new THREE.Vector3(), _p = new THREE.Vector3(), _q = new THREE.Quaternion(), _s = new THREE.Vector3(), ALTO = new THREE.Vector3(0, 1, 0), _e = new THREE.Euler();
 const dist = (a: V3, b: V3) => Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]), entre = (a: V3, b: V3, k: number, ky = k): V3 => [mez(a[0], b[0], k), mez(a[1], b[1], ky), mez(a[2], b[2], k)];
@@ -26,9 +30,10 @@ export class GruaCae extends Rampa {
   protected TC = 3.5; readonly trasCurva = true;
   private torre: THREE.Mesh; private plA: THREE.Mesh; private plB: THREE.Mesh; private colgado: THREE.Mesh; private avenida = new THREE.Group(); private caja = new THREE.Group(); private sala: THREE.Object3D | null = null; private A1: [V3, V3];
   private cabeza: THREE.Mesh; private percha: THREE.Mesh; private carga: THREE.Mesh[] = []; private zT = 84; private cargaVe = true; private suelta0: Pose[] | null = null;
+  private barco: THREE.Mesh; private cede = 0; private empujon = 0;
   private cables: Cable[] = []; private hilos: THREE.InstancedMesh; private SEG: number; private corte = 0; private T1 = 0; private lamparas: V3[]; private fuegos: V3[]; private reloj = 0; private chorro = 0;
   constructor(def: DefDetonador, T: Taller) {
-    super(def, T); this.duracion = 8.2; const a = new Azar(8181), bajo = !T.sombras, r = this.R, TC = this.TC, ini = r.propio.indexOf(1), iL = this.idx(-352, -1279), iS = this.idx(-474, -1265);
+    super(def, T); this.duracion = 8.2; this.retraso(1.3); this.barco = ferry(T); this.barco.visible = false; this.W.add(this.barco); const a = new Azar(8181), bajo = !T.sombras, r = this.R, TC = this.TC, ini = r.propio.indexOf(1), iL = this.idx(-352, -1279), iS = this.idx(-474, -1265);
     // ---- la grúa: está siempre, parada hasta que la vuelan ----
     const malla = (M: Malla, n: string) => { const m = new THREE.Mesh(M.geometria(), this.matMundo); m.name = n; m.castShadow = T.sombras; m.receiveShadow = true; return m; };
     this.torre = malla(mallaTorre(bajo), 'grua_torre'); this.torre.matrixAutoUpdate = false; this.torre.geometry.boundingSphere!.radius += 14; this.plA = malla(mallaPluma(GRUA.A.largo, GRUA.A.an, 6, true), 'grua_plataforma'); this.plB = malla(mallaPluma(GRUA.B.largo, GRUA.B.an, bajo ? 14 : 22, false), 'grua_pluma'); this.colgado = malla(mallaColgado(25), 'grua_colgado'); this.cabeza = malla(mallaCabeza(), 'grua_cabeza'); this.cabeza.matrixAutoUpdate = false; this.percha = malla(mallaPercha(CABLE), 'grua_percha'); for (const col of [[0.07, 0.2, 0.42], [0.5, 0.1, 0.05], [0.06, 0.3, 0.16], [0.55, 0.33, 0.04]] as [number, number, number][]) this.carga.push(malla(mallaCarga(col), 'grua_carga')); this.W.add(this.torre, this.plA, this.plB, this.colgado, this.cabeza, this.percha, ...this.carga);
@@ -76,8 +81,27 @@ export class GruaCae extends Rampa {
     for (let i = 0; i < 4; i++) this.en(TC + 1 + i * 0.55, () => { const p = this.lamparas[(i * 5) % Math.max(1, this.lamparas.length)] ?? [-410, 10, -1300]; chispazo(p, 60, 14); F.derrumbe(p[0], 6, p[2], 4, 4, 6, 1.6, 3); if (i % 2) F.sonar('metal', p[0], 8, p[2], 0.9); });
     this.peligros.push({ x: def.x, z: def.z, radio: 26, desde: 0, hasta: TC, tipo: 'letal', fuerza: 1 });
     { const p = this.tuerce([-342, 41.5, -1300]), [x, z] = this.afuera(-486, -1228, 4), q = this.P(iS + 2, -13); this.fuegos = [p, [x, 2.4, z], [q[0], 1.2, q[2]], [-333, 1.6, -1286]]; }
-    this.sellar();
+    this.en(0, () => { const [x, z] = [PROA[0] - HX * 10, PROA[2] - HZ * 10]; F.explosion(x, 4, z, 2.2, { semilla: 808, escombros: 50, humo: 0.5 }); F.derrumbe(x, 0, z, 14, 20, 12, 4, 9); for (const d of [-9, 0, 9]) F.agua(x - HX * 12 + d * HZ, 0, z - HZ * 12 + d * 0.5, 6, 18, 26, 6); F.escombrar(CASCOTE, az, 60, x, 2, z, 9, 1, 5, HX * 12, 9, HZ * 12, 12, 1.3, 0x8f897e, 10, 1); chispazo([x, 4, z], 260, 34); F.sonar('explosion_grande', x, 2, z, 1.8); F.sonar('metal', x, 3, z, 2); F.sonar('agua', x, 0, z, 1.6); F.sacudir(x, 0, z, 2); });
+    this.seguir(); this.sellar();
   }
+  /** el ferry: antes del golpe viene a fondo; después se arrastra sobre el muelle hasta meter la proa en la terminal */
+  private navegar(ti: number) { const k = lin(ti, 0, 1.7), d = ti < 0 ? 12 - ti * 36 : 12 * (1 - k) ** 2, q = FERRY.largo / 2 + d - 1.6 * this.cede, sube = ti < 0 ? 0 : Math.min(1, k * 1.4), b = this.barco; b.position.set(PROA[0] - HX * q, -1.2 + 1.9 * sube + 0.35 * Math.sin(ti * 5) * (1 - k), PROA[2] - HZ * q); b.rotation.set(-0.035 * sube - (ti < 0 ? 0.012 : 0), Math.atan2(HX, HZ), 0.05 * sube + 0.03 * this.cede + 0.05 * Math.sin(k * 9) * (1 - k), 'YXZ'); }
+  protected override previa(_k: number, t: number, dt: number) {
+    const F = this.fx, a = F.az, b = this.barco; b.visible = true; this.navegar(this.ti); if (t <= dt * 1.5) F.sonar('bocina_barco', PROA[0], 5, PROA[2], 2.2); for (const s of [-1, 1]) if (a.n() < dt * 34) { const z = FERRY.largo / 2 - 8 - a.n() * 20, l = s * (FERRY.manga / 2 - 2); F.agua(b.position.x + HX * z + HZ * l, 0, b.position.z + HZ * z - HX * l, 3, 5, 15 + a.n() * 6, 3.4); } if (a.n() < dt * 20) F.agua(b.position.x - HX * 52, 0, b.position.z - HZ * 52, 6, 4, 9, 4);
+  }
+  /** adentro de la terminal y al salir se sigue rompiendo, pero poco: cielorraso, luces, una viga y los últimos pedazos de la grúa */
+  private seguir() {
+    const S = (this.secuelas = new Sigue(this.T, this.R, 'sigue_grua')), P = new Piezas(this.T, 0.9), F = this.fx, H = TER.techo - TER.piso - 0.9, B = 0xc9c4b8, N = 0xb8481c, chispas = (s: number, l: number, y: number) => () => { const p = S.P(s, l, y); F.rafaga(p.x, p.y, p.z, 70, 10, 0.9, 7, 10, 17, 0.035); F.sonar('metal', p.x, p.y, p.z, 0.8); };
+    S.cae(P.panel(3.4, 2.6, B, true), { s: 176, de: [0, 6, H], a: [[0, 8.6, 0.5], [3, 10.6, 0.7, 0.6]], hecho: 'madera', color: B, e: 0.9, margen: 0.7, vueltas: 1, fin: [0.3, 0.6, -0.9] });
+    S.cae(P.viga(6.5, 0.7, 0xa9aba8), { s: 194, de: [0, -5, H], a: [[0, -8.5, 0.6], [2, -11.4, 1, 0.5]], hecho: 'chapa', color: 0xa9aba8, e: 1.2, margen: 0.75, vueltas: 0.5, fin: [0.3, 0.3, 0.2] });
+    S.cae(P.panel(2.6, 2, B), { s: 211, de: [0, -1, H], a: [[0, 3, 0.25], [5, 4.4, 0.15, 0.7]], hecho: 'madera', color: B, e: 0.8, margen: 0.85, vueltas: 1, fin: [0, 0.7, 0], pega: 1.1, frena: 0.05 });
+    S.cae(P.piedra(1.8, 1.1, 1.5, B), { s: 226, de: [-2, 9, H * 0.7], a: [[0, 8.6, 0.6], [3, 10.4, 0.6, 0.6]], hecho: 'piedra', color: B, e: 1, margen: 0.7 });
+    S.cae(P.chapa(3.2, 2.6, N, 0xd9a417), { s: 252, de: [0, -6, 13], a: [[0, -3, 0.3], [6, -5.4, 0.2, 0.9]], hecho: 'chapa', color: N, e: 0.9, margen: 0.9, vueltas: 2, fin: [0, 1, 0], pega: 1.2, frena: 0.06 });
+    S.cae(P.viga(5, 0.8, N), { s: 272, de: [0, 9, 16], a: [[0, 8.6, 0.6], [3, 10.5, 0.8, 0.7]], hecho: 'chapa', color: N, e: 1.2, margen: 0.8, vueltas: 1, fin: [0.2, 0.5, 0.4] });
+    for (const [s, l, g] of [[170, -3, 1.1], [188, 4, 0.9], [206, -4, 1.2], [222, 3, 0.8]]) S.cuelga(P.tubo(3.6), s, l, H, g, 1, [1, 0, 0], chispas(s, l, H - 0.4));
+    S.pasa(216, 0.9, () => { this.empujon = 1; const p = PT(99, 6, 27); F.derrumbe(p[0], 5, p[2], 7, 9, 7, 2.6, 4); F.rafaga(p[0], 8, p[2], 200, 22, 1.1); F.escombrar(VIDRIO, this.az, 50, p[0], 9, p[2], 5, 3, 3, -3, 3, 5, 8, 0.5, 0xbfd8e2, 8, 0, TER.piso); F.sonar('metal', p[0], 6, p[2], 2); F.sonar('vidrio', p[0], 6, p[2], 1.4); F.sacudir(p[0], 5, p[2], 1); }); // la proa se acomoda y empuja un poco más
+  }
+  protected override alReiniciar() { super.alReiniciar(); this.cede = this.empujon = 0; if (this.barco) this.barco.visible = false; }
   /** la torre se tuerce como un mazo de cartas: las patas quedan en el muelle y lo de arriba se corre */
   private tuerce(p: V3): V3 { return [p[0] + p[1] * KX * this.corte, p[1] * (1 - 0.035 * this.corte), p[2] + p[1] * KZ * this.corte]; }
   /** acuesta una pluma entre dos puntos, con algo de rolido */
@@ -94,7 +118,7 @@ export class GruaCae extends Rampa {
     this.soltar(t);
     // la calle salta: sube de golpe, se pasa y se asienta
     { const k = lin(t, TC - 0.03, TC + 0.34), d = t - TC - 0.34; this.avenida.scale.y = roto ? Math.max(0.02, 1 - (1 - k) ** 2.6) + (d > 0 ? 0.075 * Math.sin(Math.min(1, d / 0.42) * Math.PI) : 0) : 1; }
-    this.mecer(t);
+    if (t > 0) { this.barco.visible = true; this.navegar(t); } this.mecer(t);
   }
   /** dónde está el carro que lleva la carga, sobre la pluma: con la grúa sana va y viene; cuando la pluma se inclina, se va de largo hacia la punta */
   private gancho(t: number): V3 { const f = lin(t, 1.3, this.TC); _p.set(0, -0.6, this.zT + 14 * f * f).applyMatrix4(this.plB.matrix); return [_p.x, _p.y, _p.z]; }
@@ -126,10 +150,10 @@ export class GruaCae extends Rampa {
   protected override continuo(t: number, dt: number) { this.reloj += dt; const F = this.fx; if (t > 0.15 && t < 1.5) F.humareda(this.def.x, 3, this.def.z, 11, 7, 8, dt, 0.34, 3, 2.6, 0.5); if (t > 1.3 && t < this.TC && this.az.n() < dt * 26) { _p.set(this.az.s() * 4, 1.7, this.az.r(5, 120)).applyMatrix4(this.plB.matrix); F.rafaga(_p.x, _p.y, _p.z, 16, 12, 0.8, 14, 8, 3); } if (t > this.TC + 0.35) this.animarRestos(dt); }
   /** pocos fuegos y chicos: acá el espectáculo son la chapa, el vidrio, el agua y las chispas */
   protected override animarRestos(dt: number) {
-    if (this.t >= this.duracion) { this.reloj += dt; if (this.cerca(330)) this.mecer(this.t); } const F = this.fx, a = F.az; if (!this.cerca(380)) return; for (const [i, f] of this.fuegos.entries()) F.fuego(f[0], f[1], f[2], i ? 0.9 : 1.6, i ? 1.6 : 2.8, dt, i ? 0.35 : 0.8); F.humareda(-478, 5, -1236, 7, 13, 1.6, dt, 0.26, 4, 6, 0.35);
-    this.chorro += dt; if (this.chorro > 0.16 && this.cerca(190)) { this.chorro = 0; F.agua(-500, 2.6, -1261, 0.5, 2, this.t < this.TC + 9 ? 12 : 7, 1.5); } // el caño maestro
+    if (this.t >= this.duracion) { this.reloj += dt; if (this.cerca(330)) this.mecer(this.ti); } const F = this.fx, a = F.az; if (!this.cerca(380)) return; for (const [i, f] of this.fuegos.entries()) F.fuego(f[0], f[1], f[2], i ? 0.9 : 1.6, i ? 1.6 : 2.8, dt, i ? 0.35 : 0.8); F.humareda(-478, 5, -1236, 7, 13, 1.6, dt, 0.26, 4, 6, 0.35);
+    this.chorro += dt; if (this.chorro > 0.16 && this.cerca(190)) { this.chorro = 0; F.agua(-500, 2.6, -1261, 0.5, 2, this.ti < this.TC + 9 ? 12 : 7, 1.5); } // el caño maestro
     if (!this.cerca(120)) return; const L = this.lamparas; if (L.length && a.n() < dt * 2.2) { const p = L[a.i(L.length)]; F.rafaga(p[0], p[1], p[2], 22, 7, 0.9, 7, 10, 17, 0.032); if (a.n() < 0.4) F.sonar('metal', p[0], p[1], p[2], 0.25); }
-    if (a.n() < dt * 1.6) { const u = a.n() < 0.5 ? a.r(1, 26) : a.r(80, 104), p = PT(u, 13.2, u < 27 ? 13 : 19.5); F.escombrar(a.n() < 0.6 ? VIDRIO : CASCOTE, a, 5, p[0], p[1], p[2], 1.2, 0.2, 0.6, 0, -1, 0, 1, 0.3, 0xc4c8c6, 5, 0, TER.piso); F.polvareda(p[0], p[1] - 0.6, p[2], 1, 1.4, 2, 1.6, 0.3, 1.6); }
+    if (a.n() < dt * 1.6) { const u = a.n() < 0.5 ? a.r(1, 26) : a.r(80, 104), p = PT(u, TER.techo - 0.4, u < 27 ? 13 : 19.5); F.escombrar(a.n() < 0.6 ? VIDRIO : CASCOTE, a, 5, p[0], p[1], p[2], 1.2, 0.2, 0.6, 0, -1, 0, 1, 0.3, 0xc4c8c6, 5, 0, TER.piso); F.polvareda(p[0], p[1] - 0.6, p[2], 1, 1.4, 2, 1.6, 0.3, 1.6); }
   }
-  override actualizar(dt: number) { super.actualizar(dt); const c = this.fx.cam, bajo = !this.T.sombras, d = Math.hypot(c.x + 400, c.z + 1275); if (this.sala) this.sala.visible = d < (bajo ? 130 : 190) && this.T1 > 0; this.hilos.visible = d < (bajo ? 230 : 420); this.torre.visible = this.plA.visible = this.plB.visible = this.colgado.visible = this.cabeza.visible = this.cargaVe = d < (bajo ? 420 : 1100); for (const m of this.carga) m.visible = this.cargaVe; if (!this.cargaVe || this.T1 >= this.TC - 0.02) this.percha.visible = false; else this.percha.visible = true; }
+  override actualizar(dt: number) { super.actualizar(dt); if (this.cede < this.empujon) { this.cede = Math.min(this.empujon, this.cede + dt * 1.6); this.navegar(this.ti); } const c = this.fx.cam, bajo = !this.T.sombras, d = Math.hypot(c.x + 400, c.z + 1275); if (this.sala) this.sala.visible = d < (bajo ? 130 : 190) && this.T1 > 0; this.hilos.visible = d < (bajo ? 230 : 420); this.torre.visible = this.plA.visible = this.plB.visible = this.colgado.visible = this.cabeza.visible = this.cargaVe = d < (bajo ? 420 : 1100); for (const m of this.carga) m.visible = this.cargaVe; if (!this.cargaVe || this.T1 >= this.TC - 0.02) this.percha.visible = false; else this.percha.visible = true; }
 }

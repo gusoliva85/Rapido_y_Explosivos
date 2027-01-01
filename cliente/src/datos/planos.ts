@@ -4,12 +4,13 @@ export const PLANOS: Record<string, PlanoSuper> = {
   // los dos terminan justo ANTES del impacto: el golpe se vive manejando
   // arranca al pie de las cargas y retrocede por Alicia Moreau mientras la torre se viene encima, con la trinchera del Bajo al costado (golpea a los 3,7 s)
   torre: { desde: 0.12, hasta: 3.45, fov: 70, de: [-352, 3.2, -14], a: [-350, 5, -64], miraDe: [-312, 36, 20], miraA: [-344, 28, 19] },
-  // desde la avenida, retrocediendo: revientan las patas, se cortan los cables y la pluma se viene encima (golpea a los 3,5 s)
-  grua_puerto: { desde: 0.12, hasta: 3.25, fovDe: 50, fov: 66, de: [-506, 3, -1234], a: [-536, 5.5, -1236], miraDe: [-372, 38, -1288], miraA: [-430, 15, -1262] },
+  // primero el muelle: el ferry viene a fondo, con la grúa parada en el medio (pega a los 1,3 s). Después, desde la avenida y retrocediendo: revientan las patas, se cortan los cables y la pluma se viene encima (golpea a los 4,8 s)
+  grua_puerto: { desde: 0.05, hasta: 4.55, fovDe: 50, fov: 58, de: [-378, 7, -1336], a: [-392, 9, -1334], miraDe: [-318, 12, -1390], miraA: [-346, 16, -1326],
+    luego: { desde: 1.6, hasta: 4.55, fovDe: 50, fov: 66, de: [-506, 3, -1234], a: [-536, 5.5, -1236], miraDe: [-372, 38, -1288], miraA: [-430, 15, -1262] } },
   // el carguero viene de frente a ras del agua; la cámara retrocede por encima del puente y queda viendo juntos el puente que vuela y el choque (4,4 s)
   carguero: { desde: 0.12, hasta: 4.32, fovDe: 17, fov: 46, de: [-168, 5, 842], a: [-96, 21, 893], miraDe: [-152, 14, 690], miraA: [-150, 8, 790] },
-  // desde la vereda sur de la plaza: las cargas al pie, el Obelisco que cede y se viene cruzado sobre la avenida (golpea a los 3,7 s)
-  obelisco: { desde: 0.12, hasta: 3.45, fovDe: 60, fov: 72, de: [-26, 2.6, 128], a: [-34, 4, 146], miraDe: [-4, 22, 84], miraA: [-30, 16, 84] },
+  // desde la vereda sur: el camión sin frenos entra por al lado de la cámara y revienta contra la base (1,15 s); recién ahí el Obelisco cede y se viene cruzado sobre la avenida (golpea a los 4,85 s)
+  obelisco: { desde: 0.05, hasta: 4.6, fovDe: 54, fov: 72, de: [-20, 2.4, 133], a: [-34, 4, 148], miraDe: [-3, 9, 90], miraA: [-30, 17, 84] },
   // desde Ramos Mejía, con la estación a la izquierda: la torre se inclina hacia la cámara, entera, y la cúpula recién se suelta al llegar al piso
   torre_ing: { desde: 0.12, hasta: 3.45, fovDe: 56, fov: 70, de: [652, 3, -1212], a: [636, 4.5, -1226], miraDe: [706, 26, -1204], miraA: [682, 20, -1246] },
   // las cargas corren por la fachada; la cámara retrocede por el eje de la plaza mientras se hunde el cuerpo central

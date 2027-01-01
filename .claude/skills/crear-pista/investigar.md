@@ -34,6 +34,13 @@ Las fotos son para mirar: no van al juego ni al repositorio, y se guardan fuera 
 5. Elegir entrada y salida reales y recién ahí trazar.
 6. Correr `--revisar`. Cada "pisa AGUA" o "pisa EDIFICIO" se corrige o se justifica por escrito.
 
+## Antes de elegir un recorrido
+
+1. Listar los lugares con nombre de la zona en OpenStreetMap (museos, estaciones, clubes, puentes, parques, juegos) con sus coordenadas.
+2. Medir el circuito que los une. Probar una versión justa y una larga: así se ve qué lugar queda lejos y no vale la pena.
+3. Comprobar qué está **cerrado, en obra o cambió** hace poco (noticias del último año). El mapa puede tener marcado algo que ya no está.
+4. Anotar qué lugares no se tocan por respeto (sitios de memoria, hospitales).
+
 ## Lugares ya investigados
 
 Lo averiguado de cada lugar está en `docs/pistas/<id>.md`. Si una pista nueva vuelve a pasar por uno, se parte de ahí.

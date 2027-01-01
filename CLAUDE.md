@@ -4,7 +4,7 @@ Juego de carreras arcade (estilo Split/Second) en Three.js, ambientado en Buenos
 
 ## Antes de tocar nada
 - **[docs/REGLAS.md](docs/REGLAS.md)**: lo que pidió Gustavo, numerado. Son generales: valen para todas las pistas y pesan más que cualquier otra decisión. Leelo entero antes de cambiar jugabilidad, trampas, súper, sonido o un mapa. Cuando pida algo nuevo, agregalo ahí.
-- [docs/ARQUITECTURA.md](docs/ARQUITECTURA.md): cómo está hecho y cómo sumar una zona. [ROADMAP.md](ROADMAP.md): qué falta. `docs/pistas/`: el recorrido de cada mapa. [docs/GUIA_PUBLICAR.md](docs/GUIA_PUBLICAR.md): cómo se sube.
+- [docs/ARQUITECTURA.md](docs/ARQUITECTURA.md): cómo está hecho y cómo sumar una zona. [ROADMAP.md](ROADMAP.md): qué falta. [docs/pistas/PROXIMAS.md](docs/pistas/PROXIMAS.md): las pistas que vienen. [docs/HISTORIAL.md](docs/HISTORIAL.md): lo ya hecho. `docs/pistas/`: el recorrido de cada mapa. [docs/GUIA_PUBLICAR.md](docs/GUIA_PUBLICAR.md): cómo se sube.
 
 ## Pista nueva, o cambiar un tramo
 Usar la skill **crear-pista** ([.claude/skills/crear-pista/SKILL.md](.claude/skills/crear-pista/SKILL.md)): investigar el lugar real, trazar, mostrarle el plano a Gustavo y recién después construir. Al cerrar cada pista, sumarle lo aprendido.

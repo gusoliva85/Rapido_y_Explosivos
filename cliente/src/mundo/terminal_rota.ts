@@ -5,7 +5,7 @@ import { azar, Malla, type Mat, type RGB, type Sectores, type V3 } from './geo';
 import { flechaLuz, pilarRoto } from './balizas';
 import { arcosPuente } from './hitos';
 import { bloque, losas } from './ruina';
-import { AZU, BLA, cajaT, CHA, CIEL, GRI, HO, LUZ, marquesina, NEG, P1, PI, PT, TER, UW, VID } from './terminal';
+import { AZU, BLA, cajaT, CHA, CIEL, GRI, HO, levantar, LUZ, marquesina, NEG, P1, PI, PT, TER, UW, VID } from './terminal';
 
 const COL: RGB[] = [[0.27, 0.045, 0.03], [0.035, 0.1, 0.2], [0.06, 0.16, 0.1], [0.36, 0.17, 0.035], [0.25, 0.24, 0.22], [0.2, 0.07, 0.04]];
 const AS: RGB = [0.075, 0.074, 0.073], AS2: RGB = [0.1, 0.098, 0.094], BASE: RGB = [0.27, 0.25, 0.22], TI: RGB = [0.16, 0.1, 0.06], TI2: RGB = [0.22, 0.15, 0.09], HOR: RGB[] = [[0.42, 0.4, 0.37], [0.34, 0.33, 0.3], [0.5, 0.48, 0.44]], AM: RGB = [0.62, 0.42, 0.04], BL: RGB = [0.62, 0.61, 0.57], ASM: Mat = [0.92, 0, 0, 0.4], OX: RGB = [0.2, 0.09, 0.05], VR: RGB = [0.2, 0.32, 0.36];
@@ -70,11 +70,11 @@ export function terminalRota(pi: Pista, bajo: boolean): TerminalRota {
   arcosPuente({ en: () => fin } as unknown as Sectores, pi, 2, false, (x, lado) => lado < 0 && x < -316);
 
   // ==== la terminal abierta: losa, techo mordido, columnas y vidrio ====
-  S = caja; const roto = (u: number, w: number) => (u > -2 && u < 27 && w < 13) || (u > 78 && w < 20) || (Math.abs(u - 40) < 9 && w > 8 && w < 28);
+  S = caja; const roto = (u: number, w: number) => (u > -2 && u < 27 && w < 13) || (u > 78 && w < 20) || (Math.abs(u - 40) < 9 && w > 8 && w < 28) || (u > 82 && w > 24); /* por esa punta entró el ferry */
   for (let u = u0; u < u1; u += 6) for (let w = 0; w < FO; w += 6.5) { cajaT(S, u + 3, 4.35, w + 3.25, 6.02, 0.5, 6.5, GRI, HO); if (!roto(u, w)) cajaT(S, u + 3, 13.6, w + 3.25, 6, 0.5, 6.5, BLA, HO); }
   for (let u = -20; u <= u1; u += 18) for (const w of [1, 13, 26, 38]) { const p = PT(u, 0, w), libre = !cer(p[0], p[2], 0.8); cajaT(S, u, 0, w, 0.7, libre ? 13.6 : 4.6, 0.7, BLA, HO); if (!libre && p[1] === 0) for (let q = 0; q < 4; q++) S.tubo([p[0], 13.5, p[2]], [p[0] + R(-0.7, 0.7), 13.5 - R(0.5, 1.4), p[2] + R(-0.7, 0.7)], 0.035, 0.03, 3, OX, P1); }
-  for (const w of [0, FO]) for (let u = u0; u < u1; u += 3) { const boca = !w && u > -4 && u < 27, esq = !w && u > 84; cajaT(S, u + 1.5, 0.1, w, 2.8, 4.1, 0.12, [0.08, 0.14, 0.17], VID); cajaT(S, u, 0, w, 0.18, !w && ((u > -1 && u < 27) || esq) ? 4.6 : 13.8, 0.3, BLA, PI); if (!boca && !esq && (w || r() > 0.22)) cajaT(S, u + 1.5, 5.8, w, 2.8, 7.7, 0.1, w ? [0.35, 0.5, 0.58] : CIEL, VID); else if (!esq && !(u > -1 && u < 27)) for (let q = 0; q < 3; q++) bloque(S, PT(u + 0.5 + q, 6.2 + r() * 0.5, w), [0.7, 1 + r(), 0.08], [0, TER.ru, r()], VR, VID, 0.6, r); }
-  for (let w = 0; w < FO; w += 3) { cajaT(S, u0, 0, w + 1.5, 0.12, 13.6, 2.8, CIEL, VID); cajaT(S, u0, 0, w, 0.3, 13.8, 0.18, BLA, PI); if (w > 20) cajaT(S, u1, 5, w + 1.5, 0.12, 8.6, 2.8, CIEL, VID); cajaT(S, u1, 0, w + 1.5, 0.12, 4.3, 2.8, CIEL, VID); cajaT(S, u1, 0, w, 0.3, w > 20 ? 13.8 : 4.4, 0.18, BLA, PI); }
+  for (const w of [0, FO]) for (let u = u0; u < u1; u += 3) { const boca = !w && u > -4 && u < 27, esq = u > (w ? 86 : 84); if (!boca && !esq) for (const h of [9.4, 11.9]) cajaT(S, u + 1.5, h, w, 3, h > 10 ? 0.5 : 0.22, 0.36, BLA, PI); cajaT(S, u + 1.5, 0.1, w, 2.8, 4.1, 0.12, [0.08, 0.14, 0.17], VID); cajaT(S, u, 0, w, 0.18, (!w && u > -1 && u < 27) || esq ? 4.6 : 13.8, 0.3, BLA, PI); if (!boca && !esq && (w || r() > 0.22)) cajaT(S, u + 1.5, 5.8, w, 2.8, 7.7, 0.1, w ? [0.35, 0.5, 0.58] : CIEL, VID); else if (!esq && !(u > -1 && u < 27)) for (let q = 0; q < 3; q++) bloque(S, PT(u + 0.5 + q, 6.2 + r() * 0.5, w), [0.7, 1 + r(), 0.08], [0, TER.ru, r()], VR, VID, 0.6, r); }
+  for (let w = 0; w < FO; w += 3) { cajaT(S, u0, 0, w + 1.5, 0.12, 13.6, 2.8, CIEL, VID); cajaT(S, u0, 0, w, 0.3, 13.8, 0.18, BLA, PI); if (w > 20 && w < 24) cajaT(S, u1, 5, w + 1.5, 0.12, 8.6, 2.8, CIEL, VID); cajaT(S, u1, 0, w + 1.5, 0.12, 4.3, 2.8, CIEL, VID); cajaT(S, u1, 0, w, 0.3, w > 20 && w < 24 ? 13.8 : 4.4, 0.18, BLA, PI); }
   cajaT(S, -13, 14.1, 0, 26, 1.2, 0.8, AZU, PI); cajaT(S, 56, 14.1, 0, 52, 1.2, 0.8, AZU, PI); for (const u of [-14, 60]) cajaT(S, u, 14.1, 26, 7, 2.2, 5, [0.5, 0.5, 0.48], CHA); marquesina(S, 34, 79);
   // cartel azul de la cornisa, partido y colgando de una punta
   { const a = PT(27.5, 14.2, -0.3), b = PT(20.5, 9.8, -0.6); S.viga(a, b, 1.2, 0.8, AZU, PI); }
@@ -83,7 +83,7 @@ export function terminalRota(pi: Pista, bajo: boolean): TerminalRota {
 
   // ==== la sala de embarque ====
   S = sala; for (let u = u0; u < u1; u += 6) for (let w = 0; w < FO; w += 6.5) { const g = (Math.round(u / 6) + Math.round(w / 6.5)) % 2; cajaT(S, u + 3, 4.85, w + 3.25, 5.96, 0.06, 6.46, g ? [0.5, 0.48, 0.43] : [0.42, 0.4, 0.36], [0.35, 0.05, 0]);
-    if (!roto(u, w) && Math.round(w / 6.5) % 2 === 0) { const c = PT(u + 3, 13.42, w + 3.25), q = r(); if (q < 0.62) cajaT(S, u + 3, 13.5, w + 3.25, 4.4, 0.1, 0.5, [1, 0.9, 0.7], LUZ); else { /* artefacto que se soltó de una punta */ const d: V3 = [c[0] + R(-1, 1), c[1] - 3.2, c[2] + R(-1, 1)]; if (!cer(d[0], d[2], -1.5) || q > 0.8) { S.viga(c, d, 0.4, 0.12, q < 0.8 ? [1, 0.9, 0.7] : GRI, q < 0.8 ? LUZ : PI); lamparas.push(d); } } } }
+    if (!roto(u, w) && Math.round(w / 6.5) % 2 === 0) { const c = PT(u + 3, 13.42, w + 3.25), q = r(); if (q < 0.62) cajaT(S, u + 3, 13.5, w + 3.25, 4.4, 0.1, 0.5, [1, 0.9, 0.7], LUZ); else { /* artefacto que se soltó de una punta */ const d: V3 = [c[0] + R(-1, 1), c[1] - 0.9, c[2] + R(-1, 1)]; if (!cer(d[0], d[2], -1.5) || q > 0.8) { S.viga(c, d, 0.4, 0.12, q < 0.8 ? [1, 0.9, 0.7] : GRI, q < 0.8 ? LUZ : PI); lamparas.push(d); } } } }
   const Y = TER.piso, asientos = (p: V3, g: number, cant = 5, caido = 0) => { for (let q = 0; q < cant; q++) { const o = (q - (cant - 1) / 2) * 0.62, X = p[0] + Math.sin(g) * o, Z = p[2] + Math.cos(g) * o, c: RGB = [0.03, 0.14, 0.42]; if (caido) { bloque(S, [X, Y + 0.32, Z], [0.55, 0.08, 0.55], [0, g, 1.4 * caido], c, PI); bloque(S, [X + Math.cos(g) * 0.3 * caido, Y + 0.1, Z - Math.sin(g) * 0.3 * caido], [0.6, 0.08, 0.55], [0, g, 0.05], c, PI); continue; } S.caja(X, Y + 0.4, Z, 0.55, 0.08, 0.55, g, c, PI, true); S.caja(X - Math.cos(g) * 0.27, Y + 0.45, Z + Math.sin(g) * 0.27, 0.08, 0.6, 0.55, g, c, PI); } S.caja(p[0], Y, p[2], 0.2, caido ? 0.62 : 0.42, cant * 0.6, g, GRI, P1); };
   for (let i = 0; i < 26; i++) { const u = -20 + (i % 13) * 7.6, w = i < 13 ? R(2.5, 5) : R(33, 36), p = PT(u, Y, w); if (cer(p[0], p[2], 2.2) || (i >= 13 && u > 52 && u < 82) || (!w && u > 0)) continue; asientos(p, TER.ru + R(-0.4, 0.4), 5, r() < 0.3 ? 1 : 0); }
   // lo que marca el borde: filas de asientos volcadas, paneles del techo, máquinas, mostradores y pilas de valijas, uno pegado al otro
@@ -109,6 +109,7 @@ export function terminalRota(pi: Pista, bajo: boolean): TerminalRota {
   for (let i = 0; i < n(14); i++) { const u = R(10, 76), w = R(5, 34), p = PT(u, 13.4, w); if (roto(u - 3, w - 3) || cer(p[0], p[2], -3)) continue; const h = R(1.2, 3); S.tubo(p, [p[0], p[1] - h, p[2]], 0.025, 0.025, 3, NEG, P1); bloque(S, [p[0], p[1] - h - 0.5, p[2]], [1.4, 0.08, 1.2], [R(0.5, 1.2), r() * 6, R(-0.3, 0.3)], [0.66, 0.65, 0.6], HO, 0.1, r); lamparas.push([p[0], p[1] - h, p[2]]); }
   // por dónde se dobla: tableros de obra y pilares que quedaron en pie
   { const q = mu(sDe(-404, -1302)), a = via(sDe(-392, -1301), -(mu(sDe(-392, -1301)).ancho / 2 + 2.6)); flechaLuz(S, [a[0], Y, a[2]], q.tx, q.tz, 1, 4.4, 2.1, 1.5, bajo); const b = via(sR + 1, -(mu(sR + 1).ancho / 2 + 2.2)), t = mu(sR - 12); flechaLuz(S, [b[0], Y, b[2]], t.tx, t.tz, 1, 3.8, 1.9, 1.4, bajo); for (const l of [-1, 1]) { const p = via(sR - 3, l * (mu(sR - 3).ancho / 2 + 1.5)); pilarRoto(S, [p[0], Y, p[2]], 0.4, 3.4, 0.9, HOR, r, bajo); } }
-  const cuelgan: V3[] = [82, 88, 94, 100].map((u) => PT(u, 13.5, R(19, 19.8))); cuelgan.push(PT(4, 13.5, 13), PT(17, 13.5, 13.2), PT(24, 13.5, 13));
+  levantar(caja); levantar(sala); for (const l of lamparas) if (l[1] > 12.4) l[1] += 6;
+  const cuelgan: V3[] = [82, 88, 94, 100].map((u) => PT(u, 19.5, R(19, 19.8))); cuelgan.push(PT(4, 19.5, 13), PT(17, 19.5, 13.2), PT(24, 19.5, 13));
   return { calle, caja, sala, fin, volados, cuelgan, lamparas };
 }

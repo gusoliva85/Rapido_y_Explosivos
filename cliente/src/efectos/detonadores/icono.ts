@@ -8,6 +8,9 @@ import { Obra } from '../modelado';
 import { Base, type Taller } from './base';
 import { CASCOTE, CHAPA, LADRILLO, VIDRIO } from '../fx';
 import { geoTrozo } from '../escombros';
+import { camionCisterna } from './causas';
+import { Piezas, Sigue } from './sigue';
+import { SubteTren } from './subte_tren';
 import { RT, TORRE } from '../../mundo/nueve/retiro';
 import { construirRosadaAdentro, materialLamina } from '../../mundo/nueve/rosada_adentro';
 
@@ -83,7 +86,7 @@ export abstract class Icono extends Base {
   protected abstract caer(t: number): void;
   private cercaCam: boolean | null = null;
   /** de lejos los restos no proyectan sombra ni se dibujan los chicos */
-  override actualizar(dt: number) { super.actualizar(dt); const c = this.fx.cam, d = Math.hypot(c.x - this.def.x, c.z - this.def.z), s = d < 260; if (s !== this.cercaCam) { this.cercaCam = s; this.W.traverse((o) => { if ((o as THREE.Mesh).isMesh) o.castShadow = s && this.T.sombras && !o.userData.sinSombra; }); } const v = d < 340; for (const o of this.ruina.children) o.visible = v; if (this.cas && !v) this.cas.visible = false; else if (this.cas && this.usado && this.t > this.TC) this.cas.visible = true; }
+  override actualizar(dt: number) { super.actualizar(dt); const c = this.fx.cam, d = Math.hypot(c.x - this.def.x, c.z - this.def.z), s = d < 260; if (s !== this.cercaCam) { this.cercaCam = s; this.W.traverse((o) => { if ((o as THREE.Mesh).isMesh) o.castShadow = s && this.T.sombras && !o.userData.sinSombra; }); } const v = d < 340; for (const o of this.ruina.children) o.visible = v; if (this.cas && !v) this.cas.visible = false; else if (this.cas && this.usado && this.ti > this.TC) this.cas.visible = true; }
   override liberar() { super.liberar(); this.W.traverse((o) => { const m = o as THREE.Mesh; if (m.isMesh) m.geometry.dispose(); }); this.W.removeFromParent(); }
 }
 
@@ -122,18 +125,19 @@ private junta = new THREE.Vector3();
     const F = this.fx, az = this.az, { x, z } = this.def; [[-1, 1], [1, 1], [1, -1], [-1, -1]].forEach(([a, b], i) => this.en(i * 0.13, () => { F.explosion(x + a * (w + 1), 3, z + b * (w + 1), 1, { semilla: 300 + i, humo: 0.4, escombros: 22, mudo: i % 2 === 1 }); F.sacudir(x, 0, z, 0.6); }));
     for (let i = 0; i < 6; i++) this.en(0.5 + i * 0.08, () => F.explosion(x + (i % 2 ? 1 : -1) * w, 6 + i * 1.2, z + ((i % 3) - 1) * w, 0.75, { semilla: 310 + i, aire: true, humo: 0.2, escombros: 12, mudo: i % 3 !== 0, onda: false }));
     this.en(0.95, () => { F.derrumbe(x, 0, z, 14, 24, 12, 5, 9); F.sonar('metal', x, 10, z, 1.6); F.sonar('derrumbe', x, 5, z, 1.3); F.sacudir(x, 0, z, 1.1); });
-    for (let i = 0; i < 10; i++) this.en(1.2 + i * 0.23, () => { const p = this.punta(this.t, 10 + ((i * 17) % (H - 14))); F.explosion(p[0], p[1], p[2], 0.6 + (i % 3) * 0.25, { aire: true, semilla: 380 + i, humo: 0.4, escombros: 10, mudo: i % 3 !== 0, onda: false }); F.escombrar(CASCOTE, az, 14, p[0], p[1], p[2], 3, 3, 3, 0, -2, 0, 6, 0.9, col, 8); F.derrumbe(p[0], p[1], p[2], 5, 5, 8, 2.4, 3); });
-    this.en(this.TC - 0.3, () => { const p = this.punta(this.t, H); F.explosion(p[0], p[1], p[2], 1.5, { aire: true, semilla: 350, escombros: 24 }); });
+    for (let i = 0; i < 10; i++) this.en(1.2 + i * 0.23, () => { const p = this.punta(this.ti, 10 + ((i * 17) % (H - 14))); F.explosion(p[0], p[1], p[2], 0.6 + (i % 3) * 0.25, { aire: true, semilla: 380 + i, humo: 0.4, escombros: 10, mudo: i % 3 !== 0, onda: false }); F.escombrar(CASCOTE, az, 14, p[0], p[1], p[2], 3, 3, 3, 0, -2, 0, 6, 0.9, col, 8); F.derrumbe(p[0], p[1], p[2], 5, 5, 8, 2.4, 3); });
+    this.en(this.TC - 0.3, () => { const p = this.punta(this.ti, H); F.explosion(p[0], p[1], p[2], 1.5, { aire: true, semilla: 350, escombros: 24 }); });
     this.peligros.push({ x, z, radio: 22, desde: 0, hasta: 2.2, tipo: 'letal', fuerza: 1 });
   }
 }
 
-/** OBELISCO: cede a los siete metros, cae hacia el oeste cruzado sobre la 9 de Julio y la parte; abajo aparece la estación del subte. La punta queda de puente sobre el agujero y se pasa por debajo. */
+/** OBELISCO: un camión cisterna sin frenos cruza la plaza y revienta contra la base; cede a los siete metros, cae hacia el oeste cruzado sobre la 9 de Julio y la parte; abajo aparece la estación del subte. El cuerpo queda de puente sobre el agujero y se pasa por debajo.
+ *  La punta se desprende: se mete en el subte, le pega a la formación que está saliendo y sigue a los saltos por el túnel (regla 213). */
 export class ObeliscoCae extends Vertical {
-  private fuegos: V3[] = [];
+  private fuegos: V3[] = []; private camion: THREE.Mesh; private tren: SubteTren | null = null; private puntaSuelta = false; private reposo0: THREE.Vector3 | null = null;
   protected medio(h: number) { return h < 63 ? 3.4 - (1.65 * h) / 63 : 1.75 - (1.55 * (Math.min(67.4, h) - 63)) / 4.5; }
   constructor(def: DefDetonador, T: Taller) {
-    super(def, T); this.duracion = 7.8; const C = 0xd6d2c6, r = this.R, l0 = r.labio.indexOf(1), a = new Azar(515), o = new Obra(); this.armarTorre('obelisco', [7, 24, 41], C); this.secuencia(67, 3.4, 0xcfcabd);
+    super(def, T); this.duracion = 7.8; this.retraso(1.15); const C = 0xd6d2c6, r = this.R, l0 = r.labio.indexOf(1), a = new Azar(515), o = new Obra(); this.armarTorre('obelisco', [7, 24, 41, 62.4], C); this.secuencia(67, 3.4, 0xcfcabd);
     const ini = r.propio.indexOf(1), fin = r.propio.indexOf(0, ini) - 1; // el otro tramo propio es el Teatro Colón
     // calzada partida: la avenida se levanta, se corta y del otro lado las losas bajan de rampa hasta los andenes
     for (let i = ini; i < fin; i++) { const roto = i >= l0; if (roto ? (i - l0) % 2 : (i - ini) % 2) continue; let j = Math.min(fin, i + 2); if (!roto && j > l0) j = l0; const w = r.ancho[i] / 2, abajo = r.y[i] < -6.9; if (abajo) break; // abajo se ve la vía de verdad
@@ -149,10 +153,43 @@ export class ObeliscoCae extends Vertical {
     this.ruina.add(o.malla(this.mats.base, T.sombras)); this.lluvia(-48, 84, 46, C, 70);
     const i80 = this.cerca(-54, 81); this.golpazo(r.x[i80] + 2, r.z[i80], Math.PI, [[-12, 84], [-24, 83], [-36, 82], [-46, 82], [-58, 81], [-68, 80]]); this.parte(ini + 10, fin); this.pose(0);
     const pozo: [number, number, number, number][] = []; for (let i = l0; i < r.n; i++) if (r.y[i] < -0.6 && r.z[i] > 31) pozo.push([r.x[i], r.z[i], r.y[i], (r.ancho[i] / 2 + 0.5) ** 2]);
+    this.camion = camionCisterna(T); this.camion.visible = false; this.W.add(this.camion); this.causa(); this.seguir();
     this.hoyo = (x, z) => { if (x < -75 || x > -25 || z < 29 || z > 160) return 0; let f = 0; for (const q of pozo) if ((q[0] - x) ** 2 + (q[1] - z) ** 2 < q[3]) f = Math.min(f, q[2]); return f; };
   }
   private cerca(x: number, z: number) { const r = this.R; let b = 0, d = 1e9; for (let i = 0; i < r.n; i++) { const e = (r.x[i] - x) ** 2 + (r.z[i] - z) ** 2; if (e < d) { d = e; b = i; } } return b; }
-  protected override reposa(q: { h0: number; h1: number; j: number }) { const m = (q.h0 + q.h1) / 2; return { d: m + [0, -2.5, -1.2, 0.6][q.j], y: q.j === 3 ? this.medio(m) * 0.9 : this.medio(m) * 0.95, yaw: [0, 0.07, -0.06, 0.02][q.j], roll: [0, 0.12, -0.2, 0.06][q.j] }; }
+  protected override reposa(q: { h0: number; h1: number; j: number }) { const m = (q.h0 + q.h1) / 2; return { d: m + [0, -2.5, -1.2, 0.6, 2][q.j], y: q.j === 3 ? this.medio(m) * 0.9 : this.medio(m) * 0.95, yaw: [0, 0.07, -0.06, 0.02, 0.3][q.j], roll: [0, 0.12, -0.2, 0.06, 0.4][q.j] }; }
+  /** el camión: entra por la vereda sur de la plaza y pega en la base. Después del golpe queda hecho chatarra al costado, lejos de la calle */
+  private static DESDE: V3 = [-13, 0, 131]; private static CONTRA: V3 = [-1.2, 0, 94];
+  private causa() {
+    const F = this.fx, D = ObeliscoCae.DESDE, C = ObeliscoCae.CONTRA, ru = Math.atan2(C[0] - D[0], C[2] - D[2]), m = this.camion; m.rotation.y = ru;
+    this.en(0, () => { F.explosion(C[0], 2, C[2] - 3, 2.1, { semilla: 299, escombros: 40, humo: 0.5 }); F.escombrar(CHAPA, this.az, 40, C[0], 3, C[2] - 2, 1.5, 1, 1.5, 2, 9, 5, 10, 0.9, 0xd3181e, 9); F.rafaga(C[0], 2, C[2] - 4, 200, 30, 1.2); F.sonar('explosion_grande', C[0], 2, C[2], 1.8); F.sonar('metal', C[0], 2, C[2], 2); F.sacudir(C[0], 0, C[2], 1.6); m.material = this.mats.chamuscado; });
+  }
+  protected override previa(k: number, t: number, dt: number) {
+    const D = ObeliscoCae.DESDE, C = ObeliscoCae.CONTRA, m = this.camion, F = this.fx, g = k * (0.8 + 0.2 * k); m.visible = true; m.position.set(mez(D[0], C[0], g), 0.06 + 0.05 * Math.abs(Math.sin(t * 19)), mez(D[2], C[2], g)); m.rotation.z = 0.03 * Math.sin(t * 9); if (t <= dt * 1.5) { F.sonar('bocina_barco', D[0], 2, D[2], 0.9); F.sonar('derrape', D[0], 1, D[2], 1.4); }
+    const a = F.az; for (const s of [-1, 1]) if (a.n() < dt * 30) F.polvareda(m.position.x + s * 1.1 - Math.sin(m.rotation.y) * 4, 0, m.position.z - Math.cos(m.rotation.y) * 4, 0.5, 2, 2, 1.5, 0.4, 1.4); if (a.n() < dt * 30) F.rafaga(m.position.x + a.s(), 0.3, m.position.z, 12, 8, 0.5);
+  }
+  private poseCamion(t: number) { const m = this.camion, C = ObeliscoCae.CONTRA, k = lin(t, 0, 1.15); if (t <= 0) return; m.visible = true; m.position.set(mez(C[0], 13, k), 1.25 * k + 7 * 4 * k * (1 - k) * 0.8, mez(C[2], 101, k)); m.rotation.set(0.5 * Math.sin(k * 3.14), 2.9 - k * 1.6, 1.52 * k + (k < 1 ? k * 6.283 : 0), 'YXZ'); }
+  /** lo que se sigue rompiendo por el camino: la punta que va a los saltos, el subte que pierde pedazos y la bóveda que se descascara */
+  private seguir() {
+    const S = (this.secuelas = new Sigue(this.T, this.R, 'sigue_obelisco')), P = new Piezas(this.T, 0.62), C = 0xc9c4b6, B = 0x8f897e, punta = this.tr.find((q) => q.k === '4'); this.tren = new SubteTren(this.T, S);
+    if (punta) { const m = new THREE.Mesh(punta.m.geometry, punta.m.material); for (const h of punta.m.children) m.add((h as THREE.Mesh).clone()); m.name = 'punta_obelisco';
+      S.cae(m, { s: 268, de: [-60, -11, 9], vivo: () => { const p = punta.m.position.clone(); return p.y > -900 ? p : null; }, a: [[0, -(S.w(268) + 1.9), 5.2], [54, 1.5, 1.3, 2.6], [110, -6.5, 1.3, 2.3], [160, 6.5, 1.3, 1.8], [190, 11.2, 1.5, 1]], hecho: 'piedra', color: C, e: 1, margen: 0.95, vueltas: 5, fin: [1.5, 0.6, 0.3], pega: 1.5, frena: 0.1, alSoltar: () => { this.puntaSuelta = true; punta.m.visible = false; }, alPegar: (k, p) => { if (k === 1) this.tren?.golpe(p); } }); }
+    // el cuerpo, al pasar por abajo, y el borde de la calle
+    for (const [s, l, fin, e] of [[150, 6, 10.6, 1], [163, -6, -11.2, 1.2], [176, 5, 11.4, 0.9], [196, 9, 11.6, 1.1]]) S.cae(P.piedra(1.5 * e, 1 * e, 1.3 * e, e > 1 ? B : C), { s, de: [0, l * 1.1, -this.yDe(s) + (s < 170 ? 1.6 : -0.6)], a: [[0, (l + fin) / 2, 0.5], [3, fin, 1.4, 1.1]], hecho: 'piedra', color: C, e: 0.9 * e, margen: 0.7, vueltas: 1, fino: e < 1 });
+    // la bóveda: cascotes a la derecha, luces que quedan colgando y un perfil que se descuelga
+    for (const [s, l, e] of [[306, 7, 1], [345, 9, 0.8], [396, 7.5, 1.2], [455, 8.5, 0.9], [498, 7, 1.1], [548, 8, 0.9], [604, 6.5, 1.3]]) S.cae(P.piedra(1.5 * e, 0.8 * e, 1.5 * e, B), { s, de: [-2, l, 7], a: [[0, l + 0.8, 0.4], [5, 11.3, 0.5, 0.7]], hecho: 'piedra', color: B, e: 0.8 * e, margen: 0.75, vueltas: 1, fino: e < 1 });
+    for (const [s, l, g] of [[285, 3, 1.1], [372, -3, 0.8], [430, 3, 1.25], [520, -3, 1], [580, 3, 0.9]]) S.cuelga(P.tubo(3.4), s, l, 7.05, g, 1, [1, 0, 0], () => { const p = S.P(s, l, 6.6); this.fx.rafaga(p.x, p.y, p.z, 60, 9, 0.9, 7, 10, 17, 0.035); this.fx.sonar('metal', p.x, p.y, p.z, 0.8); });
+    // el cráter de Libertad: la tierra del borde se sigue desmoronando mientras se sube
+    for (const [s, k] of [[664, -1], [682, 1], [700, -1], [716, 1]]) S.cae(P.piedra(1.7, 1.2, 1.5, k > 0 ? B : 0x6d5a48), { s, de: [3, k * 13.5, -this.yDe(s) + 0.6], a: [[2, k * 11.2, 1.2], [-1, k * 10.4, 0.5, 0.3]], hecho: 'piedra', color: 0x6d5a48, e: 1, margen: 0.8, vueltas: 1.3, fino: k > 0 });
+  }
+  private yDe(s: number) { return this.R.y[Math.round(s / (this.R.largo / (this.R.n - 1)))]; }
+  protected override aparte(s: { q: Trozo; j: number }, t: number) { // la punta se suelta con el golpe, salta por encima del agujero y queda en el borde, esperando
+    if (s.j !== 4 || t < this.TC) return false; const m = s.q.m; if (t > this.TC + 2) m.visible = !this.puntaSuelta; this.reposo0 ??= m.position.clone(); const k = lin(t, this.TC, this.TC + 1.5), A = this.reposo0, f = this.secuelas?.P(208, -12.4) ?? A; m.position.set(mez(A.x, f.x, k), mez(A.y, 1.3, k) + 9 * 4 * k * (1 - k), mez(A.z, f.z, k)); m.quaternion.setFromEuler(_e.set(1.55 + (1 - k) * 9, 0.5 * k, (1 - k) * 2)); return true;
+  }
+  protected override caer(t: number) { super.caer(t); this.poseCamion(t); }
+  protected override alReiniciar() { super.alReiniciar(); this.puntaSuelta = false; this.reposo0 = null; this.camion.visible = false; this.camion.material = this.mats.base; this.camion.rotation.set(0, Math.atan2(ObeliscoCae.CONTRA[0] - ObeliscoCae.DESDE[0], ObeliscoCae.CONTRA[2] - ObeliscoCae.DESDE[2]), 0); this.tren?.reiniciar(); }
+  override actualizar(dt: number) { super.actualizar(dt); const s = this.secuelas; if (s?.grupo.visible) this.tren?.actualizar(dt); this.W.visible = !(s && s.sCam > 330); /* desde el túnel ya no se ve lo que quedó en la avenida */ }
+  override liberar() { super.liberar(); this.tren?.liberar(); }
   protected override continuo(t: number, dt: number) { if (t > 0.2 && t < 1.3) this.fx.humareda(this.def.x, 4, this.def.z, 9, 8, 9, dt, 0.42, 3, 3); if (t > 1.2 && t < this.TC) for (const h of [20, 45, 64]) { const p = this.punta(t, h); this.fx.humareda(p[0], p[1], p[2], 4, 7, 14, dt, 0.3, -2, 2, 0.4); } if (t > this.TC + 0.6) this.animarRestos(dt); }
   protected override animarRestos(dt: number) { this.fx.fuego(this.def.x, 7.4, this.def.z, 2, 3.4, dt, 1); this.fx.fuego(-24, 2, 86, 2.4, 4, dt, 1); for (const f of this.fuegos) this.fx.fuego(f[0], f[1], f[2], 1, 1.8, dt, 0.6); this.fx.humareda(-14, 20, 86, 9, 24, 4, dt, 0.06, 12, 9, 0.75); }
 }
@@ -175,7 +212,14 @@ export class TorreInglesaCae extends Vertical {
     for (const s of [-1, 1]) for (let q = 0; q < 9; q++) { const i = pie - 9 + a.i(9), t = a.r(1.4, 2.8), p = this.P(i, s * (r.ancho[i] / 2 + 1.4 + t * 0.7 + a.r(0, 3))); o.geo(geoTrozo(t * 1.3, t, t, 1300 + q + (s > 0 ? 20 : 0), 3, 0.42), p[0], t * 0.35, p[2], [P, C, 0xa59c8c][q % 3], { ...HO, ry: a.n() * 3, rz: a.s() * 0.6 }); }
     this.ruina.add(o.malla(this.mats.base, T.sombras)); const g = this.P(medio, 0); this.lluvia(g[0] + 12, g[2] + 8, 44, 0xb06a4c, 80);
     const L: [number, number][] = [0.25, 0.45, 0.65, 0.85, 1].map((k) => [def.x + this.D.x * this.H * k, def.z + this.D.z * this.H * k]); this.golpazo(mez(L[4][0], g[0], 0.4), mez(L[4][1], g[2], 0.4), def.rumbo + Math.PI / 2, [...L, [g[0], g[2]]]);
-    this.en(this.TC + 0.12, () => { const F = this.fx; F.explosion(g[0], 5, g[2], 2.4, { semilla: 356, escombros: 50, humo: 0.6 }); F.escombrar(LADRILLO, this.az, 90, g[0], 6, g[2], 9, 4, 4, 0, 8, 0, 14, 0.7, 0xb5654a, 10); F.escombrar(VIDRIO, this.az, 90, g[0], 9, g[2], 9, 4, 5, 0, 5, 0, 13, 0.5, 0xbfd8e2, 9); F.sonar('metal', g[0], 6, g[2], 2); }); this.parte(Math.max(0, ini - 12), en(36.5, -60)); this.pose(0);
+    this.en(this.TC + 0.12, () => { const F = this.fx; F.explosion(g[0], 5, g[2], 2.4, { semilla: 356, escombros: 50, humo: 0.6 }); F.escombrar(LADRILLO, this.az, 90, g[0], 6, g[2], 9, 4, 4, 0, 8, 0, 14, 0.7, 0xb5654a, 10); F.escombrar(VIDRIO, this.az, 90, g[0], 9, g[2], 9, 4, 5, 0, 5, 0, 13, 0.5, 0xbfd8e2, 9); F.sonar('metal', g[0], 6, g[2], 2); }); this.parte(Math.max(0, ini - 12), en(36.5, -60)); this.seguir(); this.pose(0);
+  }
+  /** la estación, que quedó a medio caer: vidrios y hierros del techo de los andenes, y una esfera del reloj que se va rodando */
+  private seguir() {
+    const S = (this.secuelas = new Sigue(this.T, this.R, 'sigue_torre_ing')), P = new Piezas(this.T, 0.85), FE = 0x3c4a44, o = new Obra(); o.cil(1.7, 1.7, 0.16, 0, 0, 0, 0xe9e4d2, { seg: 20, rug: 0.5, rz: Math.PI / 2 }); o.cil(1.85, 1.85, 0.12, -0.05, 0, 0, 0x3a2f22, { seg: 20, met: 0.6, rz: Math.PI / 2 }); o.caja(0.04, 1.2, 0.14, 0.1, 0.5, 0, 0x14110e, { rx: 0.5 }); o.caja(0.04, 0.9, 0.18, 0.1, 0.2, 0.3, 0x14110e, { rx: 1.7 });
+    S.cae(o.malla(this.mats.base, this.T.sombras), { s: 262, de: [-34, 3, 7], a: [[0, 1.5, 1.8, 0.5], [34, -4, 1.8, 0.8], [66, -8, 1.8, 0.6], [84, -(S.w(346) + 1.6), 1.8, 0.3]], hecho: 'chapa', color: 0xe9e4d2, e: 0.7, margen: 1.2, vueltas: 6, fin: [0, 0.3, 0.3], pega: 1.5, frena: 0.06 });
+    for (const [s, l, f] of [[285, 7, 1], [318, -6, 0], [352, 5, 1], [392, -7, 1]] as const) S.cae(f ? P.ventana(2.8, 2.2, FE) : P.viga(6, 0.5, FE), { s, de: [0, l, 11], a: [[0, l * 1.05, 0.3], [3, Math.sign(l) * (S.w(s) + 1.6), 0.4, 0.7]], hecho: f ? 'vidrio' : 'chapa', color: f ? 0xbfd8e2 : FE, e: 1, margen: 0.75, vueltas: 1, fin: [0.1, 0.5, 0.2] });
+    for (const [s, l] of [[300, 3], [372, -3]]) S.cuelga(P.tubo(3.4), s, l, 8.6, 1, 1, [1, 0, 0], () => { const p = S.P(s, l, 8); this.fx.rafaga(p.x, p.y, p.z, 60, 9, 0.9, 7, 10, 17, 0.035); this.fx.sonar('metal', p.x, p.y, p.z, 0.8); });
   }
   protected override reposa(q: { h0: number; h1: number; j: number }) { return { d: (q.h0 + q.h1) / 2 - 3 + q.j * 1.4, y: this.W2 * 0.96, yaw: [0, 0.1, -0.12, 0.06][q.j] ?? 0, roll: [0, 0.2, -0.35, 0.3][q.j] ?? 0 }; }
   protected override caer(t: number) { super.caer(t); for (const q of this.tr) if (q.B) this.moverTrozo(q, t); }
@@ -206,7 +250,14 @@ export class RosadaCae extends Icono {
     this.en(2.05, () => { F.explosion(X, 9, Z, 2.3, { semilla: 340, escombros: 50, humo: 0.4 }); F.explosion(994, 18, 561, 1.8, { aire: true, semilla: 341, escombros: 30, mudo: true }); F.explosion(990, 20, 590, 1.7, { aire: true, semilla: 342, escombros: 30, mudo: true, humo: 0.4 }); F.escombrar(LADRILLO, this.az, 110, 984, 10, Z, 3, 6, 10, -13, 9, 0, 13, 0.8, C, 10); F.sonar('derrumbe', 990, 8, Z, 1.6); F.sacudir(990, 0, Z, 1.6); });
     for (let i = 0; i < 6; i++) this.en(2.3 + i * 0.2, () => { F.derrumbe(988 + i * 2, 6, Z + this.az.s() * 11, 8, 10, 11, 3.4, 5); F.explosion(i % 2 ? 992 : 988, 14, i % 2 ? 578 + ((i * 23) % 24) : Z + this.az.s() * 10, 1, { aire: true, semilla: 344 + i, mudo: true, escombros: 14, humo: 0.4, onda: false }); });
     this.en(this.TC - 0.5, () => { F.explosion(1106, 9, 612, 1.8, { semilla: 352, escombros: 40, humo: 0.4 }); F.escombrar(LADRILLO, this.az, 60, 1108, 9, 612, 2, 4, 8, 12, 6, 3, 9, 0.8, C, 9); });
-    this.golpazo(968, 562, 0, [[984, 540], [982, 556], [970, 548], [984, 582], [980, 600], [1116, 622]]); this.parte(r.propio.indexOf(1), r.propio.lastIndexOf(1), 8); this.peligros.push({ x: 985, z: 566, radio: 30, desde: 0, hasta: 3.4, tipo: 'letal', fuerza: 1 }); this.pose(0);
+    this.golpazo(968, 562, 0, [[984, 540], [982, 556], [970, 548], [984, 582], [980, 600], [1116, 622]]); this.parte(r.propio.indexOf(1), r.propio.lastIndexOf(1), 8); this.peligros.push({ x: 985, z: 566, radio: 30, desde: 0, hasta: 3.4, tipo: 'letal', fuerza: 1 }); this.seguir(); this.pose(0);
+  }
+  /** los salones se siguen viniendo abajo a medida que se los cruza: molduras, arañas que quedan colgando y un paño de pared al salir */
+  private seguir() {
+    const S = (this.secuelas = new Sigue(this.T, this.R, 'sigue_rosada')), P = new Piezas(this.T, 0.85), F = this.fx, Y = 0xd8cfba, arana = () => { const o = new Obra(); o.barra([0, 0, 0], [0, 0, 1.7], 0.06, 0xb8902c, { met: 0.8 }); for (let i = 0; i < 8; i++) { const g = i * 0.785, x = Math.cos(g) * 0.85, y = Math.sin(g) * 0.85; o.barra([0, 0, 1.7], [x, y, 1.6], 0.07, 0xb8902c, { met: 0.8 }); o.caja(0.13, 0.13, 0.26, x, y, 1.5, 0xfff0cc, { em: 2.2 }); } o.cil(0.12, 0.3, 0.5, 0, 0, 1.9, 0xd9c48a, { rx: Math.PI / 2, met: 0.6 }); return o.malla(this.mats.base, false); };
+    for (const [s, l, e] of [[192, -6, 0.9], [224, 6.5, 1], [258, -7, 0.9], [296, 7, 1.1], [330, -6, 1]]) S.cae(P.piedra(1.5 * e, 0.8 * e, 1.3 * e, Y), { s, de: [0, l, 6.4], a: [[0, l * 1.1, 0.4], [3, Math.sign(l) * (S.w(s) + 0.5), 0.6, 0.6]], hecho: 'piedra', color: Y, e: 0.9 * e, margen: 0.75 });
+    for (const [s, l, g] of [[208, 2, 0.9], [274, -2.5, 1.1]]) S.cuelga(arana(), s, l, 6.9, g, 1.1, [1, 0, 0], () => { const p = S.P(s, l, 5.6); F.escombrar(VIDRIO, this.az, 30, p.x, p.y, p.z, 0.8, 0.4, 0.8, 0, 1, 0, 4, 0.25, 0xfff0cc, 6, 0, p.y - 5.4); F.rafaga(p.x, p.y, p.z, 50, 8, 0.8, 7, 10, 17, 0.035); F.sonar('vidrio', p.x, p.y, p.z, 1.1); });
+    S.cae(P.chapa(1.6, 2.2, 0x6a4a2c, 0xb8902c), { s: 242, de: [0, 7, 3], a: [[0, 4.4, 0.3, 0.3], [6, 2.6, 0.2, 0.5]], hecho: 'madera', color: 0x6a4a2c, e: 0.7, margen: 0.9, pega: 0.9, frena: 0.05 });
   }
   /** las dos salas usan el material del mundo y se dibujan sólo si se las puede ver */
   private adentro() { const m = this.tr[0]?.m.material as THREE.Material | undefined; this.salas.name = 'rosada_adentro'; this.ruina.add(this.salas); if (!m) return; const bajo = !this.T.sombras, { solido, lamina } = construirRosadaAdentro(this.R, bajo), ren = this.fx.ctx.render; /* repartidas en tandas, cada una con el tramo del recorrido desde donde se la puede llegar a ver; comparten los vértices */

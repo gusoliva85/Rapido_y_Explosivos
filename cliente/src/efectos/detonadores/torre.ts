@@ -1,3 +1,5 @@
+import { ChoqueBajo } from './bajo_choque';
+import { Sigue } from './sigue';
 import * as THREE from 'three';
 import type { DefDetonador } from '../../nucleo/tipos';
 import { Azar, lin, mez, tramo } from '../azar';
@@ -23,6 +25,7 @@ function texFachada(n: number) {
 /** junta sobre cada bloque: instante en que cede, separación en m y quiebre en radianes */
 const JT = [1.5, 2.3, 1.9, 2.6, 9], JS = [2.4, 3.6, 2, 4.2, 0], JA = [0.05, 0.2, 0.03, 0.24, 0], JG = [0, 0.05, -0.1, -0.06, 0.2];
 export class Torre extends Base {
+  private choque: ChoqueBajo;
   private sec: THREE.Group[] = []; private B2: Pose; private cas: THREE.InstancedMesh; private cA: Pose[] = []; private cB: Pose[] = []; private cT: number[] = []; private cS: number[] = []; private o = new THREE.Object3D(); private vid: THREE.MeshStandardMaterial; private tex: ReturnType<typeof texFachada>; private vidQ: THREE.Material; private ruina!: THREE.Group; private rota2!: THREE.Mesh; private vm: THREE.Mesh[] = []; private rota: THREE.Mesh[] = [];
   constructor(def: DefDetonador, T: Taller) {
     super(def, T); this.duracion = 7.8; this.cambiaRutaEn = 1; this.golpeEn = TC; this.tex = texFachada(T.densidad > 0.6 ? 1024 : 512); this.vid = new THREE.MeshStandardMaterial({ map: this.tex.map, emissiveMap: this.tex.em, emissive: 0xffffff, emissiveIntensity: 0.9, roughnessMap: this.tex.rm, metalnessMap: this.tex.rm, roughness: 1, metalness: 0.9 }); this.vidQ = new THREE.MeshStandardMaterial({ map: this.tex.map, emissive: 0, roughnessMap: this.tex.rm, metalnessMap: this.tex.rm, roughness: 1, metalness: 0.5, color: 0x8d8780, emissiveMap: this.tex.em, side: THREE.DoubleSide });
@@ -66,7 +69,7 @@ export class Torre extends Base {
     this.en(TC + 0.28, () => { const [X, , Z] = q(18, 0, 44); F.explosion(X, 2, Z, 1.6, { semilla: 352, mudo: true, escombros: 20 }); F.derrumbe(X, 0, Z, 12, 16, 15, 7, 8); });
     this.en(TC + 0.95, () => { const [X, , Z] = q(24, 0, 42); F.derrumbe(X, 0, Z, 13, 20, 15, 8, 9); F.rafaga(X, 3, Z, 140, 26, 1.4); F.sonar('golpe', X, 3, Z, 1.6); F.sacudir(X, 0, Z, 1.5); });
     for (let i = 0; i < 3; i++) this.en(TC + 1.4 + i * 0.5, () => { const [X, , Z] = q(-14 + i * 16, 0, 40 + i * 5); F.explosion(X, 3, Z, 0.8, { semilla: 360 + i, humo: 0.4, marca: false }); });
-    this.impactar(this.ox, this.oz, TC); this.peligroCalle(0, 0, 21, TC - 0.05, TC + 0.7, 'letal', 1); for (const s of [-1, 1]) this.peligroCalle(s * 26, 0, 15, TC + 0.05, TC + 0.7, 'letal', 1); this.peligros.push({ x: def.x, z: def.z, radio: 24, desde: 0, hasta: 2.2, tipo: 'letal', fuerza: 1 });
+    this.secuelas = new Sigue(T, T.pista.ruta(def.abreRuta!), 'sigue_torre'); this.choque = new ChoqueBajo(T, this.secuelas); this.impactar(this.ox, this.oz, TC); this.peligroCalle(0, 0, 21, TC - 0.05, TC + 0.7, 'letal', 1); for (const s of [-1, 1]) this.peligroCalle(s * 26, 0, 15, TC + 0.05, TC + 0.7, 'letal', 1); this.peligros.push({ x: def.x, z: def.z, radio: 24, desde: 0, hasta: 2.2, tipo: 'letal', fuerza: 1 });
   }
   /** La torre acostada: quedó cruzada sobre la avenida y sobre la trinchera del Bajo. Se pasa por ABAJO, así que se le ven las losas paradas y la fachada rota; y la calzada partida que baja hasta la autopista.
    *  Coordenadas del grupo: z a lo largo (de la base a la punta), x a lo ancho, y arriba. */
@@ -105,7 +108,8 @@ export class Torre extends Base {
     const f = new THREE.Mesh(mergeGeometries(F)!, this.vidQ); f.castShadow = f.receiveShadow = T.sombras; G.add(f);
     G.name = 'torre_acostada'; return G;
   }
-  protected override alReiniciar() { this.partir(false); }
+  protected override alReiniciar() { this.partir(false); this.choque?.reiniciar(); }
+  override actualizar(dt: number) { super.actualizar(dt); if (this.secuelas?.grupo.visible) this.choque.actualizar(dt); }
   private partir(si: boolean) { for (const v of this.vm) v.visible = !si; for (const v of this.rota) v.visible = si; }
   private ang(t: number) { const k = lin(t, 0.85, TC + 0.05); let a = 1.13 * Math.pow(k, 2.3) + 0.012 * Math.sin(t * 13) * (t > 0.1 && t < 2 ? 1 : 0); if (t > TC + 0.05) { const j = lin(t, TC + 0.05, TC + 0.75); a = mez(1.13, 1.52, j * j); } return a; }
   private esq: number[][] = [];

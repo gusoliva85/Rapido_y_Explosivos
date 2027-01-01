@@ -4,6 +4,8 @@ Resumen para diseñar. El texto completo de cada regla está en `docs/REGLAS.md`
 
 ## Recorrido
 
+- Largo: cerca de **13 km**, entre 10 y 15 como tope (212). Si el lugar no da, más corta y llena. Medirlo antes de enamorarse de un recorrido: unir los lugares por calles reales y sumar lo que se anda por adentro.
+- Entre un lugar fuerte y el siguiente, no más de 1,5 km.
 - Una vuelta **corta y llena** es mejor que una larga y vacía (138). Más de 500 m casi rectos piden una atracción, un desvío o un corte.
 - La dificultad sale de esquinas reales y desvíos, no de chicanas inventadas (46, 154). Curvas de radio 25 o más; más cerrado, traba.
 - La pista pasa **por** los lugares: se entra, se atraviesa o se los rodea de cerca (44). Verlos no puede depender de tirar una SÚPER.

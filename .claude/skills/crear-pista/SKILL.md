@@ -11,6 +11,7 @@ Una pista sale bien cuando quien conoce el lugar lo reconoce sin leer un cartel,
 
 - [investigar.md](investigar.md): cómo se busca y se comprueba un lugar real. Leer al empezar.
 - [criterios.md](criterios.md): caminos, desvíos, trampas, SÚPER, carteles y aspecto. Leer antes de dibujar el recorrido.
+- [super.md](super.md): cómo se diseña una SÚPER, con las medidas de las aprobadas. Leer antes de pensar la primera.
 - [errores.md](errores.md): lo que ya se rechazó, por qué, y cómo quedó aprobado. Leer antes de mostrar algo.
 
 ## La idea que ordena todo
@@ -21,7 +22,7 @@ Una pista sale bien cuando quien conoce el lugar lo reconoce sin leer un cartel,
 
 Se avanza en este orden. En las dos marcadas PARADA se espera la respuesta de Gustavo.
 
-1. **Escuchar el pedido.** Anotar qué lugares son obligatorios, qué contraste quiere y qué frases usa. Lo nuevo que valga para todo el juego va numerado a `docs/REGLAS.md`.
+1. **Escuchar el pedido.** Partir de `docs/pistas/PROXIMAS.md`, que ya tiene lugares, largo y riesgos de cada pista que falta. Anotar qué lugares son obligatorios, qué contraste quiere y qué frases usa. Lo nuevo que valga para todo el juego va numerado a `docs/REGLAS.md`.
 2. **Investigar cada lugar** con [investigar.md](investigar.md): accesos, piso, bordes, qué lo hace único, qué se ve desde la calle. De día y de noche.
 3. **Trazar** sobre OpenStreetMap en `datos/pistas/<id>.mjs` y revisar con `mapa-zona.mjs --revisar` hasta que no pise agua ni edificios, salvo los que se atraviesan a propósito.
 4. **PARADA: mostrar el plano.** Un dibujo por zona sobre el mapa real, con el camino nuevo, el viejo punteado y los pasos numerados (carteles → vereda → entrada → adentro → salida). Decir lo que no se pudo: metros de más, rectas que quedan. Se construye recién con el sí.

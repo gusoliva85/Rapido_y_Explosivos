@@ -12,7 +12,7 @@ const FOCO: RGB = [1, 0.82, 0.52];
 
 // ---- planta: u corre por el frente hacia el este, w se mete hacia el agua ----
 const DX = 106, DZ = -8, LF = Math.hypot(DX, DZ), UX = DX / LF, UZ = DZ / LF;
-export const TER = { u0: -26, u1: 106, fondo: 39, piso: 4.9, techo: 13.6, ux: UX, uz: UZ, ru: Math.atan2(UX, UZ), /** boca por donde se entra */ entra: [0, 27] as [number, number], /** esquina arrancada por donde se sale */ sale: 80 };
+export const TER = { u0: -26, u1: 106, fondo: 39, piso: 4.9, techo: 19.6, ux: UX, uz: UZ, ru: Math.atan2(UX, UZ), /** boca por donde se entra */ entra: [0, 27] as [number, number], /** esquina arrancada por donde se sale */ sale: 80 };
 export const PT = (u: number, h: number, w: number): V3 => [-464 + UX * u + UZ * w, h, -1280 + UZ * u - UX * w];
 /** coordenadas de planta de un punto del mundo */
 export const UW = (x: number, z: number): [number, number] => { const a = x + 464, b = z + 1280; return [a * UX + b * UZ, a * UZ - b * UX]; };
@@ -23,15 +23,19 @@ export const ALA = [-498.2, -1317.6, -529.7, -1423.6, -503.5, -1432.3, -496.8, -
 /** marquesina de la vereda, por tramos */
 export function marquesina(S: Malla, a: number, b: number) { cajaT(S, (a + b) / 2, 5, -4.4, b - a, 0.5, 8.5, BLA, PI); for (let u = a + 1; u <= b - 1; u += 12) S.tubo(PT(u, 0, -7.4), PT(u, 5, -6.6), 0.22, 0.22, 8, BLA, PI); for (let u = a + 6; u < b; u += 12) cajaT(S, u, 4.85, -4.4, 6, 0.14, 0.5, FOCO, [0.3, 0, 1]); }
 
+/** el techo está seis metros más arriba de lo que dicen los números de abajo: se estira todo lo que llega al cielorraso (desde `n`) y lo de arriba sube entero */
+export const SUBE = 6; export const levantar = (S: Malla, n = 0) => { for (let i = n + 1; i < S.pos.length; i += 3) if (S.pos[i] > 12.4) S.pos[i] += SUBE; };
+
 export function terminalSana(sol: Sectores, avisos: Carteles, luces: number[], pista: Pista) {
-  const S = sol.en(-420, -1290), { u0, u1, fondo: F } = TER, L = u1 - u0, m = (u0 + u1) / 2;
+  const S = sol.en(-420, -1290), base = S.pos.length, { u0, u1, fondo: F } = TER, L = u1 - u0, m = (u0 + u1) / 2;
   cajaT(S, m, 13.6, F / 2, L + 1.2, 0.5, F + 1.2, BLA, HO); cajaT(S, m, 4.35, F / 2, L, 0.5, F - 0.4, GRI, HO); cajaT(S, m, 14.1, 0, L, 1.2, 0.8, AZU, PI); for (const u of [12, 46, 74]) cajaT(S, u, 14.1, 22, 7, 2.2, 5, [0.5, 0.5, 0.48], CHA);
   for (const w of [0, F]) for (let u = u0; u < u1; u += 3) { cajaT(S, u + 1.5, 0.1, w, 2.8, 4.1, 0.12, [0.08, 0.14, 0.17], VID); cajaT(S, u + 1.5, 5.8, w, 2.8, 7.7, 0.1, w ? [0.2, 0.3, 0.35] : CIEL, VID); cajaT(S, u, 0, w, 0.18, 13.8, 0.3, BLA, PI); }
   for (const u of [u0, u1]) for (let w = 0; w < F; w += 3) { cajaT(S, u, 0, w + 1.5, 0.12, 13.6, 2.8, CIEL, VID); cajaT(S, u, 0, w, 0.3, 13.8, 0.18, BLA, PI); }
   cajaT(S, m, 4.3, 0, L, 1.5, 0.5, BLA, PI); marquesina(S, -4, 104); for (let u = 0; u <= 104; u += 13) { const p = PT(u, 0, -5); luces.push(p[0], p[2], 9); }
   // los carteles de afuera quedan donde están aunque se caiga medio frente; los de adentro no se ven hasta que se rompe el vidrio
-  avisos.poner(PT(36, 9.6, -0.7), PT(70, 9.6, -0.7), 4.4, CH.buque, 0.9); avisos.poner(PT(52, 5.7, -8.8), PT(66, 5.7, -8.8), 2.3, CH.embarque, 0.5);
+  avisos.poner(PT(32, 12.6, -0.7), PT(74, 12.6, -0.7), 5.4, CH.buque, 0.9); avisos.poner(PT(52, 5.7, -8.8), PT(66, 5.7, -8.8), 2.3, CH.embarque, 0.5);
   const cuelga = (u: number, w: number, an: number, al: number, n: number, h = 8.8) => avisos.poner(PT(u - an / 2, h, w), PT(u + an / 2, h, w), al, n, 0.9); cuelga(69, 28.6, 14, 3, CH.embarque); cuelga(38, 28.6, 13, 3, CH.partidas); cuelga(92, 38.6, 12, 2.6, CH.colonia, 8); cuelga(66, 38.6, 12, 2.6, CH.escala, 8.4); cuelga(16, 38.6, 13, 2.8, CH.frichop, 8); cuelga(41, 38.6, 13, 2.8, CH.migra, 8);
+  for (const w of [0, F]) for (const h of [9.4, 11.9]) cajaT(S, m, h, w, L, h > 10 ? 0.5 : 0.22, 0.36, BLA, PI); levantar(S, base);
   arcosPuente(sol, pista, 2);
 }
 

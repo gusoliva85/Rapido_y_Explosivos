@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import type { EstadoAuto, Sacudida } from '../nucleo/tipos';
 
-export interface PlanoSuper { desde: number; hasta: number; fov: number; /** ángulo al empezar, si el plano arranca cerrado */ fovDe?: number; de: number[]; a: number[]; miraDe: number[]; miraA: number[] }
+export interface PlanoSuper { desde: number; hasta: number; fov: number; /** ángulo al empezar, si el plano arranca cerrado */ fovDe?: number; de: number[]; a: number[]; miraDe: number[]; miraA: number[]; /** segunda toma, con corte directo: primero se ve venir la causa y después lo que se cae */ luego?: PlanoSuper }
 const env = (a: number) => Math.atan2(Math.sin(a), Math.cos(a)), hacia = (dt: number, r: number) => 1 - Math.exp(-dt * r);
 /** Cámara de persecución con peso: el auto se adelanta al acelerar, se viene encima al frenar y se corre de costado antes de que la cámara lo siga.
  *  El encuadre deja el techo por debajo del horizonte para leer la pista a más de 150 m. */

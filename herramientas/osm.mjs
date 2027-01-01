@@ -14,6 +14,8 @@ export const ZONAS = {
   caballito: [-34.6170, -58.4490, -34.5960, -58.4220],
   /** de la Villa 31 y el puerto hasta el Hipódromo, con Aeroparque, los bosques de Palermo y Recoleta */
   costanera: [-34.5960, -58.4400, -34.5400, -58.3640],
+  /** centro de Tigre: estación, los dos lados del río, Paseo Victorica, Parque de la Costa y Puerto de Frutos */
+  tigre: [-34.4400, -58.6050, -34.3990, -58.5520],
   nueve_julio: [-34.6160, -58.3960, -34.5880, -58.3680],
 };
 // Origen fijo: ampliar el recuadro no mueve las coordenadas ya usadas en los circuitos.

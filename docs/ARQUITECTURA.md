@@ -112,6 +112,7 @@ Contrato de las trampas comunes (nivel 1):
 - Probar: `herramientas/prueba-pilotos.mjs`, fotos con `herramientas/mirar-podio.mjs`, personajes sueltos en `/pruebas/pilotos.html?q=nico,Tano&g=copa&cam=cara`.
 
 ## Costanera (tercera pista)
+- **Motivo y secuelas de una SÚPER** (reglas 213, 216 y 218): `retraso(s)` + `previa` en `detonadores/base.ts` para lo que la causa (modelos en `causas.ts`); `secuelas` (`sigue.ts`) para lo que se sigue rompiendo según por dónde va la cámara. Es sólo de cada máquina: no viaja por la red. `partida.portones()` pregunta `tropezar()` y frena al que se lleva algo puesto. Lo usan las seis viejas; el subte que anda está en `subte_tren.ts` y los camiones del Bajo en `bajo_choque.ts`.
 - SÚPER que dejan un camino con lo que se cayó: heredar de `Rampa` (`efectos/detonadores/rampa.ts`): `calleRota`, `tablero`, `apoyos`, `pieza` (modelos del mundo) y `sellar()` al final del constructor en lugar de `pose(0)`.
 - Lo que se cae va en `o.cae.<nombre>` (`mundo.ts`, tabla `CAE`); `enlace.caido` dice qué rutas ya se abrieron para frenar animaciones (los trenes).
 - Recorrido y trampas: `datos/pistas/costanera.mjs` → `herramientas/armar-circuito.mjs costanera`; mapa: `herramientas/mundo_mapa.mjs costanera_lagos` (volver a correrlo si cambia el recorrido).

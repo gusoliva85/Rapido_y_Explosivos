@@ -1,4 +1,4 @@
-# De la 31 a los lagos (cuarta lista, a prueba)
+# De la 31 a los lagos (aprobada el 1/1/2027)
 
 ![Recorrido](costanera.png)
 
@@ -47,7 +47,7 @@ El pasillo de la 31 (235 m), los Bosques (509 m) y la plaza de la Biblioteca (35
 82 en la vuelta (cada 219 m en promedio) y 13 en los caminos que abren las SÚPER. Después de tocar la lista: `node herramientas/armar-circuito.mjs costanera` y el contrato. Las que barren la calle van en rectas anchas; a la salida de una curva no va ninguna que deje restos: por eso la vuelta al Planetario y la salida del Jardín Japonés casi no tienen; en el Jardín no va ninguna, el sendero es más angosto que lo que necesitan. Los puestos que sirven los dice `node herramientas/buscar-puesto.mjs costanera <trampa>:<tipos>:<desde>-<hasta>`.
 
 ## Estado
-Corregida con la quinta lista de Gustavo (1/1/2027, reglas 205 a 211), a prueba. El avión quedó aprobado: no se toca.
+Corregida con la quinta lista de Gustavo (1/1/2027, reglas 205 a 211) y aprobada: «espectacular, una de las mejores». El avión quedó aprobado: no se toca.
 
 - **Licencia**: la orilla del lago frente a Infanta Isabel está unos 60 m más cerca que la real, para que se vea manejando (`aguasCO` en `herramientas/mundo_mapa.mjs`).
 

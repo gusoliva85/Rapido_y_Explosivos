@@ -157,6 +157,7 @@ export interface Detonable {
   /** auto al que le está dirigida y cómo le va: 'pleno' le cae encima, 'esquiva' se corre y como mucho lo sacude la onda, 'tarde' ya pasó y le cae atrás */
   blanco?: EstadoAuto | null; destino?: 'pleno' | 'esquiva' | 'tarde'; /** dónde (s de la principal, metros a la derecha del eje) y cuándo (segundos propios) lo agarra */ cita?: { s: number; lateral: number; t: number };
   peligros: Peligro[];
+  /** pedazos sueltos que se cruzan en el camino de una SÚPER: con cuánta velocidad queda el auto (1 = no tocó nada) */ tropezar?(e: { x: number; y: number; z: number; vx: number; vz: number }): number;
   /** barre la calle de lado a lado: +1 o -1 es el lado (derecha o izquierda) que queda libre cuando termina de pasar */
   barre?: number;
   /** lo que queda prendido fuego se puede volver a volar: `recargar` lo deja listo en el lugar, sin moverse de nuevo */

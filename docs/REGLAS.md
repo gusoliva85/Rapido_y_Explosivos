@@ -275,3 +275,14 @@ Lo que ya le gusta y no se toca: el video de la caída ("está perfecto, muy par
 209. **Que se entienda por dónde seguir** después de una SÚPER: tableros con luz por afuera de la curva, estacas y cinta en los bordes donde no hay calle. Sin flechas pintadas en el piso.
 210. **Autopista Illia**: se anda más por el Barrio 31 antes de subir y menos tiempo arriba. Primero el piso todo roto y movido, que se sienta en el auto; después se caen pedazos de calzada y faroles a medida que uno llega. **El que cae en un hueco pierde**, pero se ve venir y siempre queda un lado para pasar.
 211. **Lo roto no puede durar demasiado**: el destrozo del Planetario se termina antes de doblar por Figueroa Alcorta.
+212. **Las pistas nuevas miden cerca de 13 km**: entre 10 y 14, 15 como mucho. Si el lugar no da para tanto, más corta. «De la 31 a los lagos» queda como la más larga.
+213. **Una SÚPER no es sólo una explosión: sigue pasando algo mientras se avanza.** La autopista que se va rompiendo, la bola que sigue rodando. Es el nivel que tienen que tener todas.
+214. **Las tres pistas hechas son el modelo** (1/1/2027): la investigación, el detalle y las explosiones de las que vengan, a ese nivel.
+215. **Autos y personajes se cambian al final**: casi seguro pasan a ser karts. Hasta entonces no se invierte trabajo en ellos.
+216. **Toda SÚPER empieza con un motivo que se ve**: nada se cae de la nada. Algo llega, choca o revienta, y ahí empieza todo (Obelisco: un camión cisterna sin frenos; Buquebús: el ferry que se sube al muelle).
+217. **Obelisco**: la punta se desprende y sigue a los saltos, dando vueltas, por adentro del subte. Uno de los subtes anda: le cae un pedazo encima y va perdiendo partes mientras se avanza.
+218. **Lo que se sigue cayendo puede golpear, pero no castiga**: se ve venir, se puede esquivar y si lo llevás puesto sacude y frena un poco. Sobre todo es para mirar: que nunca se vuelva imposible.
+219. **Buquebús es grande**: la terminal tiene que sentirse enorme. Adentro y a la salida se sigue rompiendo un poquito más, no mucho.
+220. **Bajo autopista, con la Torre Renoir**: los camiones que vienen de frente también reciben el golpe; algo de la carga y del techo cae en la pista. Sencillo.
+221. **Difícil es difícil**: un jugador medio tiene que terminar 4.º o peor.
+222. **Marcas reales, dadas vuelta**: el McDonald's de Tigre lleva una W en lugar de la M. Mismo criterio para las que vengan.

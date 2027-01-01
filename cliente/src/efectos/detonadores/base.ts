@@ -8,6 +8,7 @@ import { BRILLO, HUMO } from '../particulas';
 import { CHAPA, type OpExp } from '../fx';
 import { Aviso, type Zona } from './aviso';
 import { hongo, incendio } from './llamas';
+import type { Sigue } from './sigue';
 
 /** segundos de aviso antes de que una trampa común haga daño */
 export const AVISO = 1.2;
@@ -59,7 +60,7 @@ export abstract class Base implements Detonable {
     this.en(TC, () => { F.onda(x, 3, z, tramo, 1.6); for (let i = 0; i < 12; i++) F.ola(x + Math.sin(i * 0.5236) * 40, z + Math.cos(i * 0.5236) * 40, i * 0.5236, 46, 150, 5, 13, 3.2); });
   }
   barre?: number; repetible = false; vez = 1; private dos: { peligros: Peligro[]; cartel: Aviso | null; x: number; z: number; hasta: number } | null = null; private uno: { peligros: Peligro[]; duracion: number } | null = null;
-  s: number; usado = false; duracion = 4; ritmo = 1; get aviso() { return this.av; } peligros: Peligro[] = []; cambiaRutaEn?: number; golpeEn?: number;
+  s: number; usado = false; duracion = 4; ritmo = 1; get aviso() { return this.def.nivel === 1 ? this.av : 0; /* lo que causa una SÚPER no es un aviso: nadie frena por eso */ } peligros: Peligro[] = []; cambiaRutaEn?: number; golpeEn?: number;
   grupo = new THREE.Group(); t = -1; protected az: Azar; private ev: { t: number; f: () => void }[] = []; private ie = 0; protected reposo = 0;
   /** marco de la pista en el objetivo: punto, tangente, derecha y semiancho */
   protected ox = 0; protected oy = 0; protected oz = 0; protected tx = 0; protected tz = 0; protected dx = 0; protected dz = 0; protected semi = 0;
@@ -76,7 +77,7 @@ export abstract class Base implements Detonable {
   }
   protected marco(s: number) { const m = this.T.pista.muestra(s); this.s = s; this.ox = m.x; this.oy = this.def.nivel === 1 ? m.y : 0; this.oz = m.z; this.tx = m.tx; this.tz = m.tz; this.dx = -m.tz; this.dz = m.tx; this.semi = m.ancho / 2; this.grupo.position.y = this.oy; }
   /** pasa los tiempos propios (0 = estallido) a tiempos desde el disparo y arma la señal de aviso. Lo llama `armar` */
-  cerrar() { this.fin = this.duracion; this.medirRestos(); if (this.av) { this.duracion += this.av; if (this.cambiaRutaEn !== undefined) this.cambiaRutaEn += this.av; for (const p of this.peligros) { p.desde += this.av; p.hasta += this.av; } for (const o of this.restos ?? []) o.desde += this.av; for (const z of this.zonas) { z.desde += this.av; z.hasta += this.av; } if (this.zonas.length) { this.cartel = new Aviso(this.T.pista, this.zonas); this.fx.ctx.escena.add(this.cartel.malla); } } if (this.repetible && this.restos?.length) this.prepararSegunda(); return this; }
+  cerrar() { this.fin = this.duracion; this.medirRestos(); if (this.av) { this.duracion += this.av; if (this.cambiaRutaEn !== undefined) this.cambiaRutaEn += this.av; if (this.golpeEn !== undefined && this.def.nivel === 2) this.golpeEn += this.av; for (const p of this.peligros) { p.desde += this.av; p.hasta += this.av; } for (const o of this.restos ?? []) o.desde += this.av; for (const z of this.zonas) { z.desde += this.av; z.hasta += this.av; } if (this.zonas.length) { this.cartel = new Aviso(this.T.pista, this.zonas); this.fx.ctx.escena.add(this.cartel.malla); } } if (this.repetible && this.restos?.length) this.prepararSegunda(); return this; }
   /** la segunda vez no salta: lo que quedó ardiendo estalla ahí mismo y tapa su lado; el otro queda libre */
   private prepararSegunda() {
     const r = this.restos![0], pel = this.peligros, zon = this.zonas; this.uno = { peligros: pel, duracion: this.duracion }; this.peligros = []; this.zonas = []; const s1 = this.T.pista.sDe(r.x, r.z), av = this.T.pista.delta(this.s, s1);
@@ -153,6 +154,14 @@ export abstract class Base implements Detonable {
   }
   /** llamarada alta y columna de humo del lado de la trampa, siempre `fuera` metros más allá del borde de la calzada */
   protected pilar(t: number, avance: number, e = 1, fuera = 5.5, y0 = 0, lado = 0) { e *= 1.15; this.en(t, () => { const p = this.T.pista, s = p.envolver(this.s + avance), q = p.punto(s, (lado || this.lado) * (p.muestra(s).ancho / 2 + fuera)); this.fx.pilar(q.x, q.z, e, y0); }); }
+  /** SÚPER: lo que pasa antes de la primera explosión y la causa (el camión, el barco). Corre todos los tiempos propios `s` segundos; se anima en `previa` */
+  protected retraso(s: number) { this.av = s; }
+  /** SÚPER: lo que se sigue rompiendo mientras se avanza por el camino nuevo (regla 213) */
+  protected secuelas: Sigue | null = null;
+  /** ¿el auto se llevó por delante un pedazo suelto? Devuelve con cuánta velocidad queda (1 = no tocó nada) */
+  tropezar(e: { x: number; y: number; z: number; vx: number; vz: number }) { return this.secuelas?.tocar(e) ?? 1; }
+  /** segundos propios: 0 = primera explosión, aunque antes haya pasado algo */
+  protected get ti() { return this.t - this.av; }
   protected abstract pose(t: number): void;
   /** emisiones sostenidas mientras dura la animación */
   protected continuo(_t: number, _dt: number) {}
@@ -164,24 +173,24 @@ export abstract class Base implements Detonable {
   protected quieto(_t: number, _dt: number) {}
   disparar() { if (this.t >= 0) return; this.usado = true; /* la carrera ya marca «usado» antes de llamar: manda el reloj */ this.t = 0; this.ie = 0; }
   saltarAlFinal() { this.usado = true; this.t = this.duracion; this.fx.callado = true; while (this.ie < this.ev.length) this.ev[this.ie++].f(); this.fx.callado = false; this.pose(this.fin); this.cartel?.poner(-1, 0); }
-  reiniciar() { if (this.uno) { this.peligros = this.uno.peligros; this.duracion = this.uno.duracion; this.dos!.cartel?.poner(-1, 0); } this.vez = 1; this.usado = false; this.ritmo = 1; if (this.brillo) this.brillo.visible = false; this.t = -1; this.ie = 0; this.alReiniciar(); this.pose(0); this.cartel?.poner(-1, 0); }
+  reiniciar() { if (this.uno) { this.peligros = this.uno.peligros; this.duracion = this.uno.duracion; this.dos!.cartel?.poner(-1, 0); } this.vez = 1; this.usado = false; this.ritmo = 1; if (this.brillo) this.brillo.visible = false; this.t = -1; this.ie = 0; this.secuelas?.reiniciar(); this.alReiniciar(); this.pose(0); this.cartel?.poner(-1, 0); }
   protected alReiniciar() {}
   /** a más de esta distancia de la cámara no se dibuja */
   protected alcance = 520;
   /** vive adentro de lo que dejó una SÚPER: no existe hasta que ese escenario está puesto */
   protected deLaSuper = false;
-  actualizar(dt: number) { const f = this.fx; if (this.av) { f.piso = this.oy; f.tope = this.galibo; const l = this.barre && this.vez < 2 && this.t < this.av + this.llega ? this.barre : this.lado; f.fugaX = this.dx * l; f.fugaZ = this.dz * l; if (this.t >= 0) f.gran = this.def.tipo === 'abre_atajo' ? 1.2 : 1.6; } else f.vol.paciencia = 2.2; this.avanzar(dt); f.gran = 1; f.piso = 0; f.tope = Infinity; f.fugaX = f.fugaZ = 0; f.vol.paciencia = 1; }
+  actualizar(dt: number) { const f = this.fx; if (this.def.nivel === 1) { f.piso = this.oy; f.tope = this.galibo; const l = this.barre && this.vez < 2 && this.t < this.av + this.llega ? this.barre : this.lado; f.fugaX = this.dx * l; f.fugaZ = this.dz * l; if (this.t >= 0) f.gran = this.def.tipo === 'abre_atajo' ? 1.2 : 1.6; } else f.vol.paciencia = 2.2; this.avanzar(dt); this.secuelas?.actualizar(dt, this.usado && this.golpeEn !== undefined && this.t > this.golpeEn + 0.3); f.gran = 1; f.piso = 0; f.tope = Infinity; f.fugaX = f.fugaZ = 0; f.vol.paciencia = 1; }
   private avanzar(dt: number) {
     const g = this.grupo; if (this.def.nivel === 1) g.visible = (this.fx.cam.x - g.position.x) ** 2 + (this.fx.cam.z - g.position.z) ** 2 < this.alcance * this.alcance && (!this.deLaSuper || !!this.T.armadas?.has(this.def.ruta!));
     if (this.vez > 1) { this.segunda(dt); return; }
     if (this.t < 0) { this.reposo += dt; this.quieto(this.reposo, dt); return; }
     if (this.t < this.duracion) {
       const a = this.t; this.t = Math.min(this.duracion, a + (a < this.av ? dt * this.ritmo : dt)); /* igual que en la lógica: mismo reloj */ if (this.cartel) this.cartel.poner(this.t, this.zonas[0].hasta, this.av + 0.1); const ti = this.t - this.av;
-      if (ti < 0) { if (a === 0) { const p = this.mundo(0, 1, 0); this.fx.sonar('metal', p.x, 1, p.z, 1.2); } this.reposo += dt; this.quieto(this.reposo, dt); this.previa(this.t / this.av, this.t, dt); return; }
+      if (ti < 0) { if (a === 0 && this.def.nivel === 1) { const p = this.mundo(0, 1, 0); this.fx.sonar('metal', p.x, 1, p.z, 1.2); } this.reposo += dt; this.quieto(this.reposo, dt); this.previa(this.t / this.av, this.t, dt); return; }
       while (this.ie < this.ev.length && this.ev[this.ie].t <= ti) this.ev[this.ie++].f(); this.pose(ti); this.continuo(ti, dt); this.senalar(dt);
     } else { this.t += dt; this.animarRestos(dt); this.senalar(dt); }
   }
   /** para la prueba: deja la escena como se ve a los t segundos del disparo */
   congelar(t: number) { this.t = t; if (t < this.av) this.pose(0); else this.pose(Math.min(this.fin, t - this.av)); this.grupo.updateMatrixWorld(true); }
-  liberar() { this.grupo.traverse((o) => { const m = o as THREE.Mesh; if (m.isMesh) m.geometry.dispose(); }); this.grupo.removeFromParent(); this.cartel?.liberar(); this.dos?.cartel?.liberar(); if (this.brillo) { this.brillo.removeFromParent(); this.brillo.geometry.dispose(); (this.brillo.material as THREE.Material).dispose(); } }
+  liberar() { this.secuelas?.liberar(); this.grupo.traverse((o) => { const m = o as THREE.Mesh; if (m.isMesh) m.geometry.dispose(); }); this.grupo.removeFromParent(); this.cartel?.liberar(); this.dos?.cartel?.liberar(); if (this.brillo) { this.brillo.removeFromParent(); this.brillo.geometry.dispose(); (this.brillo.material as THREE.Material).dispose(); } }
 }
