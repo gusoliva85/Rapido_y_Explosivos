@@ -9,7 +9,7 @@ const sup = (M.SUPERES ?? []).filter((q) => listas.includes(q.abreRuta)), t = (v
 F.writeFileSync(new URL(`../cliente/src/datos/${id}.ts`, import.meta.url), `// Generado por herramientas/armar-circuito.mjs desde datos/pistas/${id}.mjs: no se edita a mano.
 import type { DefCircuito } from '../nucleo/tipos';
 export const ${id.toUpperCase()}: DefCircuito = {
-  id: ${t(M.ID)}, zona: ${t(def.zona)}, nombre: ${t(def.nombre)}, cerrado: ${def.cerrado}, ${def.holgura ? `holgura: ${def.holgura}, ` : ''}${def.apuro ? `apuro: ${def.apuro}, ` : ''}${def.sinMeta ? `sinMeta: ${JSON.stringify(def.sinMeta)}, ` : ''} largada: ${t(def.largada)},
+  id: ${t(M.ID)}, zona: ${t(def.zona)}, nombre: ${t(def.nombre)}, cerrado: ${def.cerrado}, ${def.holgura ? `holgura: ${def.holgura}, ` : ''}${def.apuro ? `apuro: ${def.apuro}, ` : ''}${def.bravura !== undefined ? `bravura: ${def.bravura}, ` : ''}${def.sinMeta ? `sinMeta: ${JSON.stringify(def.sinMeta)}, ` : ''} largada: ${t(def.largada)},
   principal: ${t(def.principal)},
   alternas: [
 ${alternas.map((a) => '    ' + t(a)).join(',\n')},

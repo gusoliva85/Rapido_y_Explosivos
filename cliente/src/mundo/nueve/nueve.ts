@@ -28,7 +28,7 @@ export interface Obra {
   def: DefCircuito; solido: Sectores; pista: Pista; avisos: Carteles; oc: Ocupacion; mapa: Mapa; bajo: boolean;
   /** faroles y focos: x, z, radio */ luces: number[];
   grupo: THREE.Object3D; U: Uniformes; mat: THREE.Material;
-  /** lo que una SÚPER derrumba va en su propia malla, no en `solido`: al caer desaparece de ahí y la animación pone la suya */ cae: Record<'obelisco' | 'torre' | 'rosada' | 'colon' | 'illia' | 'planetario' | 'viaducto', Sectores>;
+  /** lo que una SÚPER derrumba va en su propia malla, no en `solido`: al caer desaparece de ahí y la animación pone la suya */ cae: Record<'obelisco' | 'torre' | 'rosada' | 'colon' | 'illia' | 'planetario' | 'viaducto' | 'tigre', Sectores>;
   /** carteles con texto propio de la zona */ letreros: Letreros;
   /** mesas y puestos que se llevan por delante */ rompe: Rompibles;
   /** lo que la carrera le cuenta al lugar y al revés */ enlace: Enlace;

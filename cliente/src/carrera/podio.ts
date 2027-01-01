@@ -10,7 +10,7 @@ import { ZONAS } from '../interfaz/temporadas';
 import { cargarPilotos, PilotoVisual, type Gesto } from '../pilotos/piloto';
 
 /** dónde se saca la foto del fondo en cada circuito: x, y, z y hacia dónde mira la cámara principal */
-const LUGARES: Record<string, [number, number, number, number]> = { puerto_madero_diques: [-222, 5.2, -92, 2.98], nueve_julio_obelisco: [14, 4.5, 176, -2.99], costanera_lagos: [2215, 3, 2015, -1.4] };
+const LUGARES: Record<string, [number, number, number, number]> = { puerto_madero_diques: [-222, 5.2, -92, 2.98], nueve_julio_obelisco: [14, 4.5, 176, -2.99], costanera_lagos: [2215, 3, 2015, -1.4], /* la feria del Puerto de Frutos, con la dársena atrás */ tigre_delta: [622, 4, 44, 2.7] };
 const LUZ: Record<Horario, { clave: number; contra: number; tono: number; ent: number; escena: number }> = { dia: { clave: 2.2, contra: 1.6, tono: 0xfff4e4, ent: 0.8, escena: 0.5 }, atardecer: { clave: 2.3, contra: 3.4, tono: 0xffa35c, ent: 0.6, escena: 0.8 }, amanecer: { clave: 2.1, contra: 2.6, tono: 0xffc394, ent: 0.65, escena: 0.7 }, noche: { clave: 2.6, contra: 2.2, tono: 0x7fb4ff, ent: 1, escena: 1.4 } };
 const ALTO = [0.95, 0.62, 0.4], LADO = [0, -1.32, 1.32];
 type Plano = { hasta: number; a: number[]; b: number[]; ma: number[]; mb: number[]; fov: number; cartel: [string, string] | null };

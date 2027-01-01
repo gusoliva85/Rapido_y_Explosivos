@@ -21,7 +21,7 @@ export interface Contexto {
 }
 
 // ---------- Circuitos ----------
-export type IdZona = 'puerto_madero' | 'aeroparque' | 'mercado_central' | 'parque_ciudad' | 'villa_31' | 'caballito' | 'nueve_julio' | 'costanera';
+export type IdZona = 'puerto_madero' | 'aeroparque' | 'mercado_central' | 'parque_ciudad' | 'villa_31' | 'caballito' | 'nueve_julio' | 'costanera' | 'tigre';
 export type Horario = 'amanecer' | 'dia' | 'atardecer' | 'noche';
 /** [x, z, ancho?, altura?, inclinación?]; si se omiten, se heredan ancho del punto anterior y altura 0. Inclinación: cuánto sube el piso por cada metro hacia la derecha (losas torcidas) */
 export type PuntoRuta = [number, number, number?, number?, number?];
@@ -46,7 +46,8 @@ export interface DefRutaAlterna {
 export type TipoDetonador =
   | 'camion_cisterna' | 'camion_troncos' | 'colectivo_cruza' | 'arbol' | 'puente' | 'pasarela' | 'colectivo' | 'grua_carga' | 'fachada' | 'estacion_servicio' | 'helicoptero'
   | 'contenedores' | 'abre_atajo' | 'torre_cae' | 'carguero' | 'losa' | 'tanque' | 'velero' | 'cuelga' | 'grua_bordo' | 'silo' | 'marquesina' | 'pantalla' | 'kiosco' | 'vagon' | 'andamio' | 'palmera' | 'campanario' | 'obelisco_cae' | 'torre_inglesa' | 'rosada_cae' | 'autopista_cae' | 'planetario_abre' | 'lagos_rompe' | 'avion_cae' | 'grua_cae'
-  | 'carrito' | 'cloacas' | 'pirotecnia' | 'cano_maestro' | 'pajonal' | 'transformador' | 'barriles';
+  | 'carrito' | 'cloacas' | 'pirotecnia' | 'cano_maestro' | 'pajonal' | 'transformador' | 'barriles'
+  | 'tren_tigre' | 'vuelta_mundo' | 'lancha_almacen';
 export interface DefDetonador {
   id: string;
   tipo: TipoDetonador;
@@ -65,7 +66,7 @@ export interface DefDetonador {
   corta?: [[number, number], [number, number]];
 }
 export interface DefCircuito {
-  /** metros que se le descuentan al lugar que buscan los rivales por delante de la persona. Es para vueltas largas de una sola pasada, donde no hay una segunda para recuperar */ holgura?: number; /** cuánto más rápido (parte de la velocidad) pueden ir los rivales para volver cuando quedan atrás. Para pistas cortas y cargadas de trampas, donde no hay calle para recuperar lo que pierden */ apuro?: number; /** los mismos dos ajustes cuando no hay meta (eliminación): son pocos segundos y quedar atrás te saca */ sinMeta?: { holgura: number; apuro: number };
+  /** metros que se le descuentan al lugar que buscan los rivales por delante de la persona. Es para vueltas largas de una sola pasada, donde no hay una segunda para recuperar */ holgura?: number; /** cuánto más rápido (parte de la velocidad) pueden ir los rivales para volver cuando quedan atrás. Para pistas cortas y cargadas de trampas, donde no hay calle para recuperar lo que pierden */ apuro?: number; /** cuánto pesa lo que el difícil suma por encima de 0,6 (1 = todo). Para pistas muy enroscadas, donde los rivales no pierden nada en las curvas y una persona sí */ bravura?: number; /** los mismos dos ajustes cuando no hay meta (eliminación): son pocos segundos y quedar atrás te saca */ sinMeta?: { holgura: number; apuro: number };
   id: string;
   zona: IdZona;
   nombre: string;

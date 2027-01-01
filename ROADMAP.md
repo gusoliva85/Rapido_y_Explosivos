@@ -18,7 +18,7 @@ Las tres hechas son el **modelo**: investigación, detalle y SÚPER que siguen r
 | 1 | Puerto Madero | 7,4 km | diques, torres y la Reserva por adentro | [x] aprobada |
 | 2 | 9 de Julio | 9,9 km | el centro: Obelisco, subte, teatros, Retiro y Casa Rosada | [x] aprobada |
 | 3 | De la 31 a los lagos | 17,9 km | barrio, autopista, aeropuerto y los bosques de Palermo | [x] aprobada («una de las mejores») |
-| 4 | **Tigre** | 12 a 13 km | río, puentes, remo, parque de diversiones, casino y Puerto de Frutos ([pedido](docs/pistas/tigre.md)) | [~] la que sigue |
+| 4 | **Tigre** | 10,6 km | río, puentes, remo, parque de diversiones, casino y Puerto de Frutos ([detalle](docs/pistas/tigre.md)) | [~] primera versión subida, falta que la pruebe Gustavo |
 | 5 | La Boca y San Telmo | 12 a 13 km | empedrado, conventillos de chapa de colores, Bombonera, Caminito y el Puente Transbordador | [ ] aprobada la idea («me gustan») |
 | 6 | Parque de la Ciudad y Parque Roca | 13 a 14 km | juegos mecánicos abandonados, la Torre Espacial, lago y el Autódromo | [ ] |
 | 7 | Parque Centenario y Caballito | 9 a 11 km | corta y trabada: lago, museo con dinosaurios, Patio de los Lecheros y puestos de libros | [ ] |

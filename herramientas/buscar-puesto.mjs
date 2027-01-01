@@ -1,11 +1,11 @@
 // Busca dónde puede ir cada trampa sin romper el contrato (ancho libre, restos lejos de la salida de una curva). Uso:
 //   node herramientas/buscar-puesto.mjs costanera expo2 plan1:kiosco,pantalla:13180-13340 ...
-// En una ruta alternativa, trampa nueva: nombre@ruta:tipos:desde-hasta (metros de esa ruta).
+// Trampa nueva: nombre:tipos:desde-hasta · en una ruta alternativa: nombre@ruta:tipos:desde-hasta (metros de esa ruta).
 // Cada pedido: id[:tipos separados por coma[:desde-hasta]]. Sin tipos usa el que ya tiene; sin tramo, 130 m para cada lado. Informa los metros que sirven, de los dos lados.
 import { spawnSync } from 'node:child_process'; import { writeFileSync, rmSync, mkdtempSync } from 'node:fs'; import { tmpdir } from 'node:os'; import { join } from 'node:path';
 import { Pista } from '../cliente/src/nucleo/pista.ts';
 const [id, ...ped] = process.argv.slice(2), M = await import(`../datos/pistas/${id}.mjs`), p = new Pista(ped.some((q) => q.includes('@')) ? M.default : { ...M.default, alternas: [] }), L = [];
-for (const q of ped) { const [k, tipos, tramo] = q.split(':'), [, ru] = k.split('@'), R = ru && p.ruta(ru), T = M.TRAMPAS.find((t) => t[2] === k) ?? (ru && tramo ? [0] : null); if (!T) throw new Error('no está ' + k); const [a, b] = tramo ? tramo.split('-').map(Number) : [T[0] - 130, T[0] + 130];
+for (const q of ped) { const [k, tipos, tramo] = q.split(':'), [, ru] = k.split('@'), R = ru && p.ruta(ru), T = M.TRAMPAS.find((t) => t[2] === k) ?? (tipos && tramo ? [0] : null); if (!T) throw new Error('no está ' + k); const [a, b] = tramo ? tramo.split('-').map(Number) : [T[0] - 130, T[0] + 130];
   for (const t of (tipos || T[1]).split(',')) for (let s = a; s <= b; s += 10) for (const l of [-1, 1]) { const m = R ? p.muestra(s, R) : p.muestra(p.envolver(s)), [mas, mira] = M.PUESTO[t], o = (m.ancho / 2 + mas) * l, x = m.x - m.tz * o, z = m.z + m.tx * o; L.push({ id: `${k}|${t}|${s}|${l}`, tipo: t === 'cisterna' ? 'camion_cisterna' : t, nivel: 1, nombre: k, x, z, rumbo: mira ? Math.atan2(m.x - x, m.z - z) : Math.atan2(m.tx, m.tz), objetivo: [m.x, m.z], ...(ru ? { ruta: ru } : {}) }); } }
 const dir = mkdtempSync(join(tmpdir(), 'puesto-')), f = join(dir, 'c.json'); writeFileSync(f, JSON.stringify(L)); const r = spawnSync('node', ['cliente/pruebas/efectos-contrato.mjs', M.ID], { env: { ...process.env, CANDIDATOS: f }, encoding: 'utf8', maxBuffer: 1e8 }); rmSync(dir, { recursive: true });
 const mal = new Map(); for (const l of r.stdout.split('\n')) { const m = l.match(/^FALLA ([^ ]+\|[^:]+): (.*)/); if (m) mal.set(m[1], m[2]); } if (!r.stdout.includes('LISTO')) { console.log('no terminó:', r.signal ?? '', r.error ?? '', r.stderr.slice(-1500)); process.exit(1); }

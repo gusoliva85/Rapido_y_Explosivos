@@ -127,7 +127,9 @@ export class PilotoIA {
   private t = 0; private lugar: number; private fase: number; private el = 0; private ritmo = 1; private tRitmo = 0; private pedida = ''; private negadas = new Map<string, number>();
   /** lo que se apuran para volver cuando quedan atrás: más cuanto más difícil */
   private ajuste(pista: Pista) { return this.resta === Infinity && pista.def.sinMeta ? pista.def.sinMeta : pista.def; }
-  private get aprieta() { return RITMO.dificil * lim((this.dif - 0.6) / 0.3, 0, 1.3); }
+  /** la dificultad que se usa para el ritmo */
+  private exige(pista: Pista) { return this.dif > 0.6 ? 0.6 + (this.dif - 0.6) * (pista.def.bravura ?? 1) : this.dif; }
+  private aprieta(pista: Pista) { return RITMO.dificil * lim((this.exige(pista) - 0.6) / 0.3, 0, 1.3); }
   private apuro(pista: Pista) { return (this.ajuste(pista).apuro ?? 0) * (0.5 + 1.25 * this.dif); }
   constructor(def: DefAuto, dificultad: number, semilla: number) { this.turno = Math.abs(Math.round(semilla)) % 8;
     this.lugar = (((semilla % 7) + 7) % 7) - 3; this.ahorra = this.lugar === 0 || this.lugar === 1;
@@ -244,16 +246,16 @@ export class PilotoIA {
     vObj *= 1 - 0.012 * Math.abs(this.mano);
     // --- ritmo: lo que da la dificultad con el auto del jugador como vara, más un elástico corto hacia el lugar propio en el pelotón
     if ((this.tRitmo -= dt) <= 0) {
-      this.tRitmo = 0.4; const dif = this.resta === Infinity ? this.dif * RITMO.sinMeta : this.dif, ref = this.referencia as EstadoFisico | null, f = (RITMO.lento - RITMO.gana * dif - (RITMO.gana2 + (manejoNuevo() ? RITMO.nuevo2 : 0)) * dif ** 3) * (1 + RITMO.brioso * lim(((ref?.auto ?? this.def).velMax - 60) / 20, 0, 1)); /* a los autos bravos una persona les saca más jugo: recuperan enseguida */ let meta = 0;
+      this.tRitmo = 0.4; const dif = this.resta === Infinity ? this.exige(pista) * RITMO.sinMeta : this.exige(pista), ref = this.referencia as EstadoFisico | null, f = (RITMO.lento - RITMO.gana * dif - (RITMO.gana2 + (manejoNuevo() ? RITMO.nuevo2 : 0)) * dif ** 3) * (1 + RITMO.brioso * lim(((ref?.auto ?? this.def).velMax - 60) / 20, 0, 1)); /* a los autos bravos una persona les saca más jugo: recuperan enseguida */ let meta = 0;
       if (ref) {
-        this.ritmo = lim(tiempoIdeal(t, this.def, pista) / ((ref.auto ? tiempoIdeal(t, ref.auto, pista) : tiempoIdeal(t, this.def, pista)) * f), 0.7, 1.22 + this.aprieta);
-        const lugar = -this.lugar * RITMO.paso + RITMO.vaiven * Math.sin(this.t / (9 + this.audaz * 5) + this.fase); meta = lugar + RITMO.adelante * this.dif - (this.ajuste(pista).holgura ?? 0) * Math.min(1, this.dif * 2) - pista.delta(ref.sPrincipal, e.sPrincipal);
+        this.ritmo = lim(tiempoIdeal(t, this.def, pista) / ((ref.auto ? tiempoIdeal(t, ref.auto, pista) : tiempoIdeal(t, this.def, pista)) * f), 0.7, 1.22 + this.aprieta(pista));
+        const lugar = -this.lugar * RITMO.paso + RITMO.vaiven * Math.sin(this.t / (9 + this.audaz * 5) + this.fase); meta = lugar + RITMO.adelante * this.exige(pista) - (this.ajuste(pista).holgura ?? 0) * Math.min(1, this.dif * 2) - pista.delta(ref.sPrincipal, e.sPrincipal);
       } else { this.ritmo = 1 / f; let s = 0, c = 0; for (const r of rivales) if (r !== e) { s += pista.delta(e.sPrincipal, r.sPrincipal); c++; } meta = c ? s / c : 0; }
       this.media = this.elastico * lim(meta * RITMO.porMetro, -RITMO.masLento * (1 - 0.75 * dif) /* cuanto más difícil, menos lo espera */, RITMO.masRapido + this.apuro(pista));
       const lejos = ref ? pista.delta(ref.sPrincipal, e.sPrincipal) : 0; this.fuga = ref ? lim((lejos + (lejos > 40 ? FUGA.anticipo * lim(v - Math.hypot(ref.vx, ref.vz), 0, 25) : 0) - FUGA.desde - FUGA.conDif * this.dif) / FUGA.rango, 0, 1) * (this.resta < FUGA.cierre * this.dif ? 1 - 0.85 * this.dif : 1) : 0; if (this.fuga > 0) this.media += (-FUGA.afloja - this.media) * this.fuga;
     }
     { const k = (this.fuga > 0 ? FUGA.cambio : RITMO.cambio) * dt; this.el += lim(this.media - this.el, -k, k); } const empuje = this.ritmo * (1 + this.el);
-    const ap = this.apuro(pista) + this.aprieta; vObj *= Math.min(1.16 + ap, empuje);
+    const ap = this.apuro(pista) + this.aprieta(pista); vObj *= Math.min(1.16 + ap, empuje);
     const topeAhora = this.def.velMax * Math.min(1.13 + ap, empuje); vObj = Math.min(vObj, topeAhora); if (vCita) vObj = Math.min(vCita, vObj * 1.12);
     // --- derrape a propósito en curvas cerradas
     let kMax = 0; for (let k = 2; k < 26; k += 3) { const c = t.curva[ix(i0 + k)]; if (Math.abs(c) > Math.abs(kMax)) kMax = c; }

@@ -20,6 +20,9 @@ export const TECHOS: Record<string, Techado[]> = {
     /* los hangares de Aeroparque */ { ruta: 'avion', de: [-1105.4, -581.9], a: [-1061.1, -529.4], t: 'galpon' }, { ruta: 'avion', de: [-928.5, -439.6], a: [-828, -388], t: 'galpon' },
     /* por adentro de los vagones del lago: el entero y el inundado */ { ruta: 'lagos', de: [-1685.7, 238.4], a: [-1663.6, 226.6], t: 'sala' }, { ruta: 'lagos', de: [-1620.4, 201.4], a: [-1599.2, 188.1], t: 'sala' },
   ],
+  tigre_delta: [
+    /* hall de la estación */ { de: [-321.3, 434.2], a: [-281.4, 467.7], t: 'sala' }, /* la galería del museo */ { de: [-1124, -1174], a: [-1040, -1086], t: 'galpon' }, /* el casino */ { de: [295.9, -160.7], a: [336, -8], t: 'sala' }, /* Túnel Bicentenario */ { de: [330, 896], a: [208, 1090], t: 'galpon' },
+  ],
 };
 /** qué se pisa donde el piso es propio del lugar (el 15 de `suelos` en mundo/zona.ts) o donde hay que corregirlo */
 const PISOS: Record<string, { de: P2; a: P2; s: Suelo; ruta?: string }[]> = {
@@ -31,6 +34,11 @@ const PISOS: Record<string, { de: P2; a: P2; s: Suelo; ruta?: string }[]> = {
     { de: [-988, 428], a: [-866, 342], s: 'adoquin' }, /* la tierra que abrió el motor, y los hangares */ { ruta: 'avion', de: [-1049, -799], a: [-1112, -688], s: 'tierra' }, { ruta: 'avion', de: [-1105.4, -581.9], a: [-1061.1, -529.4], s: 'liso' }, { ruta: 'avion', de: [-928.5, -439.6], a: [-828, -388], s: 'liso' }, /* Jardín Japonés */ { de: [-556, 761.5], a: [-786, 966], s: 'tierra' }, { de: [357, 1827], a: [375.5, 1808], s: 'liso' },
     /* los vagones del lago: barro revuelto, piso de goma y chapa, barro, el puente griego y el polvo de ladrillo del Rosedal */ { ruta: 'lagos', de: [-1717.8, 258.7], a: [-1687, 239], s: 'tierra' }, { ruta: 'lagos', de: [-1685.7, 238.4], a: [-1577.4, 175.9], s: 'madera' }, { ruta: 'lagos', de: [-1575, 174.4], a: [-1467.5, 183], s: 'tierra' }, { ruta: 'lagos', de: [-1466.5, 184], a: [-1450, 213], s: 'liso' }, { ruta: 'lagos', de: [-1449, 215], a: [-1280, 542], s: 'tierra' },
     /* el lago vaciado por la cúpula del Planetario y la plaza de enfrente */ { ruta: 'planetario', de: [-842, 205], a: [-800, 250], s: 'tierra' }, { ruta: 'planetario', de: [-788, 264], a: [-729, 358], s: 'pasto' },
+  ],
+  tigre_delta: [
+    { de: [-396, 452], a: [-345, 430], s: 'adoquin' }, { de: [-345, 430], a: [-262, 486], s: 'liso' }, { de: [-262, 486], a: [96, 834], s: 'liso' }, /* jardín del museo */ { de: [-1206, -1132], a: [-1122, -1172], s: 'tierra' }, { de: [-1122, -1172], a: [-1037, -1083], s: 'liso' },
+    /* arriba de las lanchas */ { de: [-186, 129], a: [-112, 200], s: 'madera' }, { de: [712, -247], a: [770, -236], s: 'madera' }, /* parque y casino */ { de: [150, -152], a: [297, -165], s: 'adoquin' }, { de: [297, -140], a: [335, -6], s: 'liso' },
+    { ruta: 'rueda', de: [291, -262], a: [245, -165], s: 'adoquin' }, { ruta: 'almacen', de: [706, -50], a: [609, 236], s: 'adoquin' },
   ],
 };
 const DE_PISO: Partial<Record<number, Suelo>> = { 4: 'tierra', 5: 'madera', 8: 'adoquin', 9: 'tierra', 10: 'adoquin', 11: 'liso', 12: 'adoquin', 13: 'liso', 14: 'liso', 16: 'adoquin' };

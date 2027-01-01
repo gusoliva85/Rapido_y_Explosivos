@@ -70,10 +70,33 @@ const COSTANERA: Zona = {
   chicos: CHC,
   inicios: [[900, 1712, 'largada'], [1300, 1950, 'avenida'], [1640, 2143, 'estacion'], [2272, 2100, 'estacion'], [1328, 808, 'avenida'], [712, 467, 'estacion'], [58, -268, 'carritos'], [-60, -386, 'carritos'], [-784, -1154, 'estacion'], [-448, -147, 'avenida'], [-760, 65, 'parque'], [-1450, -168, 'avenida'], [-1716, -122, 'estacion'], [-2252, 178, 'avenida'], [-1855, 390, 'estacion'], [-988, 428, 'estacion'], [-866, 342, 'parque'], [-572, 765, 'estacion'], [-786, 966, 'avenida'], [172, 1604, 'centro'], [222, 1938, 'parque'], [530, 1566, 'estacion']],
 };
-const ZONAS: Partial<Record<IdZona, Zona>> = { puerto_madero: MADERO, nueve_julio: NUEVE, costanera: COSTANERA };
+/** carteles chicos de Tigre, en orden desde el 16 */
+const CHT: [string, string, string, string][] = [
+  ['MIMBRE Y JUNCO', '#4a2d14', '#f6e7bd', 'sillones · canastos · pantallas'], ['PARRILLA LA ISLEÑA', '#c8201c', '#fff3d6', 'asado, vino y río'], ['LANCHAS AL DELTA', '#0b3fa8', '#ffffff', 'salidas cada media hora'], ['PLANTAS Y MACETAS', '#0d5c3b', '#ffffff', 'todo para el jardín'],
+  ['MIEL DE LA ISLA', '#f2b705', '#1a1208', 'nuez pecán · licores'], ['HELADERÍA EL MUELLE', '#e85a9a', '#ffffff', 'dulce de leche del bueno'], ['CARNADA VIVA', '#101010', '#ffe11a', 'lombriz · morena · mojarra'], ['MUEBLES DE ÁLAMO', '#8a5a24', '#fff3d6', 'directo del isleño'],
+  ['ALQUILO KAYAK', '#e4561b', '#ffffff', 'por hora o por día'], ['ALMACÉN EL CAMALOTE', '#0a5ea8', '#ffe11a', 'pan · fiambre · hielo'], ['REMISES TIGRE', '#14143c', '#ffffff', 'las 24 horas'], ['CHURROS', '#f2b705', '#8c0f14', 'rellenos o solos'],
+  ['FRUTA DE ESTACIÓN', '#0d5c3b', '#ffe11a', 'por cajón o por kilo'], ['CAFÉ DEL RÍO', '#1b3a2a', '#f1d58a', 'desayunos con vista'], ['ARTESANÍAS', '#7a0f8c', '#ffffff', 'hecho a mano'], ['GUARDERÍA NÁUTICA', '#0d2c6b', '#ffffff', 'lugar para tu lancha'],
+  ['CANAL 14', '#7a0f8c', '#ffffff', 'EN VIVO'], ['FRENO', '#f4f4f0', '#101010', ''], ['VAMOS TITO', '#f6d21a', '#14306e', ''], ['¡AGUANTE LA CHATA!', '#ffffff', '#c01f1f', 'peña de Lanús Este'], ['PRENSA', '#111111', '#ffffff', ''], ['LARGADA', '#e5121f', '#ffffff', 'GRAN PREMIO EXPLOSIVO']];
+/** Tigre: banderas, estación, puente, clubes de remo, Parque de la Costa, casino y Puerto de Frutos */
+const TIGRE: Zona = {
+  id: 'tigre', plano: [-1700, -1500, 1300, 1560], ocupa: [-1560, -1420, 2720, 2860], sombra: [-1500, -1360, 1060, 1380], agua: true, horizonte: [-250, 60, 5200], suelo: 2600, detalle: 1.35, mar: [-2600, -2600, 2600, 2400], cubos: [[-80, -2.6, -120], [-500, -2.6, -760], [680, -2.6, -120], [-350, -2.6, 500]],
+  baldosa: [], jacarandas: [[2000, 2120], [2300, 2420], [3000, 3200], [4250, 4450], [8800, 8900]],
+  despejada: [[[-440, 800], [-404, 480]]],
+  miradores: [[[-986, -1033], [-560, -634]]],
+  suelos: [/* cordón, pasto y vereda hasta la puerta de la estación; el hall y los andenes */ [[-396, 452], [-345, 430], 15, 'plastico'], [[-345, 430], [-262, 486], 15, 'marmol'], [[-262, 486], [96, 834], 15, 'plastico'],
+    /* por el jardín del museo */ [[-1206, -1132], [-1037, -1083], 15, 'seto'], /* las lanchas y la Estación Fluvial */ [[-186, 129], [-66, 236], 15, 'plastico'],
+    /* Parque de la Costa y casino */ [[150, -152], [297, -140], 15, 'plastico'], [[297, -140], [335, -6], 15, 'marmol'], [[335, -6], [366, 50], 0 as number as 8, 'plastico'],
+    /* Puerto de Frutos */ [[486, 30], [610, -94], 8, 'plastico'], [[610, -94], [706, -248], 8, 'plastico'], [[706, -248], [772, -236], 15, 'plastico'], [[772, -236], [662, 30], 8, 'plastico'], [[662, 30], [636, 206], 8, 'plastico'],
+    /* plaza San Martín */ [[258, 530], [284, 634], 8, 'seto']],
+  publicidad: { ...VIALES, 13: ['ESTA NOCHE EXPLOTA', '#10103a', '#ff8a1c', 'final en vivo desde el Delta'] },
+  chicos: CHT,
+  inicios: [[-448, 826, 'parque'], [-400, 460, 'estacion'], [116, 850, 'centro'], [-205, 330, 'puente'], [-322, 258, 'avenida'], [-880, -125, 'avenida'], [-1206, -1120, 'estacion'], [-1037, -1083, 'paseo'], [-112, -420, 'paseo'], [-186, 129, 'estacion'], [-52, 246, 'avenida'], [150, -150, 'estacion'], [366, 50, 'avenida'], [486, 30, 'estacion'], [636, 206, 'avenida'], [258, 520, 'plaza'], [290, 640, 'avenida'], [340, 882, 'estacion'], [204, 1098, 'avenida'], [-432, 880, 'parque']],
+};
+const ZONAS: Partial<Record<IdZona, Zona>> = { puerto_madero: MADERO, nueve_julio: NUEVE, costanera: COSTANERA, tigre: TIGRE };
 /** zona que se está armando */
 export let Z: Zona = MADERO;
 export const madero = () => Z === MADERO;
 export const nueve = () => Z === NUEVE;
 export const costanera = () => Z === COSTANERA;
+export const tigre = () => Z === TIGRE;
 export function elegirZona(id: IdZona) { return (Z = ZONAS[id] ?? MADERO); }

@@ -4,7 +4,7 @@ import { CIRCUITOS } from '../datos/circuitos';
 
 export const ZONAS: Record<IdZona, string> = {
   puerto_madero: 'Puerto Madero', aeroparque: 'Aeroparque', mercado_central: 'Mercado Central', parque_ciudad: 'Parque de la Ciudad',
-  villa_31: 'Villa 31', caballito: 'Caballito', nueve_julio: '9 de Julio', costanera: 'De la 31 a los lagos',
+  villa_31: 'Villa 31', caballito: 'Caballito', nueve_julio: '9 de Julio', costanera: 'De la 31 a los lagos', tigre: 'Tigre',
 };
 export const MODOS: Record<Modo, { nombre: string; corto: string; regla: string }> = {
   carrera: { nombre: 'Carrera', corto: 'Carrera', regla: 'Gana el primero en completar las vueltas.' },

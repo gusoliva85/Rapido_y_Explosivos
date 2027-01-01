@@ -53,4 +53,12 @@ export const PUERTAS: Record<string, DefPuerta[]> = {
     { x: 357, z: 1827, corre: 0, hojas: 8, ancho: 2.02, alto: 3.4, arriba: 1.9, afuera: [1, 1.2] },
     { x: 375.5, z: 1808, corre: 0, hojas: 8, ancho: 2.02, alto: 3.4, arriba: 1.9, afuera: [1, 1.2] },
   ],
+  // Tigre: el vidrio del frente y los molinetes de la estación, los del parque, el vidrio del casino y el portón del Puerto de Frutos. Mismos huecos que `mundo/tigre/`
+  tigre_delta: [
+    { x: -321.3, z: 434.2, corre: 0, mira: [0.7284, 0.6851], hojas: 10, ancho: 2.2, alto: 3.2, arriba: 1.3, afuera: [1.2, 1.4] },
+    { de: 'molinete', x: -281.4, z: 467.7, corre: 0, mira: [0.7284, 0.6851], hojas: 18, ancho: 1.25, alto: 1.05, arriba: 0, afuera: [0.8, 1.2] },
+    { de: 'molinete', x: 152.3, z: -159.1, corre: 0, hojas: 12, ancho: 1.3, alto: 1.05, arriba: 0, afuera: [0.8, 1.2] },
+    { x: 295.9, z: -160.7, corre: 0, hojas: 8, ancho: 2.2, alto: 3.6, arriba: 2, afuera: [1.1, 1.3] },
+    { de: 'reja', x: 491.9, z: 24.1, corre: 0, hojas: 8, ancho: 2.3, alto: 3, arriba: 0, afuera: [1, 1.4] },
+  ],
 };

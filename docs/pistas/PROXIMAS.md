@@ -17,7 +17,7 @@ Análisis por arriba del 1/1/2027. **Gustavo aprobó las seis ideas** y arrancó
 
 El potencial es opinión: cuánto hay para mostrar, cuánto se distingue de las tres hechas y qué tan buenas SÚPER permite.
 
-## 1 · Tigre
+## 1 · Tigre (hecha: ver [tigre.md](tigre.md))
 **La mejor de las seis.** Todo está cerca (ningún tramo pasa de 1,3 km) y es lo más distinto a lo que ya hay: río, botes, madera, palmeras y parque de diversiones.
 
 **Lugares:** estación Tigre · puente Sacriste · Estación Fluvial y catamaranes · Museo de la Prefectura · Museo de la Reconquista · Paseo Victorica con los clubes de remo · Museo Naval · Museo de Arte Tigre · puente Bacigalupo · estación Delta del Tren de la Costa · Parque de la Costa por adentro · Puerto de Frutos entre los puestos. Opcional: canal San Fernando.

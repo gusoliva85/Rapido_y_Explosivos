@@ -52,7 +52,7 @@ export function cruceEn(s: number) { return madero() && actual!.suelos.some(([a,
 export function bordeEn(s: number) { for (const [a, b, , q] of actual!.suelos) if (s >= a && s < b) return q; return ''; }
 /** 0 asfalto, 4 tierra, 5 madera, 6 losa clara, 8 baldosa de peatonal, 9 polvo de ladrillo, 10 andén con rieles, 11 mármol */
 export function piso(pista: Pista, r: Ruta, i: number): 0 | 4 | 5 | 6 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 {
-  if (r.id === 'subte') return 0; if (r.id === 'vereda') return 8; const R = leer(pista), s = (i % r.n) * (r.largo / (r.cerrada ? r.n : r.n - 1)); if (r.id === 'avion' || r.id === 'avion_lado') return 15; /* toda adentro del aeropuerto: el piso ya está */ if (r !== pista.principal) return 0;
+  if (r.id === 'subte') return 0; if (r.id === 'vereda') return 8; const R = leer(pista), s = (i % r.n) * (r.largo / (r.cerrada ? r.n : r.n - 1)); if (r.id === 'avion' || r.id === 'avion_lado') return 15; /* toda adentro del aeropuerto: el piso ya está */ if (r.id === 'almacen' || (r.id === 'rueda' && s < 190)) return 15; /* Tigre: la feria y la kermese */ if (r !== pista.principal) return 0;
   for (const [a, b, t] of R.suelos) if (s >= a && s < b) return t;
   const en = (a: [number, number]) => s >= a[0] && s < a[1]; return R.madera.some(en) ? 5 : en(R.tierra) ? 4 : en(R.losa) ? 6 : R.baldosa.some(en) ? 8 : 0;
 }

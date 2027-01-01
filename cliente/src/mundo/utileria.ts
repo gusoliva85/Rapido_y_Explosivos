@@ -7,11 +7,12 @@ import { crearTransito } from '../autos/visual';
 import type { Tramos } from './tramos';
 import { enBajo, huecosBajo } from './bajo';
 import { huecosPacifico } from './nueve/pacifico';
+import { huecosTunel } from './tigre/huecos';
 import { miradorEn, altoLibre, bordeEn, piso, type Relieve, temaEn, vistaCarguero, vistaPalacio, vistaTorre } from './recorrido';
 import { az, azar, geometriaModelo, Malla, type Modelo, type RGB, type Sectores, type V3 } from './geo';
 import { materialMundo, type Uniformes } from './materiales';
 import type { Dique, Mapa } from './terreno';
-import { costanera, madero, nueve, Z } from './zona';
+import { costanera, madero, nueve, tigre, Z } from './zona';
 import { ACERO, type Carteles, enPista, NEGRO } from './calzada';
 import type { Siembra } from './nueve/nueve';
 import { alameda } from './reserva_paseo';
@@ -25,7 +26,7 @@ export class Ocupacion {
     const pol = (p: number[], cerrar = true) => { g.beginPath(); g.moveTo(p[0], p[1]); for (let i = 2; i < p.length; i += 2) g.lineTo(p[i], p[i + 1]); if (cerrar) g.closePath(); };
     g.fillStyle = g.strokeStyle = '#f00'; g.lineWidth = 3; for (const a of diques) if (!a.isla) { pol(a.p); g.fill(); g.stroke(); } for (const a of diques) if (a.isla) { g.globalCompositeOperation = 'destination-out'; pol(a.p); g.fill(); g.globalCompositeOperation = 'lighter'; } g.fillStyle = '#00f'; for (const v of m.verdes) { pol(v.p); g.fill(); } g.strokeStyle = '#0f0'; for (const a of m.calles) { g.lineWidth = a.a + 1; pol(a.p, false); g.stroke(); }
     g.fillStyle = g.strokeStyle = '#f00'; g.lineWidth = 1.6; for (const e of m.edificios) { pol(e.p); g.fill(); g.stroke(); } for (const [x, z, r] of [...def.despejar, ...def.detonadores.filter((d) => d.nivel === 1).flatMap((d) => { const pista = entera.carril(d.ruta), R = /camion|helicoptero/.test(d.tipo) ? 18 : 12, s = pista.sDe(d.x, d.z), m = pista.muestra(s), l = (d.x - m.x) * -m.tz + (d.z - m.z) * m.tx < 0 ? -1 : 1, q = pista.punto(s, l * (m.ancho / 2 + 2)); return [[d.x, d.z, R], [q.x, q.z, R]]; })] /* el vehículo termina arrimado al cordón: se despeja ahí también, con lugar para las copas */) { g.beginPath(); g.arc(x, z, r, 0, 7); g.fill(); }
-    for (const h of [...huecosBajo(pista), ...(nueve() ? huecosPacifico(pista) : [])]) { pol(h); g.lineWidth = 5; g.fill(); g.stroke(); }
+    for (const h of [...huecosBajo(pista), ...(nueve() ? huecosPacifico(pista) : []), ...(tigre() ? huecosTunel(pista) : [])]) { pol(h); g.lineWidth = 5; g.fill(); g.stroke(); }
     for (const r of pista.rutas) for (let i = 0; i < r.n; i++) { if (r.y[i] < -8) continue; g.beginPath(); g.arc(r.x[i], r.z[i], r.ancho[i] / 2 + 0.5, 0, 7); g.fill(); }
     const D = g.getImageData(0, 0, this.W, alto).data, b0 = y0 * this.W; for (let i = 0, n = this.W * alto; i < n; i++) this.d[b0 + i] = (D[i * 4] > 90 ? 1 : 0) | (D[i * 4 + 1] > 90 ? 2 : 0) | (D[i * 4 + 2] > 90 ? 4 : 0); }
   }

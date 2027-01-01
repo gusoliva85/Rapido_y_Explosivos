@@ -75,3 +75,8 @@ Una línea por aprendizaje. Al cerrar cada pista se suman los suyos.
 - **Destrozo que sigue y sigue**: pasados unos 500 m aburre. Que se apague antes de volver a la calle (211).
 - **Cartel de un lugar por el que no se pasó**: el aviso se mide sobre la ruta que va a hacer el auto, no por distancia en línea recta (207).
 - **Calzada vieja que sigue derecho donde la ruta nueva dobla**: el auto se mete adentro. Ese pedazo también se cae.
+- **Corte del camino viejo justo en la bifurcación**: los autos quedan trabados contra la valla. Va donde los dos caminos ya se separaron, 30 a 100 m después (Tigre).
+- **SÚPER al principio de una pista de una sola vuelta**: nadie llega con la barra llena. Ponerla más adelante o ir a dos vueltas.
+- **Pista muy enroscada**: los rivales ganan siempre, porque no pierden en las curvas. Medir con `medir-puesto.mjs` a 0.5 y 0.9 y ajustar `holgura`, `apuro` y `bravura` en `datos/pistas/<id>.mjs`; `apuro` arriba de 0,1 los hace volar.
+- **SÚPER después de una curva cerrada**: la persona llega despacio o mirando para otro lado. Ajustar `propia` y `vista` hasta que `prueba-libre` y `prueba-carrera` la den por buena.
+- **Video de SÚPER donde no se distingue lo que va a explotar** (un tren entre diez iguales): cámara baja, de frente, con poco ángulo al empezar.

@@ -228,3 +228,9 @@ Estados: `[ ]` pendiente · `[~]` en curso · `[x]` hecho y verificado. Al cierr
 - [x] Torre Renoir: los camiones de enfrente chocan y pierden carga
 - [x] Torre de los Ingleses, Casa Rosada y carguero: se siguen rompiendo, suave
 - [x] Difícil más duro en las tres pistas
+
+## 1/1/2027 · Tigre y el Puerto de Frutos, primera versión
+- [x] Recorrido de 10,56 km por calles reales, diez lugares con emblema, cinco entradas que se rompen y 23 trampas
+- [x] SÚPER: tren de Tigre, vuelta al mundo y lancha almacén, cada una con motivo, video y secuelas
+- [x] `bravura`: cuánto pesa el difícil en cada pista
+- [ ] La prueba Gustavo

@@ -23,4 +23,13 @@ export const PLANOS: Record<string, PlanoSuper> = {
   lagos: { desde: 0.1, hasta: 2.75, fovDe: 44, fov: 52, de: [-1697, 4, 252], a: [-1692, 7.5, 247], miraDe: [-1618, 9, 134], miraA: [-1628, 3, 190] },
   // desde la orilla del lago, al ras: revienta el anillo, la cúpula salta entera, cae en la curva y se viene rodando a la cámara (golpea a los 3 s)
   planetario: { desde: 0.12, hasta: 2.72, fovDe: 50, fov: 74, de: [-845, 2.4, 194], a: [-846, 2.1, 183], miraDe: [-886, 12, 176], miraA: [-851, 10, 138] },
+  // parados entre las vías: el tren viene de frente y no frena. Después, desde la plaza, retrocediendo: revienta el hall (1,9 s), sale por el frente y la torre del reloj se viene encima de la cámara (golpea a los 5,2 s)
+  tren_tigre: { desde: 0.05, hasta: 4.9, fovDe: 30, fov: 62, de: [-266.9, 2.7, 508.2], a: [-268, 2.9, 507.2], miraDe: [-160, 2.2, 608], miraA: [-236, 2.4, 536],
+    luego: { desde: 1.55, hasta: 4.9, fovDe: 54, fov: 68, de: [-372, 3.2, 440], a: [-392, 5.5, 424], miraDe: [-318, 7, 444], miraA: [-345, 9, 438] } },
+  // el carrito vuela de la montaña rusa al eje (1,5 s); la rueda se suelta, cae y se viene rodando a la cámara, que retrocede por el camino (golpea a los 5 s)
+  vuelta_mundo: { desde: 0.05, hasta: 4.7, fovDe: 52, fov: 58, de: [222, 7, -262], a: [226, 9, -258], miraDe: [250, 20, -310], miraA: [262, 20, -338],
+    luego: { desde: 1.7, hasta: 4.7, fovDe: 52, fov: 72, de: [312, 13, -262], a: [304, 11, -196], miraDe: [266, 17, -334], miraA: [288, 17, -244] } },
+  // desde la punta de la dársena: la lancha viene de frente llevándose todo; después, desde la feria, trepa la escalinata y pasa por arriba (golpea a los 4,5 s)
+  lancha_almacen: { desde: 0.05, hasta: 4.25, fovDe: 15, fov: 46, de: [621, 3.2, 2], a: [619, 3.6, 6], miraDe: [668, 1, -98], miraA: [640, 1, -42],
+    luego: { desde: 2.3, hasta: 4.25, fovDe: 56, fov: 70, de: [646, 6.5, 50], a: [652, 6.8, 60], miraDe: [624, 3, -10], miraA: [628, 8, 16] } },
 };

@@ -1,4 +1,36 @@
-# Tigre (en preparación)
+# Tigre y el Puerto de Frutos
+
+Circuito `tigre_delta`, 10,56 km por vuelta, **dos vueltas** (unos 8 minutos). Primera versión: 1/1/2027, falta que Gustavo la pruebe. Trazado en `datos/pistas/tigre.mjs`, lugares en `cliente/src/mundo/tigre/`, SÚPER en `cliente/src/efectos/detonadores/tigre.ts`.
+
+![Plano](tigre.png)
+
+## Recorrido (metros desde la largada)
+| m | Lugar | Cómo se pasa |
+|---|---|---|
+| 0 | Paseo de las Banderas | por Ubieto, entre los mástiles |
+| 490 | Estación Tigre | vidrio del frente, hall, molinetes y andenes; se sale por el paso a nivel |
+| 1220 | Cazón y Walicho | la M dada vuelta (regla 222) en la rotonda |
+| 1880 | Puente Sacriste y los bares de Libertador | |
+| 2480 | Liniers, costeando el Reconquista | |
+| 3820 | Museo de Arte | por el jardín y abajo de la galería de columnas |
+| 4090 | Paseo Victorica | clubes de remo |
+| 5810 | Estación Fluvial | se cruza el río por arriba de las lanchas |
+| 6530 | Parque de la Kosta | arco, kermese y montaña rusa |
+| 6910 | El casino | por adentro: entra por el castillo, sale por la torre redonda |
+| 7330 | Puerto de Frutos | portón, feria, las dársenas y la escalinata |
+| 9160 | Plaza San Martín y Túnel Bicentenario | por abajo del tren |
+| 9730 | Dardo Rocha | vuelta a las banderas |
+
+## SÚPER
+- **Tren de Tigre**: no frena, revienta el hall, tira la torre del reloj y un coche pasa volando por arriba del camino nuevo. Abre `playa_tren` (entre los vagones).
+- **Vuelta al mundo**: el carrito de la montaña rusa se sale y le pega al eje; la rueda se suelta, cruza el parque rodando y termina en el agua. Abre `rueda`.
+- **Lancha almacén**: entra a la dársena sin frenar, trepa la escalinata, da la vuelta en el aire y cae con toda la mercadería. Abre `almacen`.
+
+## Decisiones
+- El orden de lugares siguió las calles reales; las entradas a estación, parque, casino y puerto son las verdaderas.
+- A una vuelta, la del tren no se podía tirar nunca en carrera (queda al principio, sin barra). Por eso son dos.
+- Es enroscada y los rivales no pierden en las curvas: `holgura`, `apuro` y `bravura` (nuevo) la emparejan con las otras.
+- El interior del casino y los clubes de remo son interpretaciones: no hay planos públicos para copiarlos pieza por pieza.
 
 ## Lo que pidió Gustavo (1/1/2027)
 Se hace apenas esté subido lo anterior; la primera versión terminada se sube a Git sin esperar el visto bueno y él la mira después.
